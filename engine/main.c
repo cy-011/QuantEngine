@@ -38,8 +38,7 @@ int main() {
         }
 
         switch (choice) {
-            case 1:
-            
+            case 1: {
                 if (order_count >= MAX_ORDERS) {
                     printf("Order storage is full.\n");
                     break;
@@ -95,10 +94,65 @@ int main() {
 
                 printf("Buy order added. ID: %d\n", new_order.id);
                 break;
+            }
 
-            case 2:
-                printf("Add sell order selected.\n");
+            case 2: {
+                if (order_count >= MAX_ORDERS) {
+                    printf("Order storage is full.\n");
+                    break;
+                }
+
+                // Create an order and set its side to SELL.
+                Order new_order;
+                new_order.side = SELL;
+
+                // Read the limit price as a whole number of cents.
+                printf("Enter price in cents (1050 = $10.50): ");
+                int price_result = scanf("%d", &new_order.price_cents);
+
+                if (price_result == EOF) {
+                    return 0;
+                }
+
+                if (price_result != 1 || new_order.price_cents <= 0) {
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {
+                    }
+
+                    printf("Invalid price. Order was not added.\n");
+                    break;
+                }
+
+                // Read the numuber of units the user wants to buy.
+                printf("Enter quantity: ");
+                int quantity_result = scanf("%d", &new_order.quantity);
+                
+                if (quantity_result == EOF) {
+                    return 0;
+                }
+
+                if (quantity_result != 1 || new_order.quantity <= 0) {
+                    int ch;
+                    while ((ch = getchar()) != '\n' && ch != EOF) {
+                    }
+
+                    printf("Invalid quantity. Order was not added.\n");
+                    break;
+                }
+            
+                // Assign an ID only after both inputs pass validation.
+                new_order.id = next_order_id;
+
+                // Copy the order into the next available array position.
+                orders[order_count] = new_order;
+
+                // Update the stored order count and preapre the next ID.
+                order_count++;
+                next_order_id++;
+
+                printf("Sell order added. ID: %d\n", new_order.id);
                 break;
+            }
             
             case 3: {
                 // Handle an empty order book.
