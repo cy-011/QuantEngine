@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "order.h"
+#include "matching_engine.h"
 
 #define MAX_ORDERS 100
 
@@ -82,11 +83,11 @@ int main() {
                     break;
                 }
             
-                // Assign an ID only after both inputs pass validation.
-                new_order.id = next_order_id;
+                new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
+                orders[order_count] = new_order; // Copy the order into the next available array position.
 
-                // Copy the order into the next available array position.
-                orders[order_count] = new_order;
+                match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
+                orders[order_count] = new_order; // Store the order with its remaining quantity.
 
                 // Update the stored order count and preapre the next ID.
                 order_count++;
@@ -140,11 +141,11 @@ int main() {
                     break;
                 }
             
-                // Assign an ID only after both inputs pass validation.
-                new_order.id = next_order_id;
+                new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
+                orders[order_count] = new_order; // Copy the order into the next available array position.
 
-                // Copy the order into the next available array position.
-                orders[order_count] = new_order;
+                match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
+                orders[order_count] = new_order; // Store the order with its remaining quantity.
 
                 // Update the stored order count and preapre the next ID.
                 order_count++;
@@ -165,6 +166,11 @@ int main() {
 
                 // Visit each stored order.
                 for (int i = 0; i < order_count; i++) {
+
+                    // Hide orders that have been completely filled.
+                    if (orders[i].quantity == 0) {
+                        continue;
+                    }
                     printf("ID: %d | ", orders[i].id);
 
                     // Display each order's side.
@@ -179,9 +185,9 @@ int main() {
                             orders[i].price_cents / 100,
                             orders[i].price_cents % 100,
                             orders[i].quantity);
-                    }
-                    break;
-                }          
+                }
+                break;
+            }          
             case 4:
                 printf("Exiting QuantEngine.\n");
                 break;
