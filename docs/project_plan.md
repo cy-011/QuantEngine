@@ -10,16 +10,16 @@ Build a command-line program in C that stores buy and sell orders and matches co
 - Give each order a unique ID.
 - Validate price and quantity.
 - Store orders in memory using array.
-- Match orders using orice priority, then arrival orders.
+- Match orders using price priority, then arrival orders.
 - Handle full and partial fills.
 - Display completed trades and remaining orders.
 
 ### Completion Checklist 
-- [ ] Define the order structure.
-- [ ] Create the command-line menu.
-- [ ] Accept and validate orders.
-- [ ] Store buy and sell orders.
-- [ ] Implement matching.
-- [ ] Display trades and the order book.
-- [ ] Check matching with example orders.
-- [ ] Update the README with build and run instructions.
+- [x] Define the order structure.
+- [x] Create the command-line menu.
+- [x] Accept and validate orders.
+- [x] Store buy and sell orders.
+- [x] Implement matching.
+- [x] Display trades and the order book.
+- [x] Check matching with example orders.
+- [x] Update the README with build and run instructions.
