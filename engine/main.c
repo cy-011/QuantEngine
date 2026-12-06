@@ -161,8 +161,9 @@ int main() {
                     printf("No orders in the order book.\n");
                     break;
                 }
-
                 printf("\n=== Order Book ===\n");
+
+                int active_count = 0;
 
                 // Visit each stored order.
                 for (int i = 0; i < order_count; i++) {
@@ -171,6 +172,9 @@ int main() {
                     if (orders[i].quantity == 0) {
                         continue;
                     }
+
+                    active_count++;
+
                     printf("ID: %d | ", orders[i].id);
 
                     // Display each order's side.
@@ -185,6 +189,11 @@ int main() {
                             orders[i].price_cents / 100,
                             orders[i].price_cents % 100,
                             orders[i].quantity);
+                }
+
+                // This also handles an empty book before any orders are added.
+                if (active_count == 0) {
+                    printf("No active orders in the book.\n");
                 }
                 break;
             }          
