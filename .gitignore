@@ -56,3 +56,5 @@ dkms.conf
 
 # Compiled program
 /quantengine
+
+.DS_Store
