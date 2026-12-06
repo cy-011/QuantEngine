@@ -1,29 +1,37 @@
 # QuantEngine
 
-A limit order book and matching engine written in C.
-Built as a learning and portfolio project.
+A simulated trading engine written in C, progressively developed
+into a quantitative trading research platform.
 
-## Current Features
+Built as a university learning and portfolio project.
 
-- Command-line menu for buy and sell limit orders
-- Unique order IDs
-- Prices represented integer cents
+All trading activity is simulated. QuantEngine does not execute
+real-money trades or connect to brokerage accounts.
+
+## Project Status
+
+Phase 1 — CLI and Order Management is in progress.
+
+Basic order display and limit-order matching from later phases
+were implemented early. Cancellation and automated order
+management tests remain incomplete.
+
+See [Project Plan](docs/project_plan.md) for progress and next steps.
+
+## Implemented Features
+
+- Repeating command-line menu
+- Buy and sell limit-order entry
+- Unique order IDs within each program run
+- Prices represented as integer cents
 - Basic price and quantity validation
-- Orders stored in memory
-- Matching using price priority, then arrival order
-- Full and partial fills
-- Trade output and active order display 
-
-## Matching Rules
-
-A trade can occur when the buy limit price is at least
-the sell limit price.
-
-- Incoming buys match the lowest available sell price first.
-- Incoming sells match the highest available buy price first.
-- Orders at the same price are matched in arrival order.
-- Trades execute at the existing order's price.
-- Unfilled quantities remain available for future trades.
+- In-memory order storage using an array
+- Active order display
+- Empty-book messages
+- Automatic limit-order matching
+- Best-price priority followed by arrival priority
+- Full fills, partial fills and multiple matches
+- Trade details printed to the terminal
 
 ## Requirements
 
@@ -32,12 +40,22 @@ the sell limit price.
 
 ## Build and Run
 
-Run these commands from the project folder:
+From the project root:
 
 ```bash
 make
 make run
 ```
+
+Alternatively, compile and run directly:
+
+```bash
+clang -Wall -Wextra -std=c11 -Iinclude \
+    engine/main.c engine/matching_engine.c -o quantengine
+
+./quantengine
+```
+
 Remove the compiled executable:
 
 ```bash
@@ -46,49 +64,129 @@ make clean
 
 ## Usage
 
-1. Select a menu option.
-2. Enter the price in cents: 1050 means $10.50.
-3. Enter a positive integer quantity.
-4. Select option 3 to view active orders.
-5. Select option 4 to exit.
+The menu currently provides:
+
+1. Add buy order
+2. Add sell order
+3. View order book
+4. Exit
+
+Enter prices as whole cents:
+
+- 1000 means $10.00.
+- 1050 means $10.50.
+
+Enter quantities as positive whole numbers.
+
+Orders remain in memory until the program exits.
+
+## Matching Rules
+
+Orders can trade when the buy limit price is at least
+the sell limit price.
+
+- Incoming buys select the lowest compatible sell price.
+- Incoming sells select the highest compatible buy price.
+- Equal prices use arrival priority.
+- Trades execute at the existing order's price.
+- Trade quantity is the smaller remaining quantity.
+- Unfilled quantities remain available for future trades.
+- Filled orders are hidden from the active order display.
+
+The current array preserves arrival order.
+Matching searches the array for the best compatible order;
+the displayed book is not sorted by price.
 
 ## Example
 
-An existing sell order offers 6 units at $10.00.
-An incoming buy order requests 10 units at a limit of $10.50.
+1. Add a sell order: price 1000, quantity 6.
+2. Add a buy order: price 1050, quantity 10.
+3. View the order book.
 
-The engine trades 6 units at $10.00.
-The buy order remains with 4 units available.
+Expected result:
 
-## Project Files
+- A trade executes for 6 units at $10.00.
+- The sell order is filled.
+- The buy order remains with quantity 4 at its $10.50 limit.
 
-| Path | Purpose |
+## Current Project Files
+
+| Path | Responsibility |
 |---|---|
-| `engine/main.c` | Menu, input, storage, and order display |
-| `engine/matching_engine.c` | Matching and trade execution |
-| `include/order.h` | Order structure and side definitions |
-| `include/matching_engine.h` | Matching function declaration |
-| `docs/project_plan.md` | Phase 1 objectives and checklist |
-| `Makefile` | Build, run, and clean commands |
+| engine/main.c | Menu, input, order storage and display |
+| engine/matching_engine.c | Limit-order matching and trade output |
+| include/order.h | Order structure and side definitions |
+| include/matching_engine.h | Matching function declaration |
+| Makefile | Build, run and clean commands |
+| docs/project_plan.md | Progress, requirements and next steps |
+| docs/algorithm.md | Objectives, inputs, outputs and algorithms |
+| docs/dev_log.md | Development history and learning notes |
+
+The tests directory is reserved for automated tests.
+It currently contains no automated test implementation.
+
+## Validation
+
+Manual checks have covered:
+
+- Menu input and exit behaviour
+- Empty and populated order display
+- Buy and sell creation
+- Sequential order IDs
+- Basic invalid price and quantity input
+- Full and partial fills
+- Incompatible prices
+- Incoming buys and sells
+- Best-price priority
+- Arrival priority at equal prices
+- Matching across multiple price levels
+- Same-side orders remaining unmatched
+- Empty display after all orders are filled
+- Makefile build, run and clean commands
+
+Automated correctness tests have not yet been added.
 
 ## Current Limitations
 
 - Orders are lost when the program exits.
 - Storage is limited to 100 accepted orders per run.
-- Filled orders still occupy storage slots.
-- Input validation does not yet reject every malformed
-  or out-of-range numeric input.
-- Trades are printed but are not saved as trade history.
-- Order cancellation and modification are not implemented.
+- Filled orders still occupy array slots.
+- Cancellation and order status tracking are not implemented.
+- Numeric input validation is incomplete.
+- Mixed input such as 10abc may be partially accepted.
+- Out-of-range integer input is not handled reliably.
+- Trades are printed but not stored as transaction records.
+- Trade IDs are not implemented.
+- Only limit orders are supported.
+- Orders represent one implicit financial instrument.
+- Best bid, best ask and spread displays are not implemented.
+- No performance benchmarks have been measured.
 
-## Manual Checks
+## Roadmap
 
-Matching was checked manually for:
+| Phase | Target | Main deliverable |
+|---|---|---|
+| 1 | v0.1.0 | CLI and order management |
+| 2 | v0.2.0 | Organised order book |
+| 3 | v0.3.0 | Expanded matching and trade records |
+| 4 | v0.4.0 | Market simulation and selective C++ integration |
+| 5 | v0.5.0 | Database integration |
+| 6 | v1.0.0 | Strategies, backtesting and functional simulator |
+| 7 | v2.0.0 | Quantitative analytics, ML and basic dashboard |
+| 8 | v3.0.0 | Big data, advanced dashboard and measured optimisation |
+| 9 | v4.0.0 | Final portfolio release |
 
-- Full and partial fills
-- Incompatible prices
-- Incoming buy and sell orders
-- Best price priority
-- Arrival priority at equal prices
-- Matching across multiple price levels
-- Orders on the same side remaining unmatched
+Target milestones:
+
+- April 2027: Fully functional trading simulator.
+- August 2027: Internship-ready quantitative research platform.
+- May 2028: Final flagship portfolio release.
+
+Version numbers are planned milestones, not existing releases.
+The schedule is flexible around university commitments.
+
+## Documentation
+
+- [Project Plan](docs/project_plan.md)
+- [Algorithms](docs/algorithm.md)
+- [Development Log](docs/dev_log.md)

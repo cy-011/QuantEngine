@@ -1,36 +1,195 @@
-# Development Log
+# QuantEngine Development Log
 
-## Phase 1: Order Book and Matching Engine
+## 6–7 December 2026 — Initial Implementation
 
-### Implemented
+### Current Phase
+
+Phase 1 — CLI and Order Management.
+
+Basic order book display and matching functionality from
+Phases 2 and 3 were also implemented early.
+
+### Objective
+
+Establish the repository and build a working C program that
+accepts simulated orders, displays them and performs basic
+limit-order matching.
+
+### Functionality Implemented
+
+- Created the QuantEngine GitHub repository.
+- Added the initial folders and documentation.
 - Defined the Order structure and BUY/SELL enum.
-- Added a repeating command-line menu.
-- Added buy and sell order entry with basic validation.
-- Stored orders in an array with unique IDs.
-- Implemented price priority and arrival priority.
-- Handled full and partial fills.
-- Displayed trades and remaining orders.
-- Added a Makefile and project documentation.
+- Created and displayed a fixed sample order.
+- Replaced the sample with a repeating command-line menu.
+- Added buy and sell order entry.
+- Assigned unique order IDs within each program run.
+- Stored orders in an array.
+- Added basic input validation.
+- Displayed active orders.
+- Added an empty-book message.
+- Implemented limit-order matching.
+- Applied best-price selection and arrival priority.
+- Supported full fills, partial fills and multiple matches.
+- Printed trade details.
+- Added and checked Makefile build commands.
+- Added README, algorithm documentation and this log.
 
-### Problems Resolved
-- Fixed missing and misplaced braces around switch cases.
-- Added separate case scopes to avoid variable redefinitions.
-- Moved array index usage inside its for loop.
-- Corrected misspelled identifiers.
+### Technical Concepts Applied
 
-### Validation
-- Checked full and partial fills.
-- Checked incompatible prices and same-side orders.
-- Checked incoming buys and sells.
-- Checked price priority and arrival priority.
-- Checked matching across multiple price levels.
+- Structs and enums.
+- Arrays and array indexing.
+- Loops and conditional statements.
+- Switch statements and block scope.
+- Pointers and updating data through function parameters.
+- Header files and separate compilation.
+- Integer cents for representing prices.
+- Basic input handling with scanf and getchar.
+- Git commits and pushing to GitHub.
+- Makefile targets and dependencies.
 
-### What I Learned
-- Using structs and enums to represent orders.
-- Passing pointers so functions can update orders.
-- Understanding variable scope and array indexing.
-- Compiling multiple C files with a Makefile.
+### Problems Encountered
 
-### Next Improvements
+- An example GitHub URL was used before inserting the real URL.
+- A local folder already existed when cloning was attempted.
+- Files were initially created where folders were intended.
+- Missing semicolons and misspelled identifiers caused errors.
+- Missing or misplaced braces caused scope errors.
+- Variables were declared more than once in a shared scope.
+- Array indices were used outside their loop.
+- Unsaved changes caused an older program version to run.
+- Makefile was initially created inside docs.
+- VS Code later showed crossed-out paths for open files.
+
+### Solutions Implemented
+
+- Used the actual GitHub repository URL.
+- Preserved the existing folder before cloning again.
+- Created the required folders and source files.
+- Corrected syntax and identifier mistakes.
+- Added separate braces around switch cases.
+- Kept loop variables within their scope.
+- Saved files before recompiling.
+- Moved Makefile to the repository root.
+- Reopened the project folder and checked Git status.
+- Committed the development log and ignored .DS_Store.
+
+### Tests Performed
+
+Manual checks covered:
+
+- Menu options and exit behaviour.
+- Basic invalid menu input.
+- Empty order display.
+- Buy and sell order creation.
+- Sequential order IDs.
+- Rejection of zero and negative prices and quantities.
+- Rejection of alphabetic price and quantity input.
+- Rejected orders not consuming an ID.
+- Display of multiple active orders.
+- Partial and full fills.
+- Incompatible prices producing no trade.
+- Incoming buy and incoming sell matching.
+- Best-price priority.
+- Arrival priority at equal prices.
+- Matching across multiple price levels.
+- Same-side orders remaining unmatched.
+- Empty display after all orders were filled.
+- make clean, make and make run.
+
+Automated tests have not yet been added.
+
+### Outcome
+
+The basic CLI and limit-order matching features passed the
+manual checks performed.
+
+The implementation is an early working prototype.
+Phase 1 is not complete under the finalised roadmap because
+cancellation and automated order management tests remain.
+
+### Learning Notes
+
+Topics practised include structs, enums, scope, arrays,
+pointers, compilation and Git.
+
+Add personal explanations here as understanding develops.
+
+### Next Steps
+
+- Review progress against the finalised roadmap.
 - Strengthen numeric input validation.
-- Reuse storage occupied by filled orders.
+- Extract reusable order management functions.
+- Implement cancellation by order ID.
+- Add automated order management tests.
+
+
+## 7 December 2026 — Roadmap and Source Review
+
+### Current Phase
+
+Phase 1 — CLI and Order Management.
+
+### Objective
+
+Compare the existing implementation with the finalised
+project criteria and identify the next incomplete work.
+
+### Functionality Implemented
+
+No new runtime functionality was added during the review.
+
+The uploaded source and documentation were reviewed alongside
+commit screenshots and previous manual test results.
+
+### Technical Concepts Applied
+
+- Source code review.
+- Requirements tracking.
+- Separating implemented features from planned features.
+- Distinguishing manual checks from automated tests.
+
+### Problems Encountered
+
+- Earlier documentation grouped matching into Phase 1.
+- The finalised roadmap assigns matching to Phase 3.
+- Cancellation and automated tests remain incomplete.
+- Each order entry case assigns new_order to the array twice.
+- Numeric input handling can accept partial numeric input.
+- Filled orders continue to consume storage.
+
+### Solutions Identified
+
+- Use the finalised roadmap as the master plan.
+- Record matching as early Phase 3 progress.
+- Keep existing working code.
+- Remove the redundant assignment before match_order.
+- Improve numeric validation before adding more input flows.
+- Complete the missing Phase 1 requirements progressively.
+
+These code changes have been identified but are not yet
+recorded as implemented.
+
+### Tests Performed
+
+This was a source and documentation review.
+The reviewer did not rerun or compile the uploaded files.
+
+Previous manual test results were considered separately.
+
+### Outcome
+
+The next work is clearly identified.
+
+The uploaded matching implementation is consistent with the
+price-time matching rules for the manually checked scenarios.
+Automated testing and remaining requirements are still needed.
+
+### Next Steps
+
+1. Save the updated project plan and development log.
+2. Align algorithm documentation with the required format.
+3. Review README wording against the roadmap.
+4. Commit and push the documentation changes.
+5. Remove the redundant order assignments.
+6. Strengthen numeric input validation.

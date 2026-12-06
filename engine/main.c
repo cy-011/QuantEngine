@@ -84,7 +84,6 @@ int main() {
                 }
             
                 new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
-                orders[order_count] = new_order; // Copy the order into the next available array position.
 
                 match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
                 orders[order_count] = new_order; // Store the order with its remaining quantity.
@@ -142,7 +141,6 @@ int main() {
                 }
             
                 new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
-                orders[order_count] = new_order; // Copy the order into the next available array position.
 
                 match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
                 orders[order_count] = new_order; // Store the order with its remaining quantity.
