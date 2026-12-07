@@ -55,8 +55,8 @@ through a command-line interface.
 - [x] Handle basic non-numeric input and end of input.
 - [x] Add a working Makefile.
 - [x] Document build and run commands.
-- [ ] Reject mixed input such as 10abc and 10.5.
-- [ ] Reject numeric input outside the supported integer range.
+- [x] Reject mixed input such as 10abc and 10.5.
+- [x] Reject numeric input outside the supported integer range.
 - [ ] Extract order management functions into engine/order.c.
 - [ ] Implement cancellation by order ID.
 - [ ] Add automated order management tests in tests/test_order.c.
@@ -158,7 +158,6 @@ Dates are flexible around university commitments.
 - Orders are lost when the program exits.
 - Storage is limited to 100 accepted orders per run.
 - Filled orders continue to occupy array slots.
-- Numeric validation is incomplete.
 - Cancellation is not implemented.
 - Trades are printed but not stored.
 - Automated correctness tests have not been added.
@@ -169,14 +168,14 @@ Dates are flexible around university commitments.
 
 Complete these in sequence:
 
-1. Finish aligning documentation with the master roadmap.
-2. Remove the duplicate order assignment in both entry cases.
-3. Strengthen numeric input validation.
-4. Extract reusable order management functions.
-5. Implement cancellation.
-6. Add automated order management tests.
+1. Update documentation for the completed strict input validation.
+2. Commit and push the input-validation feature.
+3. Extract reusable order management functions into engine/order.c.
+4. Implement cancellation by order ID.
+5. Add automated order management tests.
+6. Complete remaining Phase 1 normal, invalid and boundary checks.
 7. Review Phase 1 requirements and documentation.
-8. Create the Phase 1 milestone tag when its requirements pass.
+8. Create tag v0.1.0 when all Phase 1 requirements pass.
 
 For every meaningful feature:
 define objective, requirements, input, output and algorithm;

@@ -24,7 +24,9 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 - Buy and sell limit-order entry
 - Unique order IDs within each program run
 - Prices represented as integer cents
-- Basic price and quantity validation
+- Reusable integer input validation for menu choices, prices and quantities
+- Rejection of blank, mixed, decimal, oversized and out-of-range input
+- Clean exit when input ends
 - In-memory order storage using an array
 - Active order display
 - Empty-book messages
@@ -51,7 +53,7 @@ Alternatively, compile and run directly:
 
 ```bash
 clang -Wall -Wextra -std=c11 -Iinclude \
-    engine/main.c engine/matching_engine.c -o quantengine
+    engine/main.c engine/matching_engine.c engine/input.c -o quantengine
 
 ./quantengine
 ```
@@ -115,8 +117,10 @@ Expected result:
 |---|---|
 | engine/main.c | Menu, input, order storage and display |
 | engine/matching_engine.c | Limit-order matching and trade output |
+| engine/input.c | Reads and validates whole-number input |
 | include/order.h | Order structure and side definitions |
 | include/matching_engine.h | Matching function declaration |
+| include/input.h | Input result enum and function declaration |
 | Makefile | Build, run and clean commands |
 | docs/project_plan.md | Progress, requirements and next steps |
 | docs/algorithm.md | Objectives, inputs, outputs and algorithms |
@@ -143,6 +147,10 @@ Manual checks have covered:
 - Same-side orders remaining unmatched
 - Empty display after all orders are filled
 - Makefile build, run and clean commands
+- Rejection of mixed input, decimals, blank lines and out-of-range integers
+- Acceptance of surrounding whitespace
+- Rejection of 150-digit input followed by successful valid input
+- End-of-input handling at menu, price and quantity prompts
 
 Automated correctness tests have not yet been added.
 
@@ -152,9 +160,6 @@ Automated correctness tests have not yet been added.
 - Storage is limited to 100 accepted orders per run.
 - Filled orders still occupy array slots.
 - Cancellation and order status tracking are not implemented.
-- Numeric input validation is incomplete.
-- Mixed input such as 10abc may be partially accepted.
-- Out-of-range integer input is not handled reliably.
 - Trades are printed but not stored as transaction records.
 - Trade IDs are not implemented.
 - Only limit orders are supported.

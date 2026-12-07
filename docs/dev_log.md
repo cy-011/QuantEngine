@@ -193,3 +193,54 @@ Automated testing and remaining requirements are still needed.
 4. Commit and push the documentation changes.
 5. Remove the redundant order assignments.
 6. Strengthen numeric input validation.
+
+## 7 December 2026 — Strict Integer Input Validation
+
+### Current Phase
+Phase 1 — CLI and Order Management.
+
+### Objective
+Read complete integers safely for menu choices,
+prices and quantities.
+
+### Functionality Implemented
+- Added read_int() in engine/input.c.
+- Added InputResult and the function declaration in include/input.h.
+- Replaced scanf for menu, price and quantity input.
+- Updated Makefile sources and header dependencies.
+
+### Technical Concepts Applied
+- fgets to read a line.
+- strtol to convert text into a long integer.
+- errno and ERANGE to detect conversion overflow.
+- Pointers to return validated values.
+- Enums to represent input results.
+- Integer limits and whitespace handling.
+- fflush to display prompts immediately.
+
+### Problems Encountered
+- Unsaved changes caused the previous input behaviour to run.
+- A missing fgets call left the buffer uninitialised,
+  causing valid choices to be rejected.
+
+### Solutions Implemented
+- Saved files before rebuilding.
+- Added fgets before inspecting and converting the buffer.
+
+### Tests Performed
+- Valid menu choices, prices and quantities.
+- Alphabetic, mixed, decimal and blank input.
+- Zero, negative and out-of-range values.
+- Surrounding whitespace.
+- Oversized numeric input.
+- A 150-digit line followed by valid input.
+- End of input at menu, price and quantity prompts.
+- Buy/sell matching after the input changes.
+
+### Outcome
+The manual checks performed passed.
+Automated input tests have not yet been added.
+
+### Next Steps
+Extract reusable order management functions into engine/order.c,
+then implement cancellation and automated order management tests.

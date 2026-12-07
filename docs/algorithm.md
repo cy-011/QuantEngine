@@ -8,8 +8,9 @@ Basic CLI and order management belong to Phase 1.
 Order book organisation belongs to Phase 2.
 Trade matching belongs to Phase 3 and was implemented early.
 
-The current input validation is basic.
-Strict whole-line numeric validation is not yet implemented.
+Strict whole-line integer validation is implemented in read_int().
+Menu choices, prices and quantities use this shared function.
+Manual validation checks passed; automated input tests remain planned.
 
 
 ## 1. Command-Line Menu
@@ -39,18 +40,16 @@ An integer menu choice:
 1. Initialise the menu choice to zero.
 2. Repeat while the choice is not 4:
    a. Display the menu.
-   b. Attempt to read an integer choice.
-   c. If end of input is reached, leave the loop.
-   d. If no integer was read:
-      - Discard input through the next newline or end of input.
+   b. Call read_int with the allowed range 1 to 4.
+   c. If INPUT_END is returned, leave the loop.
+   d. If INPUT_INVALID is returned:
       - Display an invalid-input message.
       - Restart the menu loop.
-   e. Select the operation using a switch statement:
-      - 1: Run buy order entry.
-      - 2: Run sell order entry.
+   e. If INPUT_OK is returned, run the selected operation:
+      - 1: Buy order entry.
+      - 2: Sell order entry.
       - 3: Display active orders.
       - 4: Display the exit message.
-      - Otherwise: Display an invalid-choice message.
 3. Return success from main.
 
 ### Test Cases
@@ -60,8 +59,11 @@ An integer menu choice:
 - Choices 0 and 9 produce an invalid-choice message.
 - Alphabetic input produces an error and returns to the menu.
 - End of input exits cleanly.
-- Mixed input such as 1abc requires stricter validation.
-- Extremely large numbers require range validation.
+- Reject mixed input such as 1abc.
+- Reject decimal input such as 1.5.
+- Reject blank lines and out-of-range choices.
+- Reject extremely large numbers.
+- Accept surrounding whitespace.
 
 
 ## 2. Add a Buy or Sell Limit Order
@@ -91,42 +93,31 @@ its remaining quantity.
 
 ### Algorithm
 
-1. If the stored order count is at capacity:
-   a. Display a storage-full message.
-   b. Return to the menu.
-2. Create a temporary order.
-3. Set its side to BUY or SELL.
-4. Attempt to read its price in cents.
-5. If end of input is reached, exit the program.
-6. If no integer was read or the price is non-positive:
-   a. Discard the rest of the input line.
-   b. Display an invalid-price message.
-   c. Return to the menu without assigning an ID.
-7. Attempt to read its quantity.
-8. If end of input is reached, exit the program.
-9. If no integer was read or the quantity is non-positive:
-   a. Discard the rest of the input line.
-   b. Display an invalid-quantity message.
-   c. Return to the menu without assigning an ID.
-10. Assign the next order ID.
-11. Call the matching function against existing orders.
-12. Store the incoming order with its remaining quantity.
-13. Increase the stored order count.
-14. Increase the next order ID.
-15. Display the accepted order's ID.
+1. Reject the operation if order storage is full.
+2. Create a temporary order and set its side.
+3. Call read_int for price, allowing 1 through INT_MAX.
+4. If INPUT_END is returned, exit the program.
+5. If INPUT_INVALID is returned:
+   a. Display an invalid-price message.
+   b. Return to the menu without assigning an ID.
+6. Call read_int for quantity, allowing 1 through INT_MAX.
+7. If INPUT_END is returned, exit the program.
+8. If INPUT_INVALID is returned:
+   a. Display an invalid-quantity message.
+   b. Return to the menu without assigning an ID.
+9. Assign the next order ID.
+10. Match against existing orders.
+11. Store the incoming order with its remaining quantity.
+12. Increase the stored order count and next order ID.
+13. Display confirmation.
 
 ### Current Implementation Notes
 
-- Both order sides currently duplicate the entry logic.
-- The uploaded main.c includes a redundant array assignment
-  before matching in both entry cases.
-- That first assignment should be removed in a separate cleanup.
-- Matching searches only entries below order_count, so the
-  redundant assignment currently falls outside its search.
-- Even a fully filled incoming order is stored.
+- Buy and sell cases currently duplicate order entry logic.
+- Both cases use read_int for price and quantity.
+- Matching happens before the incoming order is stored.
+- Fully filled incoming orders are still stored.
 - Stored order count includes filled orders.
-- Numeric prefixes may be accepted from malformed input.
-- Integer overflow is not handled reliably.
 
 ### Test Cases
 
@@ -141,8 +132,8 @@ its remaining quantity.
 - Accept the final available storage slot.
 - Reject another order after capacity is reached.
 - Handle end of input at the price or quantity prompt.
-- Reject mixed and out-of-range numeric input after
-  stricter validation is implemented.
+- Reject mixed, decimal, blank and out-of-range input.
+- Accept surrounding whitespace.
 
 
 ## 3. Match an Incoming Limit Order
@@ -279,11 +270,62 @@ Orders appear in arrival order.
 Separate sorted buy and sell displays are planned for Phase 2.
 
 
+## 5. Strict Integer Input
+
+### Objective
+Read one complete integer safely within a permitted range.
+
+### Input
+- A prompt.
+- Minimum and maximum permitted values.
+- A pointer to the variable that receives the valid number.
+
+### Output
+- INPUT_OK: a valid number is stored.
+- INPUT_INVALID: input is rejected; the output variable is unchanged.
+- INPUT_END: input ended or could not be read.
+
+### Algorithm
+1. Display the prompt and flush standard output.
+2. Read a line into a buffer using fgets.
+3. If reading fails, return INPUT_END.
+4. If the line exceeds the buffer:
+   a. Discard its remaining characters.
+   b. Return INPUT_INVALID.
+5. Set errno to zero.
+6. Convert the text to a long using strtol with base 10.
+7. Reject input if no digits were converted.
+8. Reject conversion overflow indicated by ERANGE.
+9. Skip whitespace after the number.
+10. Reject any remaining non-whitespace characters.
+11. Reject numbers outside the permitted minimum and maximum.
+12. Store the validated number through the output pointer.
+13. Return INPUT_OK.
+
+### Test Cases
+- Accept valid integers.
+- Accept surrounding whitespace.
+- Reject alphabetic input such as abc.
+- Reject mixed input such as 10abc.
+- Reject decimals such as 10.5.
+- Reject blank lines.
+- Reject values outside the permitted range.
+- Reject oversized numeric input.
+- Reject a 150-digit line, then accept the next valid input.
+- Exit cleanly when input ends at the menu, price or quantity prompt.
+
+### Implementation Status
+Implemented in engine/input.c and declared in include/input.h.
+
+Used for menu choices and both buy/sell price and quantity input.
+
+The manual checks performed passed.
+Automated input tests have not yet been added.
+
 ## Planned Algorithms
 
 Document these before their implementation:
 
-- Strict numeric input parsing.
 - Order cancellation by ID.
 - Organised order book operations.
 - Best bid, best ask and spread calculation.

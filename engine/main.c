@@ -1,5 +1,8 @@
 #include <stdio.h>
+#include <limits.h>
+
 #include "order.h"
+#include "input.h"
 #include "matching_engine.h"
 
 #define MAX_ORDERS 100
@@ -21,20 +24,17 @@ int main() {
         printf("3. View order book\n");
         printf("4. Exit\n");
 
-        printf("Select a choice: ");
-        int result = scanf("%d", &choice);
+        // Read a whole-number menu choice from 1 to 4.
+        InputResult result = read_int("Select a choice: ", 1, 4, &choice);
 
-        if (result == EOF) {
+        // Exit the menu loop if input ends.
+        if (result == INPUT_END) {
             break;
         }
 
-        if (result != 1) {
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF) {
-                // Discard invalid input.
-            }
-
-            printf("Please enter a number from 1 to 4.\n");
+        // Show an error and repeat the menu if input is invalid.
+        if (result == INPUT_INVALID) {
+            printf("Please enter a whole number from 1 to 4.\n");
             continue;
         }
 
@@ -49,36 +49,30 @@ int main() {
                 Order new_order;
                 new_order.side = BUY;
 
-                // Read the limit price as a whole number of cents.
-                printf("Enter price in cents (1050 = $10.50): ");
-                int price_result = scanf("%d", &new_order.price_cents);
+                // Accept a positive price that fits in an int.
+                InputResult price_result = read_int(
+                        "Enter price in cents (1050 = $10.50): ", 
+                        1, INT_MAX, &new_order.price_cents);
 
-                if (price_result == EOF) {
+                if (price_result == INPUT_END) {
                     return 0;
                 }
 
-                if (price_result != 1 || new_order.price_cents <= 0) {
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF) {
-                    }
-
+                if (price_result == INPUT_INVALID) {
                     printf("Invalid price. Order was not added.\n");
                     break;
                 }
 
-                // Read the numuber of units the user wants to buy.
-                printf("Enter quantity: ");
-                int quantity_result = scanf("%d", &new_order.quantity);
-                
-                if (quantity_result == EOF) {
+                // Accept a positive quantity that fits in an int.
+                InputResult quantity_result = read_int(
+                        "Enter quantity: ", 
+                        1, INT_MAX, &new_order.quantity);
+
+                if (quantity_result == INPUT_END) {
                     return 0;
                 }
 
-                if (quantity_result != 1 || new_order.quantity <= 0) {
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF) {
-                    }
-
+                if (quantity_result == INPUT_INVALID) {
                     printf("Invalid quantity. Order was not added.\n");
                     break;
                 }
@@ -106,36 +100,30 @@ int main() {
                 Order new_order;
                 new_order.side = SELL;
 
-                // Read the limit price as a whole number of cents.
-                printf("Enter price in cents (1050 = $10.50): ");
-                int price_result = scanf("%d", &new_order.price_cents);
+                // Accept a positive price that fits in an int.
+                InputResult price_result = read_int(
+                        "Enter price in cents (1050 = $10.50): ", 
+                        1, INT_MAX, &new_order.price_cents);
 
-                if (price_result == EOF) {
+                if (price_result == INPUT_END) {
                     return 0;
                 }
 
-                if (price_result != 1 || new_order.price_cents <= 0) {
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF) {
-                    }
-
+                if (price_result == INPUT_INVALID) {
                     printf("Invalid price. Order was not added.\n");
                     break;
                 }
 
-                // Read the numuber of units the user wants to buy.
-                printf("Enter quantity: ");
-                int quantity_result = scanf("%d", &new_order.quantity);
-                
-                if (quantity_result == EOF) {
+                // Accept a positive quantity that fits in an int.
+                InputResult quantity_result = read_int(
+                        "Enter quantity: ", 
+                        1, INT_MAX, &new_order.quantity);
+
+                if (quantity_result == INPUT_END) {
                     return 0;
                 }
 
-                if (quantity_result != 1 || new_order.quantity <= 0) {
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF) {
-                    }
-
+                if (quantity_result == INPUT_INVALID) {
                     printf("Invalid quantity. Order was not added.\n");
                     break;
                 }
