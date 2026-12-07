@@ -242,5 +242,53 @@ The manual checks performed passed.
 Automated input tests have not yet been added.
 
 ### Next Steps
+
 Extract reusable order management functions into engine/order.c,
 then implement cancellation and automated order management tests.
+
+## 7 December 2026 — Shared Order Entry Refactor
+
+### Current Phase
+Phase 1 — CLI and Order Management.
+
+### Objective
+Replace duplicated buy and sell entry code with one
+reusable add_order function.
+
+### Functionality Implemented
+- Added add_order in engine/order.c.
+- Declared the function in include/order.h.
+- Updated both menu cases to call the shared function.
+- Updated the Makefile to compile order.c.
+- Updated project documentation.
+
+### Technical Concepts Applied
+- Function parameters and return values.
+- Pointers to update the count and next order ID.
+- Dereferencing pointers.
+- Separating code into source and header files.
+
+### Problems Encountered
+- Copied break statements were invalid outside a switch.
+- Returning 0 for end of input reported INPUT_OK,
+  causing the menu to appear again.
+
+### Solutions Implemented
+- Returned INPUT_INVALID for rejected input.
+- Returned INPUT_END when input ended.
+- Kept return 0 in main for successful program termination.
+
+### Tests Performed
+- Buy and sell order entry with sequential IDs.
+- Rejection of negative price and quantity.
+- A sell order matched against an existing buy.
+- Clean end-of-input exits at menu, price and quantity prompts.
+
+### Outcome
+The checks performed passed.
+Buy and sell entry now share one implementation.
+Automated order management tests remain planned.
+
+### Next Steps
+Implement cancellation by order ID, then add automated
+order management tests.

@@ -53,7 +53,7 @@ Alternatively, compile and run directly:
 
 ```bash
 clang -Wall -Wextra -std=c11 -Iinclude \
-    engine/main.c engine/matching_engine.c engine/input.c -o quantengine
+    engine/main.c engine/order.c engine/matching_engine.c engine/input.c -o quantengine
 
 ./quantengine
 ```
@@ -115,12 +115,13 @@ Expected result:
 
 | Path | Responsibility |
 |---|---|
-| engine/main.c | Menu, input, order storage and display |
-| engine/matching_engine.c | Limit-order matching and trade output |
+| engine/main.c | Menu, operation dispatch and active order display |
+| engine/order.c | Shared buy/sell order entry, matching calls and storage updates |
 | engine/input.c | Reads and validates whole-number input |
+| engine/matching_engine.c | Limit-order matching and trade output |
 | include/order.h | Order structure and side definitions |
-| include/matching_engine.h | Matching function declaration |
 | include/input.h | Input result enum and function declaration |
+| include/matching_engine.h | Matching function declaration |
 | Makefile | Build, run and clean commands |
 | docs/project_plan.md | Progress, requirements and next steps |
 | docs/algorithm.md | Objectives, inputs, outputs and algorithms |

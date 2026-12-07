@@ -1,0 +1,72 @@
+#include <stdio.h>
+#include <limits.h>
+
+#include "order.h"
+#include "matching_engine.h"
+
+
+
+InputResult add_order(OrderSide side, 
+                      Order orders[],
+                      int capacity,
+                      int *order_count,
+                      int *next_order_id) {
+
+    // Dereference the pointer to check the current count.
+    if (*order_count >= capacity) {
+        printf("Order storage is full.\n");
+        return INPUT_INVALID;
+    }    
+    
+    // Use the side supplied by the caller.
+    Order new_order;
+    new_order.side = side;
+
+    // Accept a positive price that fits in an int.
+    InputResult price_result = read_int(
+            "Enter price in cents (1050 = $10.50): ", 
+            1, INT_MAX, &new_order.price_cents);
+
+    if (price_result == INPUT_END) {
+        return INPUT_END;
+    }
+
+    if (price_result == INPUT_INVALID) {
+        printf("Invalid price. Order was not added.\n");
+        return INPUT_INVALID;
+    }
+
+    // Accept a positive quantity that fits in an int.
+    InputResult quantity_result = read_int(
+            "Enter quantity: ", 
+            1, INT_MAX, &new_order.quantity);
+
+    if (quantity_result == INPUT_END) {
+        return INPUT_END;
+    }
+
+    if (quantity_result == INPUT_INVALID) {
+        printf("Invalid quantity. Order was not added.\n");
+        return INPUT_INVALID;
+    }
+
+    // Read the next ID through its pointer.
+    new_order.id = *next_order_id;
+
+    // Match first, then store the remaining quantity.
+    match_order(&new_order, orders, *order_count);
+
+    orders[*order_count] = new_order;
+
+    // Update the original variables belonging to main.
+    (*order_count)++;
+    (*next_order_id)++;
+
+    if (side == BUY) {
+        printf("Buy order added. ID: %d\n", new_order.id);
+    } else {
+        printf("Sell order added. ID: %d\n", new_order.id);
+    }
+           
+    return INPUT_OK;
+}

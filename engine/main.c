@@ -40,104 +40,29 @@ int main() {
 
         switch (choice) {
             case 1: {
-                if (order_count >= MAX_ORDERS) {
-                    printf("Order storage is full.\n");
-                    break;
-                }
+                
+                InputResult result = add_order(
+                    BUY, orders, MAX_ORDERS, 
+                    &order_count, &next_order_id
+                );
 
-                // Create an order and set its side to BUY.
-                Order new_order;
-                new_order.side = BUY;
-
-                // Accept a positive price that fits in an int.
-                InputResult price_result = read_int(
-                        "Enter price in cents (1050 = $10.50): ", 
-                        1, INT_MAX, &new_order.price_cents);
-
-                if (price_result == INPUT_END) {
+                if (result == INPUT_END) {
                     return 0;
                 }
 
-                if (price_result == INPUT_INVALID) {
-                    printf("Invalid price. Order was not added.\n");
-                    break;
-                }
-
-                // Accept a positive quantity that fits in an int.
-                InputResult quantity_result = read_int(
-                        "Enter quantity: ", 
-                        1, INT_MAX, &new_order.quantity);
-
-                if (quantity_result == INPUT_END) {
-                    return 0;
-                }
-
-                if (quantity_result == INPUT_INVALID) {
-                    printf("Invalid quantity. Order was not added.\n");
-                    break;
-                }
-            
-                new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
-
-                match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
-                orders[order_count] = new_order; // Store the order with its remaining quantity.
-
-                // Update the stored order count and preapre the next ID.
-                order_count++;
-                next_order_id++;
-
-                printf("Buy order added. ID: %d\n", new_order.id);
                 break;
             }
 
             case 2: {
-                if (order_count >= MAX_ORDERS) {
-                    printf("Order storage is full.\n");
-                    break;
-                }
+              
+                InputResult result = add_order(
+                    SELL, orders, MAX_ORDERS, 
+                    &order_count, &next_order_id
+                );
 
-                // Create an order and set its side to SELL.
-                Order new_order;
-                new_order.side = SELL;
-
-                // Accept a positive price that fits in an int.
-                InputResult price_result = read_int(
-                        "Enter price in cents (1050 = $10.50): ", 
-                        1, INT_MAX, &new_order.price_cents);
-
-                if (price_result == INPUT_END) {
+                if (result == INPUT_END) {
                     return 0;
                 }
-
-                if (price_result == INPUT_INVALID) {
-                    printf("Invalid price. Order was not added.\n");
-                    break;
-                }
-
-                // Accept a positive quantity that fits in an int.
-                InputResult quantity_result = read_int(
-                        "Enter quantity: ", 
-                        1, INT_MAX, &new_order.quantity);
-
-                if (quantity_result == INPUT_END) {
-                    return 0;
-                }
-
-                if (quantity_result == INPUT_INVALID) {
-                    printf("Invalid quantity. Order was not added.\n");
-                    break;
-                }
-            
-                new_order.id = next_order_id; // Assign an ID only after both inputs pass validation.
-
-                match_order(&new_order, orders, order_count); // Match Existing orders before storing this order
-                orders[order_count] = new_order; // Store the order with its remaining quantity.
-
-                // Update the stored order count and preapre the next ID.
-                order_count++;
-                next_order_id++;
-
-                printf("Sell order added. ID: %d\n", new_order.id);
                 break;
             }
             

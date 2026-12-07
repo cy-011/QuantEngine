@@ -322,6 +322,56 @@ Used for menu choices and both buy/sell price and quantity input.
 The manual checks performed passed.
 Automated input tests have not yet been added.
 
+
+## 6. Shared Order Entry
+
+### Objective 
+Use one function to handle buy and sell order entry.
+
+### Input
+- Order side: BUY or SELL
+- Existing order array.
+- Storage capacity
+- Pointers to the order count and next order ID.
+
+### Output
+- An accepted order is matched and stored.
+- Counts and IDs are updated only after acceptance.
+- Invalid input or full storage produces an error message.
+- An input result tells main whether input ended.
+
+### Algorithm
+1. Check whether storage is full.
+2. Create a temporary order with the supplied side.
+3. Read and validate the price using read_int.
+4. Return INPUT_END if input ends.
+5. Return INPUT_INVALID if the price is invalid.
+6. Read and validate the quantity using read_int.
+7. Return INPUT_END if input ends.
+8. Return INPUT_INVALID if the quantity is invalid.
+9. Assign the next order ID.
+10. Match against existing orders.
+11. Store the order with its remainding quantity.
+12. Increase the order count and next order ID.
+13. Display confirmation for the supplied side.
+14. Return INPUT_OK
+
+### Test Cases
+- Accept and display a buy order.
+- Accept and display a sell order.
+- Preserve sequential IDs accross both sides.
+- Reject invalid price or quantity without changing count.
+- Reject an order when storage is full.
+- Exit cleanly when input ends.
+- Preserve existing full and partial matching behaviour.
+
+### Implementation Status
+Implemented in engine/order.c and declared in include/order.h.
+
+Both buy and sell menu cases call add_order().
+Manual checks confirmed buy/sell entry, invalid input handling,
+and clean end-of-input exits.
+
 ## Planned Algorithms
 
 Document these before their implementation:

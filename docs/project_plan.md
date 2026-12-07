@@ -57,7 +57,7 @@ through a command-line interface.
 - [x] Document build and run commands.
 - [x] Reject mixed input such as 10abc and 10.5.
 - [x] Reject numeric input outside the supported integer range.
-- [ ] Extract order management functions into engine/order.c.
+- [x] Extract order management functions into engine/order.c.
 - [ ] Implement cancellation by order ID.
 - [ ] Add automated order management tests in tests/test_order.c.
 - [ ] Complete normal, invalid and boundary checks.
@@ -168,14 +168,13 @@ Dates are flexible around university commitments.
 
 Complete these in sequence:
 
-1. Update documentation for the completed strict input validation.
-2. Commit and push the input-validation feature.
-3. Extract reusable order management functions into engine/order.c.
-4. Implement cancellation by order ID.
-5. Add automated order management tests.
-6. Complete remaining Phase 1 normal, invalid and boundary checks.
-7. Review Phase 1 requirements and documentation.
-8. Create tag v0.1.0 when all Phase 1 requirements pass.
+1. Finish documenting the shared order-entry refactor.
+2. Commit and push the refactor.
+3. Implement cancellation by order ID.
+4. Add automated order management tests.
+5. Complete remaining Phase 1 normal, invalid and boundary checks.
+6. Review Phase 1 requirements and documentation.
+7. Create tag v0.1.0 when all Phase 1 requirements pass.
 
 For every meaningful feature:
 define objective, requirements, input, output and algorithm;
