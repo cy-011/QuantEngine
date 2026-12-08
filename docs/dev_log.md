@@ -315,9 +315,17 @@ Manual checks passed for:
 - Empty active-book display after cancellation.
 - Cancelled buy orders not matching an incoming sell order.
 
+Automated cancellation tests passed using make test:
+- Successful cancellation preserves the order's ID, side and price.
+- Other orders remain unchanged.
+- Repeated cancellation returns 0.
+- An unknown ID returns 0 without changing quantities.
+- An empty book returns 0 without changing stored orders.
+
 ### Outcome
 The cancellation scenarios checked manually passed.
-Automated order management tests remain pending.
+Automated cancellation tests pass.
+Automated order-entry tests and the final Phase 1 review remain pending.
 
 ### Next Steps
 Update algorithm documentation and README, then add automated

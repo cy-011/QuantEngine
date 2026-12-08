@@ -64,6 +64,14 @@ Remove the compiled executable:
 make clean
 ```
 
+## Run Tests
+
+```sh
+make test
+```
+
+Runs automated cancellation tests using C assertions.
+
 ## Usage
 
 The menu currently provides:
