@@ -292,3 +292,33 @@ Automated order management tests remain planned.
 ### Next Steps
 Implement cancellation by order ID, then add automated
 order management tests.
+
+## 8 December 2026 - Cancellation by Order ID
+
+### Objective
+Allow users to cancel an order's remaining quantity by ID.
+
+### Functionality Implemented
+- Added cancel_order() and its header declaration.
+- Added cancellation as menu option 4; moved exit to option 5.
+- Cancellation sets the selected order's remaining quantity to zero.
+- Preserved stored records, other orders and sequential IDs.
+- Handled missing IDs, inactive orders and invalid input.
+
+### Tests Performed
+Manual checks passed for:
+- Cancelling one order without changing another.
+- Repeated cancellation of an inactive order.
+- Cancelling an unknown ID.
+- Rejecting alphabetic, zero and negative ID input.
+- Sequential IDs after cancellation.
+- Empty active-book display after cancellation.
+- Cancelled buy orders not matching an incoming sell order.
+
+### Outcome
+The cancellation scenarios checked manually passed.
+Automated order management tests remain pending.
+
+### Next Steps
+Update algorithm documentation and README, then add automated
+order management tests before the final Phase 1 review.

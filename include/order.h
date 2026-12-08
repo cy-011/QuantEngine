@@ -22,4 +22,8 @@ InputResult add_order(OrderSide side,
                       int *order_count,
                       int *next_order_id);
 
+// Cancel the remaining quantity of an order by its ID.
+// Return 1 on success, or 0 if missing or already inactive.
+int cancel_order(Order orders[], int order_count, int order_id);
+
 #endif

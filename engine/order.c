@@ -70,3 +70,22 @@ InputResult add_order(OrderSide side,
            
     return INPUT_OK;
 }
+
+int cancel_order(Order orders[], int order_count, int order_id) {
+    
+    for (int i = 0; i < order_count; i++) {
+        if (orders[i].id == order_id) {
+            if (orders[i].quantity == 0) {
+                printf("Order %d is already inactive.\n", order_id);
+                return 0;
+            }
+
+            orders[i].quantity = 0;
+            printf("Order %d cancelled.\n", order_id);
+            return 1;
+        }
+    }
+
+    printf("Order %d was not found.\n", order_id);
+    return 0;
+}

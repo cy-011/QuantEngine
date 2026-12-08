@@ -372,11 +372,49 @@ Both buy and sell menu cases call add_order().
 Manual checks confirmed buy/sell entry, invalid input handling,
 and clean end-of-input exits.
 
+## 7. Cancel an Order by ID
+
+### Objective
+Cancel the remaining quantity of one order using its unique ID.
+
+### Inputs
+- Stored orders array.
+- Number of stored orders.
+- Order ID to cancel.
+
+### Outputs
+- Return 1 if cancellation succeeds.
+- Return 0 if the order is missing or already inactive.
+- Display the corresponding result message.
+
+### Algorithm
+1. Loop through the stored orders.
+2. Compare each order's ID with the requested ID.
+3. If the IDs match:
+   a. If the remaining quantity is zero, report that the order
+      is already inactive and return 0.
+   b. Otherwise, set its remaining quantity to zero.
+   c. Report successful cancellation and return 1.
+4. If the loop ends without a match, report that the order
+   was not found and return 0.
+
+### Behaviour
+- Other orders remain unchanged.
+- Stored order count and next order ID remain unchanged.
+- Completed trades remain unchanged.
+- Matching and order book display skip zero-quantity orders.
+- Zero quantity represents both filled and cancelled orders
+  in the current implementation.
+
+### CLI Input Handling
+- Read the ID using read_int(), accepting 1 through INT_MAX.
+- Reject invalid input without attempting cancellation.
+- Exit cleanly if input ends at the cancellation prompt.
+
 ## Planned Algorithms
 
 Document these before their implementation:
 
-- Order cancellation by ID.
 - Organised order book operations.
 - Best bid, best ask and spread calculation.
 - Trade record management.

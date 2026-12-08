@@ -71,7 +71,8 @@ The menu currently provides:
 1. Add buy order
 2. Add sell order
 3. View order book
-4. Exit
+4. Cancel order
+5. Exit
 
 Enter prices as whole cents:
 
@@ -159,8 +160,8 @@ Automated correctness tests have not yet been added.
 
 - Orders are lost when the program exits.
 - Storage is limited to 100 accepted orders per run.
-- Filled orders still occupy array slots.
-- Cancellation and order status tracking are not implemented.
+- Filled and cancelled orders still occupy array slots.
+- Filled and cancelled orders are not distinguished by an explicit status.
 - Trades are printed but not stored as transaction records.
 - Trade IDs are not implemented.
 - Only limit orders are supported.
