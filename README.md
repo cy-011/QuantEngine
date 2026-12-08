@@ -8,13 +8,58 @@ Built as a university learning and portfolio project.
 All trading activity is simulated. QuantEngine does not execute
 real-money trades or connect to brokerage accounts.
 
+## How QuantEngine Works
+
+QuantEngine stores orders in memory. The CLI handles user choices,
+order management creates or cancels orders, and the matching engine
+executes compatible simulated trades.
+
+```mermaid
+flowchart TD
+    Start["main.c: Initialise orders and counters"] --> Menu["Display menu"]
+    Menu --> Input["input.c: Validate menu input"]
+    Input --> Choice{"User choice"}
+
+    Choice -->|"Add buy or sell"| Add["order.c: add_order"]
+    Add --> Validate["Validate price and quantity"]
+    Validate --> Match["matching_engine.c: Match compatible orders"]
+    Match --> Store["Store order and remaining quantity"]
+    Store --> Counters["Increment order count and next ID"]
+    Counters --> Menu
+
+    Choice -->|"View book"| Display["main.c: Display orders with quantity above zero"]
+    Display --> Menu
+
+    Choice -->|"Cancel"| ID["Read and validate order ID"]
+    ID --> Cancel["order.c: cancel_order"]
+    Cancel --> Find{"Order exists and is active?"}
+    Find -->|"Yes"| Zero["Set remaining quantity to zero"]
+    Find -->|"No"| Message["Report missing or inactive order"]
+    Zero --> Menu
+    Message --> Menu
+
+    Choice -->|"Exit"| End["End program"]
+```
+
+### Order State
+
+- A positive quantity means the order is active.
+- Matching reduces the remaining quantity.
+- Cancellation sets the remaining quantity to zero.
+- Matching and display skip zero-quantity orders.
+- Filled and cancelled orders remain in the array.
+- Orders are lost when the program exits.
+
+Invalid input rejects the current action. End of input exits cleanly.
+
 ## Project Status
 
 Phase 1 — CLI and Order Management is in progress.
 
 Basic order display and limit-order matching from later phases
-were implemented early. Cancellation and automated order
-management tests remain incomplete.
+were implemented early. Cancellation and automated cancellation
+and order-entry tests are implemented. The final Phase 1 review
+remains pending.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
