@@ -70,7 +70,8 @@ make clean
 make test
 ```
 
-Runs automated cancellation tests using C assertions.
+Runs automated cancellation and order-entry tests using C
+assertions and scripted standard input.
 
 ## Usage
 

@@ -60,3 +60,4 @@ dkms.conf
 .DS_Store
 
 /test_order
+/test_order_entry

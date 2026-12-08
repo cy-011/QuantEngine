@@ -58,8 +58,9 @@ through a command-line interface.
 - [x] Reject mixed input such as 10abc and 10.5.
 - [x] Reject numeric input outside the supported integer range.
 - [x] Extract order management functions into engine/order.c.
-- [ ] Implement cancellation by order ID.
-- [ ] Add automated order management tests in tests/test_order.c.
+- [x] Implement cancellation by order ID.
+- [x] Add automated order management tests in tests/test_order.c.
+- [x] Add automated order-entry tests in tests/test_order_entry.c.
 - [ ] Complete normal, invalid and boundary checks.
 - [ ] Update algorithms using the required documentation format.
 - [ ] Review README and development log against the final roadmap.
@@ -155,12 +156,15 @@ Dates are flexible around university commitments.
 
 ## Current Limitations
 
+## Current Limitations
+
 - Orders are lost when the program exits.
 - Storage is limited to 100 accepted orders per run.
-- Filled orders continue to occupy array slots.
-- Cancellation is not implemented.
+- Filled and cancelled orders still occupy array slots.
+- Filled and cancelled orders have no separate explicit status.
 - Trades are printed but not stored.
-- Automated correctness tests have not been added.
+- Automated cancellation and order-entry tests are implemented;
+  comprehensive input-validation and matching tests remain pending.
 - The engine currently handles one implicit instrument.
 - Only limit orders are supported.
 
@@ -168,13 +172,11 @@ Dates are flexible around university commitments.
 
 Complete these in sequence:
 
-1. Finish documenting the shared order-entry refactor.
-2. Commit and push the refactor.
-3. Implement cancellation by order ID.
-4. Add automated order management tests.
-5. Complete remaining Phase 1 normal, invalid and boundary checks.
-6. Review Phase 1 requirements and documentation.
-7. Create tag v0.1.0 when all Phase 1 requirements pass.
+1. Review Phase 1 requirements against the current implementation.
+2. Review remaining normal, invalid and boundary test coverage.
+3. Resolve any issues identified during review.
+4. Confirm README, algorithms and development log are current.
+5. Create tag v0.1.0 when all Phase 1 requirements pass.
 
 For every meaningful feature:
 define objective, requirements, input, output and algorithm;

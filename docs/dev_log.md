@@ -330,3 +330,37 @@ Automated order-entry tests and the final Phase 1 review remain pending.
 ### Next Steps
 Update algorithm documentation and README, then add automated
 order management tests before the final Phase 1 review.
+
+## 8 December 2026 — Automated Order-Entry Tests
+
+### Objective
+Test order entry using repeatable input and C assertions.
+
+### Functionality Implemented
+- Added tests/test_order_entry.c.
+- Added tests/input/valid_buy.txt as scripted input.
+- Updated make test to run cancellation and order-entry tests.
+- Updated make clean and ignored the order-entry executable.
+
+### Tests Performed
+Automated checks passed for:
+- Valid buy and sell orders.
+- Sequential IDs and correct stored fields.
+- Zero price and zero quantity rejection.
+- Rejected orders preserving the count and next ID.
+- Full storage preserving the existing order and counters.
+- End of input at price and quantity prompts.
+- Existing order quantities remaining unchanged.
+
+Clean rebuild verification passed:
+- make clean
+- make
+- make test
+
+### Outcome
+Both test programs passed after a clean rebuild.
+The CLI also compiled without warnings.
+
+### Next Steps
+Review remaining Phase 1 requirements and test coverage
+before creating the v0.1.0 release tag.
