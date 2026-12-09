@@ -58,7 +58,7 @@ through a command-line interface.
 - [x] Update algorithms using the required documentation format.
 - [x] Review README and development log against the final roadmap.
 - [x] Complete the Phase 1 review.
-- [ ] Create tag v0.1.0.
+- [2] Create tag v0.1.0.
 
 ## Phase 2 — Order Book
 
