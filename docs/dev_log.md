@@ -364,3 +364,31 @@ The CLI also compiled without warnings.
 ### Next Steps
 Review remaining Phase 1 requirements and test coverage
 before creating the v0.1.0 release tag.
+
+## 9 December 2026 — Phase 1 Review and Additional Tests
+
+### Objective
+Review Phase 1 and strengthen invalid-input and boundary coverage.
+
+### Changes
+- Added a valid order after rejected input to verify ID continuity.
+- Added cancellation checks for an order with remaining quantity.
+- Added negative price and quantity tests.
+- Added alphabetic, mixed, decimal and out-of-range price tests.
+- Added valid minimum and maximum price and quantity tests.
+- Corrected outdated README and algorithm documentation.
+- Removed a duplicate project-plan heading.
+
+### Tests Performed
+Both automated suites passed with make test.
+Rejected input preserved the checked order state and counters.
+The next accepted order received ID 4.
+Boundary orders accepted values of 1 and INT_MAX.
+
+### Outcome
+The Phase 1 review passed.
+A clean build, both automated test suites and final manual
+CLI checks passed. No compiler warnings were reported.
+
+### Next Steps
+Commit and push the reviewed changes, then create v0.1.0.

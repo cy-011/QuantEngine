@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
+#include <limits.h>
 
 #include "order.h"
 
@@ -124,13 +125,27 @@ int main () {
     assert(full_orders[0].price_cents == 1000);
     assert(full_orders[0].quantity == 5);
 
-    // A valid price remains, but input ends before quantity is read.
+    // Reject a negative price without consuming an ID or storage.
     result = add_order(
         BUY, orders, 100, &order_count, &next_order_id
     );
 
-    // End of input must not add an order or consume an ID.
-    assert(result == INPUT_END);
+    assert(result == INPUT_INVALID);
+    assert(order_count == 3);
+    assert(next_order_id == 4);
+    assert(orders[0].quantity == 5);
+    assert(orders[1].quantity == 3);
+    assert(orders[2].quantity == 4);
+    assert(orders[3].id == 0);
+    assert(orders[3].quantity == 0);
+
+    // Reject a negative quantity after reading a valid price.
+    result = add_order(
+        BUY, orders, 100, &order_count, &next_order_id
+    );
+
+    // Rejection must not consume storage or an ID.
+    assert(result == INPUT_INVALID);
     assert(order_count == 3);
     assert(next_order_id == 4);
 
@@ -141,20 +156,118 @@ int main () {
     assert(orders[3].id == 0);
     assert(orders[3].quantity == 0);
 
+    // Reject alphabetic, mixed, decimal and out-of-range prices.
+    // Each call consumes one invalid line from the input file.
+    for (int i = 0; i < 4; i++) {
+        result = add_order(
+            BUY, orders, 100, &order_count, &next_order_id
+        );
+
+        assert(result == INPUT_INVALID);
+        assert(order_count == 3);
+        assert(next_order_id == 4);
+
+        // Rejected input must preserve existing orders.
+        assert(orders[0].quantity == 5);
+        assert(orders[1].quantity == 3);
+        assert(orders[2].quantity == 4);
+
+        // No rejected order should be stored.
+        assert(orders[3].id == 0);
+        assert(orders[3].quantity == 0);
+    }
+
+    // A valid order after rejected input must receive the next unused ID.
+    result = add_order(
+        BUY, orders, 100, &order_count, &next_order_id
+    );
+
+    assert(result == INPUT_OK);
+    assert(order_count == 4);
+    assert(next_order_id == 5);
+
+    // The price is below the existing sell, so no matching occurs.
+    assert(orders[3].id == 4);
+    assert(orders[3].side == BUY);
+    assert(orders[3].price_cents == 800);
+    assert(orders[3].quantity == 2);
+
+    assert(orders[0].quantity == 5);
+    assert(orders[1].quantity == 3);
+    assert(orders[2].quantity == 4);
+
+    // Test valid boundaries separately from the existing order book.
+    Order boundary_orders[2] = {0};
+    int boundary_count = 0;
+    int boundary_next_id = 1;
+
+    // The smallest valid price and quantity are both 1.
+    result = add_order(
+        BUY, boundary_orders, 2, &boundary_count, &boundary_next_id
+    );
+
+    assert(result == INPUT_OK);
+    assert(boundary_count == 1);
+    assert(boundary_next_id == 2);
+    assert(boundary_orders[0].id == 1);
+    assert(boundary_orders[0].side == BUY);
+    assert(boundary_orders[0].price_cents == 1);
+    assert(boundary_orders[0].quantity == 1);
+
+    // The largest valid price and quantity are both INT_MAX.
+    // Another buy avoids matching with the first order.
+    result = add_order(
+        BUY, boundary_orders, 2, &boundary_count, &boundary_next_id
+    );
+
+    assert(result == INPUT_OK);
+    assert(boundary_count == 2);
+    assert(boundary_next_id == 3);
+    assert(boundary_orders[1].id == 2);
+    assert(boundary_orders[1].side == BUY);
+    assert(boundary_orders[1].price_cents == INT_MAX);
+    assert(boundary_orders[1].quantity == INT_MAX);
+
+    // Adding the maximum-value order must preserve the first order.
+    assert(boundary_orders[0].price_cents == 1);
+    assert(boundary_orders[0].quantity == 1);
+
+    // A valid price remains, but input ends before quantity is read.
+    result = add_order(
+        BUY, orders, 100, &order_count, &next_order_id
+    );
+
+    // End of input must not add an order or consume an ID.
+    assert(result == INPUT_END);
+    assert(order_count == 4);
+    assert(next_order_id == 5);
+
+    // Existing quantities and the unused slot remain unchanged.
+    assert(orders[0].quantity == 5);
+    assert(orders[1].quantity == 3);
+    assert(orders[2].quantity == 4);
+    
+    // EOF must preserve the newly accepted order.
+    assert(orders[3].id == 4);
+    assert(orders[3].quantity == 2);
+
+    // The next unused slot must remain unchanged.
+    assert(orders[4].id == 0);
+    assert(orders[4].quantity == 0);
+
     // Input is now exhausted, so this call ends at the price prompt.
     result = add_order(
         BUY, orders, 100, &order_count, &next_order_id
     );
 
     assert(result == INPUT_END);
-    assert(order_count == 3);
-    assert(next_order_id == 4);
+    assert(order_count == 4);
+    assert(next_order_id == 5);
 
-    assert(orders[0].quantity == 5);
-    assert(orders[1].quantity == 3);
-    assert(orders[2].quantity == 4);
-    assert(orders[3].id == 0);
-    assert(orders[3].quantity == 0);
+    assert(orders[3].id == 4);
+    assert(orders[3].quantity == 2);
+    assert(orders[4].id == 0);
+    assert(orders[4].quantity == 0);
 
     printf("Order-entry tests passed.\n");
     return 0;

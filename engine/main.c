@@ -25,7 +25,7 @@ int main() {
         printf("4. Cancel order\n");
         printf("5. Exit\n");
 
-        // Read a whole-number menu choice from 1 to 4.
+        // Read a whole-number menu choice from 1 to 5.
         InputResult result = read_int("Select a choice: ", 1, 5, &choice);
 
         // Exit the menu loop if input ends.

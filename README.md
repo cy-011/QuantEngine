@@ -79,6 +79,8 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 - Best-price priority followed by arrival priority
 - Full fills, partial fills and multiple matches
 - Trade details printed to the terminal
+- Cancellation of remaining order quantity by ID
+- Automated cancellation and order-entry tests
 
 ## Requirements
 
@@ -103,7 +105,7 @@ clang -Wall -Wextra -std=c11 -Iinclude \
 ./quantengine
 ```
 
-Remove the compiled executable:
+Remove the compiled CLI and test executables:
 
 ```bash
 make clean
@@ -171,19 +173,19 @@ Expected result:
 | Path | Responsibility |
 |---|---|
 | engine/main.c | Menu, operation dispatch and active order display |
-| engine/order.c | Shared buy/sell order entry, matching calls and storage updates |
+| engine/order.c | Buy/sell order entry, cancellation, matching calls and storage updates |
 | engine/input.c | Reads and validates whole-number input |
 | engine/matching_engine.c | Limit-order matching and trade output |
-| include/order.h | Order structure and side definitions |
+| include/order.h | Order structure, side definitions and order-management declarations |
 | include/input.h | Input result enum and function declaration |
 | include/matching_engine.h | Matching function declaration |
-| Makefile | Build, run and clean commands |
+| Makefile | Build, run, test and clean commands |
 | docs/project_plan.md | Progress, requirements and next steps |
 | docs/algorithm.md | Objectives, inputs, outputs and algorithms |
 | docs/dev_log.md | Development history and learning notes |
-
-The tests directory is reserved for automated tests.
-It currently contains no automated test implementation.
+| tests/test_order.c | Automated cancellation tests |
+| tests/test_order_entry.c | Automated order-entry tests |
+| tests/input/valid_buy.txt | Scripted input for order-entry tests |
 
 ## Validation
 
@@ -208,7 +210,20 @@ Manual checks have covered:
 - Rejection of 150-digit input followed by successful valid input
 - End-of-input handling at menu, price and quantity prompts
 
-Automated correctness tests have not yet been added.
+Automated tests cover:
+- Cancellation of active and already inactive orders.
+- Unknown IDs and an empty order book.
+- Cancellation of an order with partially filled remaining quantity.
+- Valid buy and sell entry with sequential IDs.
+- Zero and negative prices and quantities.
+- Alphabetic, mixed, decimal and out-of-range price input.
+- Valid minimum and maximum integer prices and quantities.
+- Storage capacity rejection.
+- A valid order receiving the next unused ID after rejected input.
+- End of input at price and quantity prompts.
+
+Comprehensive standalone input-validation and matching tests
+remain pending.
 
 ## Current Limitations
 

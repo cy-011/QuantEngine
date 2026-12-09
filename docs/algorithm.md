@@ -10,7 +10,8 @@ Trade matching belongs to Phase 3 and was implemented early.
 
 Strict whole-line integer validation is implemented in read_int().
 Menu choices, prices and quantities use this shared function.
-Manual validation checks passed; automated input tests remain planned.
+Manual validation checks passed. Automated order-entry tests cover
+selected input-validation cases; standalone input tests remain planned.
 
 
 ## 1. Command-Line Menu
@@ -27,35 +28,39 @@ An integer menu choice:
 1. Add buy order
 2. Add sell order
 3. View order book
-4. Exit
+4. Cancel order
+5. Exit
 
 ### Output
 
 - The selected operation runs.
 - Invalid choices produce an error message.
-- Choice 4 ends the program.
+- Choice 5 ends the program.
+- End of input exits cleanly.
 
 ### Algorithm
 
 1. Initialise the menu choice to zero.
-2. Repeat while the choice is not 4:
+2. Repeat while the choice is not 5:
    a. Display the menu.
-   b. Call read_int with the allowed range 1 to 4.
+   b. Call read_int with the allowed range 1 to 5.
    c. If INPUT_END is returned, leave the loop.
-   d. If INPUT_INVALID is returned:
-      - Display an invalid-input message.
-      - Restart the menu loop.
-   e. If INPUT_OK is returned, run the selected operation:
-      - 1: Buy order entry.
-      - 2: Sell order entry.
+   d. If INPUT_INVALID is returned, display an error and repeat.
+   e. Otherwise, run the selected operation:
+      - 1: Call add_order with BUY.
+      - 2: Call add_order with SELL.
       - 3: Display active orders.
-      - 4: Display the exit message.
+      - 4: Read a positive order ID and call cancel_order.
+      - 5: Display the exit message.
+   f. If input ends during order entry or cancellation,
+      exit cleanly.
 3. Return success from main.
 
 ### Test Cases
 
 - Choices 1, 2 and 3 select their corresponding operations.
-- Choice 4 exits.
+- Choice 4 requests an order ID for cancellation.
+- Choice 5 exits.
 - Choices 0 and 9 produce an invalid-choice message.
 - Alphabetic input produces an error and returns to the menu.
 - End of input exits cleanly.
@@ -96,12 +101,12 @@ its remaining quantity.
 1. Reject the operation if order storage is full.
 2. Create a temporary order and set its side.
 3. Call read_int for price, allowing 1 through INT_MAX.
-4. If INPUT_END is returned, exit the program.
+4. If INPUT_END is returned, return INPUT_END to the caller.
 5. If INPUT_INVALID is returned:
    a. Display an invalid-price message.
    b. Return to the menu without assigning an ID.
 6. Call read_int for quantity, allowing 1 through INT_MAX.
-7. If INPUT_END is returned, exit the program.
+7. If INPUT_END is returned, return INPUT_END to the caller.
 8. If INPUT_INVALID is returned:
    a. Display an invalid-quantity message.
    b. Return to the menu without assigning an ID.
@@ -113,8 +118,8 @@ its remaining quantity.
 
 ### Current Implementation Notes
 
-- Buy and sell cases currently duplicate order entry logic.
-- Both cases use read_int for price and quantity.
+- Both menu cases call the shared add_order function.
+- add_order uses read_int for price and quantity.
 - Matching happens before the incoming order is stored.
 - Fully filled incoming orders are still stored.
 - Stored order count includes filled orders.
@@ -320,7 +325,8 @@ Implemented in engine/input.c and declared in include/input.h.
 Used for menu choices and both buy/sell price and quantity input.
 
 The manual checks performed passed.
-Automated input tests have not yet been added.
+Automated order-entry tests exercise selected validation cases.
+Standalone read_int tests have not yet been added.
 
 
 ## 6. Shared Order Entry

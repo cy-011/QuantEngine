@@ -61,9 +61,9 @@ through a command-line interface.
 - [x] Implement cancellation by order ID.
 - [x] Add automated order management tests in tests/test_order.c.
 - [x] Add automated order-entry tests in tests/test_order_entry.c.
-- [ ] Complete normal, invalid and boundary checks.
-- [ ] Update algorithms using the required documentation format.
-- [ ] Review README and development log against the final roadmap.
+- [x] Complete normal, invalid and boundary checks.
+- [x] Update algorithms using the required documentation format.
+- [x] Review README and development log against the final roadmap.
 - [ ] Complete the Phase 1 review and create tag v0.1.0.
 
 ## Phase 2 — Order Book
@@ -153,8 +153,6 @@ for these later phases.
 - May 2028: Final flagship portfolio release.
 
 Dates are flexible around university commitments.
-
-## Current Limitations
 
 ## Current Limitations
 
