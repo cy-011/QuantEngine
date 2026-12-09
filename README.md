@@ -54,12 +54,11 @@ Invalid input rejects the current action. End of input exits cleanly.
 
 ## Project Status
 
-Phase 1 — CLI and Order Management is in progress.
+Phase 1 — CLI and Order Management is complete.
 
-Basic order display and limit-order matching from later phases
-were implemented early. Cancellation and automated cancellation
-and order-entry tests are implemented. The final Phase 1 review
-remains pending.
+Cancellation, order-entry tests and the final Phase 1 review
+have passed. Basic order display and limit-order matching
+from later phases were implemented early.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 

@@ -21,14 +21,7 @@ real-money trades or connect to brokerage accounts.
 
 ## Current Status
 
-Phase 1 is in progress.
-
-Some basic Phase 2 and Phase 3 functionality was implemented
-early. Keep this working code while completing the missing
-Phase 1 foundations.
-
-Completed checkboxes refer to implemented functionality.
-Manual checks and automated tests are tracked separately.
+Phase 1 is complete. Phase 2 — Order Book is next.
 
 ## Phase 1 — CLI and Order Management
 
@@ -64,7 +57,8 @@ through a command-line interface.
 - [x] Complete normal, invalid and boundary checks.
 - [x] Update algorithms using the required documentation format.
 - [x] Review README and development log against the final roadmap.
-- [ ] Complete the Phase 1 review and create tag v0.1.0.
+- [x] Complete the Phase 1 review.
+- [ ] Create tag v0.1.0.
 
 ## Phase 2 — Order Book
 
