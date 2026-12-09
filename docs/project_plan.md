@@ -68,30 +68,172 @@ Language: C
 
 ### Objective
 
-Organise active buy and sell orders and expose market prices.
+Organise active buy and sell orders by price-time priority,
+display both sides clearly, and show best bid, best ask
+and bid-ask spread.
 
-### Progress
+### Existing Functionality
 
 - [x] Store orders with side, price and remaining quantity.
-- [x] Display active orders and hide filled orders.
+- [x] Display active orders and hide filled or cancelled orders.
 - [x] Display a message when no active orders remain.
-- [ ] Implement order book functions in engine/order_book.c.
-- [ ] Add include/order_book.h.
-- [ ] Organise buy and sell orders separately.
-- [ ] Order buys by highest price first.
-- [ ] Order sells by lowest price first.
-- [ ] Preserve arrival priority at equal prices.
-- [ ] Display best bid and best ask.
-- [ ] Calculate and display the bid-ask spread.
-- [ ] Test remaining quantity management.
+
+The current array and display preserve arrival order.
+The matching engine already selects orders by price-time priority.
+Sorted order-book views and best-price queries remain to be added.
+
+### Required Behaviour
+
+- Include only orders with remaining quantity greater than zero.
+- Display buys from highest price to lowest price.
+- Display sells from lowest price to highest price.
+- Preserve arrival priority when prices are equal.
+- Show best bid: the highest active buy price.
+- Show best ask: the lowest active sell price.
+- Calculate spread as best ask minus best bid, in cents.
+- Report unavailable prices when either side is empty.
+- Preserve working order entry, cancellation and matching.
+
+### Design Approach
+
+Keep the original orders array in arrival order.
+
+Build separate lists of active buy and sell array indices.
+Sort these index lists for display and price queries.
+
+Do not sort the original array in place. The current matching
+engine relies on its arrival order to break equal-price ties.
+
+Rebuild the index lists when needed so fills, new orders
+and cancellations are reflected.
+
+Define and check index-list capacity before writing entries.
+
+### Files and Responsibilities
+
+| File | Responsibility |
+|---|---|
+| include/order_book.h | Order-book types and function declarations |
+| engine/order_book.c | Active-order collection, sorting, price queries and display |
+| engine/main.c | Connect the CLI to order-book functions |
+| tests/test_order_book.c | Automated order-book tests |
+| Makefile | Compile new sources and run all test programs |
+| .gitignore | Ignore the compiled order-book test executable |
+| README.md | Update features, examples, file descriptions and diagram |
+| docs/algorithm.md | Document inputs, outputs, algorithms and test cases |
+| docs/dev_log.md | Record decisions, changes and verified results |
+| docs/project_plan.md | Track Phase 2 progress |
+
+Create files only when their implementation step begins.
+
+### Step 1 — Requirements and Algorithms
+
+- [ ] Define function responsibilities, inputs and outputs.
+- [ ] Define index-list storage and capacity.
+- [ ] Define behaviour for insufficient output capacity.
+- [ ] Write the active-order collection algorithm.
+- [ ] Write buy and sell sorting algorithms.
+- [ ] Define equal-price arrival priority.
+- [ ] Define best bid, best ask and spread queries.
+- [ ] Define unavailable results when either side is missing.
+- [ ] Document algorithms before implementation.
+
+### Step 2 — Collect Active Orders
+
+- [ ] Create include/order_book.h and engine/order_book.c.
+- [ ] Collect active buy indices separately from sell indices.
+- [ ] Exclude filled and cancelled orders.
+- [ ] Preserve the original orders array and quantities.
+- [ ] Respect output-array capacity.
+- [ ] Test empty, buy-only, sell-only and mixed books.
+- [ ] Test collection at capacity and insufficient capacity.
+
+### Step 3 — Apply Price-Time Priority
+
+- [ ] Sort buy indices by descending price.
+- [ ] Sort sell indices by ascending price.
+- [ ] Preserve arrival order for equal prices.
+- [ ] Test one order and multiple unsorted orders.
+- [ ] Test equal-price ties on both sides.
+- [ ] Confirm original orders and quantities remain unchanged.
+
+### Step 4 — Best Prices and Spread
+
+- [ ] Return the best bid when active buys exist.
+- [ ] Return the best ask when active sells exist.
+- [ ] Represent unavailable prices explicitly.
+- [ ] Calculate spread only when both sides exist.
+- [ ] Keep prices and spread in integer cents.
+- [ ] Test empty, one-sided and two-sided books.
+- [ ] Confirm queries reflect fills and cancellations.
+
+### Step 5 — CLI Integration
+
+- [ ] Replace the existing book display with organised output.
+- [ ] Display separate BUY and SELL sections.
+- [ ] Display best bid, best ask and spread when available.
+- [ ] Display clear messages for missing sides.
+- [ ] Format prices consistently as dollars and cents.
+- [ ] Display each order's ID and remaining quantity.
+- [ ] Check output after order entry, fills and cancellation.
+
+### Step 6 — Verification
+
 - [ ] Add automated tests in tests/test_order_book.c.
-- [ ] Update documentation and create tag v0.2.0.
+- [ ] Include order-book tests in make test.
+- [ ] Keep cancellation and order-entry tests passing.
+- [ ] Verify partial fills retain the correct remaining quantity.
+- [ ] Verify filled and cancelled orders are excluded.
+- [ ] Recheck matching price-time priority after integration.
+- [ ] Recheck full fills, partial fills and multiple matches.
+- [ ] Run make clean, make and make test.
+- [ ] Complete manual CLI checks.
+- [ ] Record actual results and remaining limitations.
 
-### Implementation Note
+### Step 7 — Documentation and Release
 
-The current matching function selects orders using price-time
-priority, but the stored array and display remain in arrival
-order. A fully organised order book is not yet implemented.
+- [ ] Update README features, usage and examples.
+- [ ] Update file descriptions and the architecture diagram.
+- [ ] Update algorithm documentation.
+- [ ] Update the development log.
+- [ ] Review every Phase 2 requirement and checklist item.
+- [ ] Commit and push the completed implementation.
+- [ ] Create and push annotated tag v0.2.0 after checks pass.
+- [ ] Record completion of the release tag.
+
+### Working Process
+
+For each meaningful step:
+
+1. Define the objective and requirements.
+2. Explain inputs, outputs and data structures.
+3. Write the algorithm or pseudocode.
+4. Implement one manageable change.
+5. Compile and test relevant normal, invalid and boundary cases.
+6. Update documentation.
+7. Commit and push the completed milestone.
+
+### Completion Criteria
+
+Phase 2 is complete when:
+
+- Active buy and sell views follow price-time priority.
+- Best bid, best ask and spread are correct.
+- Empty and one-sided books are handled clearly.
+- Quantities reflect fills and cancellations.
+- Original storage order is preserved.
+- Existing order-management and matching behaviour still works.
+- Required automated and manual checks pass.
+- Documentation matches the implementation.
+- The completed version is tagged v0.2.0.
+
+### Scope
+
+Trade records, trade IDs, market orders, multiple instruments
+and reclaiming stored order slots remain Phase 3 work.
+
+Standalone input-validation tests remain tracked separately;
+existing validation behaviour must continue to work.
 
 ## Phase 3 — Trade Matching Engine
 
