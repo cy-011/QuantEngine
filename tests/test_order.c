@@ -56,6 +56,8 @@ int main() {
     assert(partial_orders[0].side == BUY);
     assert(partial_orders[0].price_cents == 1000);
 
+    
+
     printf("All cancellation tests passed.\n");
     return 0;
 }

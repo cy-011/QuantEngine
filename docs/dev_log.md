@@ -392,3 +392,27 @@ CLI checks passed. No compiler warnings were reported.
 
 ### Next Steps
 Commit and push the reviewed changes, then create v0.1.0.
+
+## 10 December 2026 — Active Order Index Collection
+
+### Objective
+Collect active order indices without modifying original orders.
+
+### Changes
+- Added collect_active_indices and its header declaration.
+- Used two passes to check capacity before writing output.
+- Added automated collection tests.
+- Integrated the new test program into make test and make clean.
+- Ignored the compiled test executable.
+
+### Tests Performed
+- Active buy and sell collection from a mixed book.
+- Exclusion of zero-quantity orders.
+- Preservation of arrival order and original order fields.
+- Exact, insufficient and zero output capacity.
+- Empty storage and a missing side.
+- All three test suites passed through make test.
+
+### Next Steps
+Add a sell-only collection check, then document and implement
+price-time sorting of index lists.

@@ -495,5 +495,12 @@ side without changing the original orders.
 
 ### Implementation Status
 
-Planned. Implementation and automated tests have not yet
-been added.
+Implemented in engine/order_book.c and declared in
+include/order_book.h.
+
+Automated tests in tests/test_order_book.c pass through make test.
+They cover active-side collection, inactive-order exclusion,
+arrival order, exact and insufficient capacity, zero capacity,
+empty storage, a missing side and original-order preservation.
+
+Sorting and CLI integration remain pending.
