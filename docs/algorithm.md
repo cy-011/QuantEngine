@@ -424,3 +424,76 @@ Document these before their implementation:
 - Organised order book operations.
 - Best bid, best ask and spread calculation.
 - Trade record management.
+
+## 8. Collect Active Order Indices
+
+### Objective
+
+Collect the array indices of active orders for one requested
+side without changing the original orders.
+
+### Inputs
+
+- Original orders array in arrival order.
+- Number of stored orders.
+- Requested side: BUY or SELL.
+- Output array for collected indices.
+- Capacity of the output array.
+
+### Outputs
+
+- On success, return the number of collected indices.
+- Return 0 if no active orders match the requested side.
+- Return -1 if the output capacity is insufficient.
+- Leave the output array unchanged when capacity is insufficient.
+- Leave all original orders unchanged.
+
+### Preconditions
+
+- Order count and output capacity are non-negative.
+- The requested side is BUY or SELL.
+- Arrays provide valid storage for their stated sizes.
+- The output array does not overlap the original orders.
+
+### Algorithm
+
+1. Set the required index count to zero.
+2. Visit every stored order.
+3. Count orders whose side matches the requested side
+   and whose remaining quantity is greater than zero.
+4. If the required count exceeds output capacity,
+   return -1 without writing any indices.
+5. Set the collected count to zero.
+6. Visit every stored order again, in arrival order.
+7. For each matching active order:
+   a. Store its array index in the output array.
+   b. Increase the collected count.
+8. Return the collected count.
+
+### Behaviour
+
+- Call once for BUY and once for SELL to build separate lists.
+- Store array positions, not order IDs.
+- Exclude filled and cancelled orders.
+- Preserve arrival order in the collected list.
+- Do not sort or modify the original orders.
+- Only output entries below the returned count are valid.
+
+### Test Cases
+
+- Empty order storage returns 0.
+- No active orders on the requested side returns 0.
+- Collect active buys from a mixed book.
+- Collect active sells from a mixed book.
+- Exclude zero-quantity orders.
+- Preserve arrival order.
+- Accept output capacity exactly equal to the required count.
+- Insufficient capacity returns -1 without changing output.
+- Zero capacity succeeds when no indices are needed.
+- Zero capacity fails when active matching orders exist.
+- Original order fields remain unchanged.
+
+### Implementation Status
+
+Planned. Implementation and automated tests have not yet
+been added.
