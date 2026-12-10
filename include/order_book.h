@@ -15,4 +15,14 @@ int collect_active_indices(
     int capacity
 );
 
+// Sort collected indices by price, preserving equal-price arrival order.
+// BUY: highest price first. SELL: lowest price first.
+// Original orders are never modified.
+void sort_order_indices(
+    const Order orders[],
+    int indices[],
+    int count,
+    OrderSide side
+);
+
 #endif

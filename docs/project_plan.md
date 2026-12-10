@@ -132,8 +132,8 @@ Create files only when their implementation step begins.
 - [x] Define index-list storage and capacity.
 - [x] Define behaviour for insufficient output capacity.
 - [x] Write the active-order collection algorithm.
-- [ ] Write buy and sell sorting algorithms.
-- [ ] Define equal-price arrival priority.
+- [x] Write buy and sell sorting algorithms.
+- [x] Define equal-price arrival priority.
 - [ ] Define best bid, best ask and spread queries.
 - [ ] Define unavailable results when either side is missing.
 - [ ] Document algorithms before implementation.
@@ -150,12 +150,12 @@ Create files only when their implementation step begins.
 
 ### Step 3 — Apply Price-Time Priority
 
-- [ ] Sort buy indices by descending price.
-- [ ] Sort sell indices by ascending price.
-- [ ] Preserve arrival order for equal prices.
-- [ ] Test one order and multiple unsorted orders.
-- [ ] Test equal-price ties on both sides.
-- [ ] Confirm original orders and quantities remain unchanged.
+- [x] Sort buy indices by descending price.
+- [x] Sort sell indices by ascending price.
+- [x] Preserve arrival order for equal prices.
+- [x] Test one order and multiple unsorted orders.
+- [x] Test equal-price ties on both sides.
+- [x] Confirm original orders and quantities remain unchanged.
 
 ### Step 4 — Best Prices and Spread
 

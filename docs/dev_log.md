@@ -393,26 +393,28 @@ CLI checks passed. No compiler warnings were reported.
 ### Next Steps
 Commit and push the reviewed changes, then create v0.1.0.
 
-## 10 December 2026 — Active Order Index Collection
+## 10 December 2026 — Price-Time Sorting
 
 ### Objective
-Collect active order indices without modifying original orders.
+Sort active order indices without moving original orders.
 
 ### Changes
-- Added collect_active_indices and its header declaration.
-- Used two passes to check capacity before writing output.
-- Added automated collection tests.
-- Integrated the new test program into make test and make clean.
-- Ignored the compiled test executable.
+- Added sort_order_indices using stable insertion sort.
+- Sort buys highest price first and sells lowest price first.
+- Preserve arrival priority by leaving equal-price entries
+  in their original relative order.
 
 ### Tests Performed
-- Active buy and sell collection from a mixed book.
-- Exclusion of zero-quantity orders.
-- Preservation of arrival order and original order fields.
-- Exact, insufficient and zero output capacity.
-- Empty storage and a missing side.
+- Buy and sell sorting.
+- Equal-price arrival priority on both sides.
+- Empty and single-entry lists.
+- Already sorted and reverse-sorted lists.
+- Original-order field preservation.
 - All three test suites passed through make test.
 
+### Outcome
+Collection and sorting are implemented and tested.
+The CLI display has not yet been integrated.
+
 ### Next Steps
-Add a sell-only collection check, then document and implement
-price-time sorting of index lists.
+Define and implement best bid, best ask and spread queries.

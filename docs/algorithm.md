@@ -504,3 +504,72 @@ arrival order, exact and insufficient capacity, zero capacity,
 empty storage, a missing side and original-order preservation.
 
 Sorting and CLI integration remain pending.
+
+## 9. Sort Order Indices by Price-Time Priority
+
+### Objective
+
+Sort collected order indices by price while preserving
+arrival priority for equal-price orders.
+
+### Inputs
+
+- Original orders array.
+- Collected indices for one order side.
+- Number of collected indices.
+- Requested side: BUY or SELL.
+
+### Outputs
+
+- Indices sorted by descending price for BUY.
+- Indices sorted by ascending price for SELL.
+- Equal-price indices retain their original relative order.
+- Original orders remain unchanged.
+
+### Preconditions
+
+- Indices refer to valid active orders of the requested side.
+- Indices initially follow arrival order.
+- Count is non-negative and fits the indices array.
+- The requested side is BUY or SELL.
+
+### Algorithm
+
+1. Start at the second index in the list.
+2. Save the current index as the key.
+3. Compare its order price with preceding entries.
+4. Shift a preceding entry right only when:
+   a. BUY: its price is lower than the key price.
+   b. SELL: its price is higher than the key price.
+5. Stop when an entry has equal or better price priority,
+   or the beginning of the list is reached.
+6. Insert the key into the resulting position.
+7. Repeat for every remaining index.
+
+### Behaviour
+
+- Sort only the indices array.
+- Do not move or modify original orders.
+- Do not shift entries with equal prices.
+- Empty and single-entry lists require no changes.
+
+### Test Cases
+
+- Empty and single-entry lists.
+- Buys sorted highest price first.
+- Sells sorted lowest price first.
+- Equal-price orders retain arrival priority on both sides.
+- Already sorted and reverse-sorted lists.
+- Original order fields remain unchanged.
+
+### Implementation Status
+
+Implemented in engine/order_book.c and declared in
+include/order_book.h.
+
+Automated tests pass through make test for buy and sell sorting,
+equal-price arrival priority, empty and single-entry lists,
+already sorted and reverse-sorted lists, and original-order
+preservation.
+
+CLI integration remains pending.
