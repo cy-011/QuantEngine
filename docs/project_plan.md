@@ -129,9 +129,9 @@ Create files only when their implementation step begins.
 ### Step 1 — Requirements and Algorithms
 
 - [ ] Define function responsibilities, inputs and outputs.
-- [ ] Define index-list storage and capacity.
-- [ ] Define behaviour for insufficient output capacity.
-- [ ] Write the active-order collection algorithm.
+- [x] Define index-list storage and capacity.
+- [x] Define behaviour for insufficient output capacity.
+- [x] Write the active-order collection algorithm.
 - [ ] Write buy and sell sorting algorithms.
 - [ ] Define equal-price arrival priority.
 - [ ] Define best bid, best ask and spread queries.
@@ -140,13 +140,13 @@ Create files only when their implementation step begins.
 
 ### Step 2 — Collect Active Orders
 
-- [ ] Create include/order_book.h and engine/order_book.c.
-- [ ] Collect active buy indices separately from sell indices.
-- [ ] Exclude filled and cancelled orders.
-- [ ] Preserve the original orders array and quantities.
-- [ ] Respect output-array capacity.
-- [ ] Test empty, buy-only, sell-only and mixed books.
-- [ ] Test collection at capacity and insufficient capacity.
+- [x] Create include/order_book.h and engine/order_book.c.
+- [x] Collect active buy indices separately from sell indices.
+- [x] Exclude filled and cancelled orders.
+- [x] Preserve the original orders array and quantities.
+- [x] Respect output-array capacity.
+- [x] Test empty, buy-only, sell-only and mixed books.
+- [x] Test collection at capacity and insufficient capacity.
 
 ### Step 3 — Apply Price-Time Priority
 

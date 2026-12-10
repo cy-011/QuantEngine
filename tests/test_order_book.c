@@ -117,6 +117,30 @@ for (int i = 0; i < 4; i++) {
     assert(orders[i].quantity == expected[i].quantity);
 }
 
+// A sell-only book must collect sells and report no buys.
+Order sell_only[] = {
+    { .id = 80, .side = SELL, .price_cents = 1500, .quantity = 6 }
+};
+
+int sell_indices[1] = {-1};
+
+count = collect_active_indices(
+    sell_only, 1, SELL, sell_indices, 1
+);
+
+assert(count == 1);
+assert(sell_indices[0] == 0);
+
+// No buys exist, so zero output capacity is sufficient.
+sell_indices[0] = -1;
+
+count = collect_active_indices(
+    sell_only, 1, BUY, sell_indices, 0
+);
+
+assert(count == 0);
+assert(sell_indices[0] == -1);
+
     // Only entries below the returned count belong to this result.
     printf("Active order collection tests passed.\n");
     return 0;

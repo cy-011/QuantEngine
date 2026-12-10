@@ -12,6 +12,10 @@ TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine
 ENTRY_TEST_TARGET = test_order_entry
 ENTRY_TEST_SOURCES = tests/test_order_entry.c engine/order.c engine/matching_engine.c engine/input.c
 
+BOOK_TEST_TARGET = test_order_book
+BOOK_TEST_SOURCES = tests/test_order_book.c engine/order_book.c
+BOOK_TEST_HEADERS = include/order_book.h include/order.h include/input.h
+
 .PHONY: all run clean test
 
 all: $(TARGET)
@@ -28,10 +32,14 @@ $(TEST_TARGET): $(TEST_SOURCES) $(HEADERS)
 $(ENTRY_TEST_TARGET): $(ENTRY_TEST_SOURCES) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(ENTRY_TEST_SOURCES) -o $(ENTRY_TEST_TARGET)
 
-test: $(TEST_TARGET) $(ENTRY_TEST_TARGET)
+$(BOOK_TEST_TARGET): $(BOOK_TEST_SOURCES) $(BOOK_TEST_HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(BOOK_TEST_SOURCES) -o $(BOOK_TEST_TARGET)
+
+test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET)
 	./$(TEST_TARGET)
 	./$(ENTRY_TEST_TARGET) < tests/input/valid_buy.txt
+	./$(BOOK_TEST_TARGET)
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET)
 	
