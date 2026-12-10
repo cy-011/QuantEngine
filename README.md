@@ -60,26 +60,61 @@ Cancellation, order-entry tests and the final Phase 1 review
 have passed. Basic order display and limit-order matching
 from later phases were implemented early.
 
+Phase 2 — Order Book is in progress. Active-order index
+collection and stable price-time sorting are implemented
+and tested. Best-price queries and CLI integration are next.
+
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
 ## Implemented Features
 
-- Repeating command-line menu
+### Order Management
+
 - Buy and sell limit-order entry
 - Unique order IDs within each program run
-- Prices represented as integer cents
-- Reusable integer input validation for menu choices, prices and quantities
-- Rejection of blank, mixed, decimal, oversized and out-of-range input
-- Clean exit when input ends
+- Prices stored as integer cents
 - In-memory order storage using an array
-- Active order display
-- Empty-book messages
-- Automatic limit-order matching
+- Cancellation of remaining quantity by order ID
+
+### Command-Line Interface
+
+- Repeating menu for order entry, display and cancellation
+- Active order display with empty-book messages
+- Clean exit when input ends
+
+### Input Validation
+
+- Shared integer validation for menu choices, prices,
+  quantities and cancellation IDs
+- Rejection of blank, mixed, decimal, oversized
+  and out-of-range input
+- Positive prices and quantities required
+
+### Trade Matching
+
+- Automatic matching of compatible limit orders
 - Best-price priority followed by arrival priority
-- Full fills, partial fills and multiple matches
+- Full fills, partial fills and matching across multiple orders
 - Trade details printed to the terminal
-- Cancellation of remaining order quantity by ID
-- Automated cancellation and order-entry tests
+
+### Order Book Functions
+
+- Separate collection of active buy and sell indices
+- Buys sorted by highest price first
+- Sells sorted by lowest price first
+- Arrival priority preserved for equal prices
+- Original orders and their storage order remain unchanged
+
+Collection and sorting are implemented and tested.
+Integration with the CLI display is pending.
+
+### Automated Tests
+
+- Order cancellation
+- Order entry and input rejection
+- Active-order index collection and capacity handling
+- Price-time sorting and original-order preservation
+- All test suites available through make test
 
 ## Requirements
 
@@ -116,8 +151,8 @@ make clean
 make test
 ```
 
-Runs automated cancellation and order-entry tests using C
-assertions and scripted standard input.
+Runs automated cancellation, order-entry and order-book tests.
+Tests use C assertions, with scripted input for order entry.
 
 ## Usage
 
@@ -169,60 +204,122 @@ Expected result:
 
 ## Current Project Files
 
-| Path | Responsibility |
+### Engine
+
+| File | Responsibility |
 |---|---|
-| engine/main.c | Menu, operation dispatch and active order display |
-| engine/order.c | Buy/sell order entry, cancellation, matching calls and storage updates |
-| engine/input.c | Reads and validates whole-number input |
-| engine/matching_engine.c | Limit-order matching and trade output |
-| include/order.h | Order structure, side definitions and order-management declarations |
-| include/input.h | Input result enum and function declaration |
-| include/matching_engine.h | Matching function declaration |
-| Makefile | Build, run, test and clean commands |
-| docs/project_plan.md | Progress, requirements and next steps |
-| docs/algorithm.md | Objectives, inputs, outputs and algorithms |
-| docs/dev_log.md | Development history and learning notes |
-| tests/test_order.c | Automated cancellation tests |
-| tests/test_order_entry.c | Automated order-entry tests |
-| tests/input/valid_buy.txt | Scripted input for order-entry tests |
+| `engine/main.c` | CLI menu, operation dispatch and current order display |
+| `engine/order.c` | Order entry, cancellation and storage updates |
+| `engine/input.c` | Whole-number input validation |
+| `engine/matching_engine.c` | Limit-order matching and trade output |
+| `engine/order_book.c` | Active-order index collection and stable price-time sorting |
+
+### Headers
+
+| File | Responsibility |
+|---|---|
+| `include/order.h` | Order structure, side enum and order-management declarations |
+| `include/input.h` | Input result enum and validation declaration |
+| `include/matching_engine.h` | Matching function declaration |
+| `include/order_book.h` | Order-book function declarations |
+
+### Tests
+
+| File | Responsibility |
+|---|---|
+| `tests/test_order.c` | Cancellation tests |
+| `tests/test_order_entry.c` | Order-entry and validation tests |
+| `tests/test_order_book.c` | Collection, capacity and sorting tests |
+| `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
+
+### Documentation
+
+| File | Responsibility |
+|---|---|
+| `README.md` | Project overview, setup and usage |
+| `docs/project_plan.md` | Requirements, milestones and progress |
+| `docs/algorithm.md` | Function designs, algorithms and test cases |
+| `docs/dev_log.md` | Development decisions and verified results |
+
+### Build and Repository Settings
+
+| File | Responsibility |
+|---|---|
+| `Makefile` | Build, run, test and clean commands |
+| `.gitignore` | Exclude compiled executables and generated files |
 
 ## Validation
 
-Manual checks have covered:
+### Automated Tests
 
-- Menu input and exit behaviour
-- Empty and populated order display
-- Buy and sell creation
-- Sequential order IDs
-- Basic invalid price and quantity input
-- Full and partial fills
-- Incompatible prices
-- Incoming buys and sells
-- Best-price priority
-- Arrival priority at equal prices
+#### Cancellation — tests/test_order.c
+
+- Cancel an active order without changing other orders
+- Reject repeated cancellation of an inactive order
+- Handle unknown IDs and empty storage
+- Cancel an order with remaining quantity after a partial fill
+- Preserve order IDs, sides and prices
+
+#### Order Entry — tests/test_order_entry.c
+
+- Accept buy and sell orders with sequential IDs
+- Reject zero and negative prices and quantities
+- Reject alphabetic, mixed, decimal and out-of-range prices
+- Accept minimum and maximum valid prices and quantities
+- Reject orders when storage is full
+- Preserve checked order state and counters after rejection
+- Assign the next unused ID after rejected input
+- Handle end of input at price and quantity prompts
+
+#### Order Book — tests/test_order_book.c
+
+- Collect active buys and sells separately
+- Exclude zero-quantity orders
+- Handle empty, buy-only, sell-only and mixed books
+- Preserve arrival order during collection
+- Handle exact, insufficient and zero output capacity
+- Leave output unchanged when capacity is insufficient
+- Sort buys highest first and sells lowest first
+- Preserve arrival priority at equal prices
+- Handle empty, single-entry, sorted and reverse-sorted lists
+- Preserve original orders during collection and sorting
+
+### Manual Checks
+
+#### CLI and Order Management
+
+- Menu selection, invalid choices and exit behaviour
+- Buy and sell creation with sequential IDs
+- Cancellation by ID and exclusion from subsequent matching
+- Empty and populated order displays
+- Empty display after all active orders are filled or cancelled
+
+#### Input Validation
+
+- Reject mixed input, decimals, blank lines and out-of-range values
+- Accept surrounding whitespace
+- Reject a 150-digit line, then accept subsequent valid input
+- Exit cleanly when input ends at menu, price or quantity prompts
+
+#### Matching
+
+- Full fills, partial fills and incompatible prices
+- Incoming buy and sell orders
+- Best-price priority and arrival priority at equal prices
 - Matching across multiple price levels
 - Same-side orders remaining unmatched
-- Empty display after all orders are filled
-- Makefile build, run and clean commands
-- Rejection of mixed input, decimals, blank lines and out-of-range integers
-- Acceptance of surrounding whitespace
-- Rejection of 150-digit input followed by successful valid input
-- End-of-input handling at menu, price and quantity prompts
 
-Automated tests cover:
-- Cancellation of active and already inactive orders.
-- Unknown IDs and an empty order book.
-- Cancellation of an order with partially filled remaining quantity.
-- Valid buy and sell entry with sequential IDs.
-- Zero and negative prices and quantities.
-- Alphabetic, mixed, decimal and out-of-range price input.
-- Valid minimum and maximum integer prices and quantities.
-- Storage capacity rejection.
-- A valid order receiving the next unused ID after rejected input.
-- End of input at price and quantity prompts.
+#### Build Verification
 
-Comprehensive standalone input-validation and matching tests
-remain pending.
+- Clean rebuild of the CLI and test executables
+- Execution of all three automated test suites
+- Launch and exit of the CLI
+
+### Remaining Coverage
+
+- Comprehensive standalone input-validation tests
+- Automated matching tests
+- Order-book CLI integration checks once integrated
 
 ## Current Limitations
 
@@ -236,6 +333,8 @@ remain pending.
 - Orders represent one implicit financial instrument.
 - Best bid, best ask and spread displays are not implemented.
 - No performance benchmarks have been measured.
+- Tested order-book collection and sorting functions are not yet
+  integrated into the CLI display.
 
 ## Roadmap
 
@@ -257,7 +356,7 @@ Target milestones:
 - August 2027: Internship-ready quantitative research platform.
 - May 2028: Final flagship portfolio release.
 
-Version numbers are planned milestones, not existing releases.
+v0.1.0 is an existing release tag. Later versions are planned milestones.
 The schedule is flexible around university commitments.
 
 ## Documentation
