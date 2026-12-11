@@ -3,6 +3,7 @@
 
 #include "order.h"
 #include "input.h"
+#include "order_book.h"
 #include "matching_engine.h"
 
 #define MAX_ORDERS 100
@@ -10,6 +11,9 @@
 int main() {
 
     Order orders[MAX_ORDERS];
+    // Workspce for organised views; original orders stay in arrival order.
+    int buy_indices[MAX_ORDERS];
+    int sell_indices[MAX_ORDERS];
     int order_count = 0;
     int next_order_id = 1;
 
@@ -68,45 +72,11 @@ int main() {
             }
             
             case 3: {
-                // Handle an empty order book.
-                if (order_count == 0) {
-                    printf("No orders in the order book.\n");
-                    break;
-                }
-                printf("\n=== Order Book ===\n");
-
-                int active_count = 0;
-
-                // Visit each stored order.
-                for (int i = 0; i < order_count; i++) {
-
-                    // Hide orders that have been completely filled.
-                    if (orders[i].quantity == 0) {
-                        continue;
-                    }
-
-                    active_count++;
-
-                    printf("ID: %d | ", orders[i].id);
-
-                    // Display each order's side.
-                    if (orders[i].side == BUY) {
-                        printf("BUY");                       
-                    } else {
-                        printf("SELL");
-                    }
-
-                    // Convert whole cents into dollars and cents.
-                    printf(" | Price: $%d.%02d | Quantity: %d\n", 
-                            orders[i].price_cents / 100,
-                            orders[i].price_cents % 100,
-                            orders[i].quantity);
-                }
-
-                // This also handles an empty book before any orders are added.
-                if (active_count == 0) {
-                    printf("No active orders in the book.\n");
-                }
+                // Collect, sort and display active orders with market prices.
+                display_order_book(
+                    orders, order_count,
+                    buy_indices, sell_indices, MAX_ORDERS
+                );
                 break;
             }    
             case 4: {

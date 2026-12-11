@@ -44,4 +44,17 @@ int get_spread(
     int *spread_cents
 );
 
+// Display active buys and sells in price-time order,
+// followed by best bid, best ask and spread.
+// Each workspace must hold up to capacity indices.
+// Report insufficient capacity without displaying a partial book.
+// Original orders are nevere modified.
+void display_order_book(
+    const Order orders[],
+    int order_count,
+    int buy_indices[],
+    int sell_indices[],
+    int capacity
+);
+
 #endif

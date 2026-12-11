@@ -169,13 +169,13 @@ Create files only when their implementation step begins.
 
 ### Step 5 — CLI Integration
 
-- [ ] Replace the existing book display with organised output.
-- [ ] Display separate BUY and SELL sections.
-- [ ] Display best bid, best ask and spread when available.
-- [ ] Display clear messages for missing sides.
-- [ ] Format prices consistently as dollars and cents.
-- [ ] Display each order's ID and remaining quantity.
-- [ ] Check output after order entry, fills and cancellation.
+- [x] Replace the existing book display with organised output.
+- [x] Display separate BUY and SELL sections.
+- [x] Display best bid, best ask and spread when available.
+- [x] Display clear messages for missing sides.
+- [x] Format prices consistently as dollars and cents.
+- [x] Display each order's ID and remaining quantity.
+- [x] Check output after order entry, fills and cancellation.
 
 ### Step 6 — Verification
 

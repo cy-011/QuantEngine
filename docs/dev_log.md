@@ -464,3 +464,28 @@ All three test suites passed through make test.
 
 ### Next Steps
 Integrate the organised order book and price summaries into the CLI.
+
+## 11 December 2026 — Order Book CLI Integration
+
+### Objective
+Connect organised order-book display and market summaries
+to menu option 3.
+
+### Changes
+- Added display_order_book.
+- Added separate buy and sell workspaces in main.
+- Replaced the old display with a call to the new function.
+- Updated CLI build sources and header dependencies.
+- Fixed a copied buy-index reference in the sell display.
+
+### Verification
+- Empty, entirely inactive, buy-only and sell-only displays.
+- Sorted mixed-book display with equal-price arrival priority.
+- Correct best bid, best ask and spread.
+- Display updates after cancellation.
+- Full and partial fills with correct remaining quantities.
+- Clean build and all three automated test suites passed.
+
+### Next Steps
+Check display capacity errors and signed-spread formatting,
+update README, then complete the Phase 2 review.

@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "order_book.h"
 
 int collect_active_indices(
@@ -123,3 +125,97 @@ int get_spread(
     *spread_cents = best_ask - best_bid;
     return 1;
 }
+
+void display_order_book(
+    const Order orders[],
+    int order_count,
+    int buy_indices[],
+    int sell_indices[],
+    int capacity
+) {
+    // Build separate active-order views without moving original orders.
+    int buy_count = collect_active_indices(
+        orders, order_count, BUY, buy_indices, capacity
+    );
+    
+    int sell_count = collect_active_indices(
+        orders, order_count, SELL, sell_indices, capacity
+    );
+
+    // Avoid displaying an incomplete book if either workspace is too small.
+    if (buy_count == -1 || sell_count == -1) {
+        printf("Order book workspace capacity is insufficient.\n");
+        return;
+    }
+
+    sort_order_indices(orders, buy_indices, buy_count, BUY);
+    sort_order_indices(orders, sell_indices, sell_count, SELL);
+
+    printf("\n=== Order Book ===\n");
+
+    printf("\nBUY - highest price first\n");
+
+    if (buy_count == 0) {
+        printf("No active buy orders.\n");
+    }
+
+    for (int i = 0; i < buy_count; i++) {
+        // Use the sorted index to access the original order.
+        const Order *order = &orders[buy_indices[i]];
+
+        printf("ID: %d | BUY | Price: $%d.%02d | Quantity: %d\n",
+            order->id,
+            order->price_cents / 100,
+            order->price_cents % 100,
+            order->quantity);
+    }
+
+    printf("\nSELL - lowest price first\n");
+
+
+    if (sell_count == 0) {
+        printf("No active sell orders.\n");
+    }
+
+    for (int i = 0; i < sell_count; i++) {
+        // Use the sorted index to access the original order.
+        const Order *order = &orders[sell_indices[i]];
+
+        printf("ID: %d | SELL | Price: $%d.%02d | Quantity: %d\n",
+            order->id,
+            order->price_cents / 100,
+            order->price_cents % 100,
+            order->quantity);
+    }
+
+    printf("\n=== Market Summary ===\n");
+
+    int price;
+
+    if (get_best_price(orders, order_count, BUY, &price)) {
+        printf("Best bid: $%d.%02d\n", price / 100, price % 100);
+    } else {
+        printf("Best bid: unavailable\n");
+    }
+
+     if (get_best_price(orders, order_count, SELL, &price)) {
+        printf("Best ask: $%d.%02d\n", price / 100, price % 100);
+    } else {
+        printf("Best ask: unavailable\n");
+    }
+
+    int spread;
+
+    if (get_spread(orders, order_count, &spread)) {
+        // Format the sign separately so negative cents display correctly.
+        int magnitude = spread < 0 ? -spread : spread;
+
+        printf("Spread: %s$%d.%02d\n",
+            spread < 0 ? "-" : "",
+            magnitude / 100,
+            magnitude % 100);
+    } else {
+        printf("Spread: unavailable\n");
+    }
+}
+

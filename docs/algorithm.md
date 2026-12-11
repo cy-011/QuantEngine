@@ -641,8 +641,6 @@ Find the highest active buy price or lowest active sell price without modifying 
 
 ### Implementation Status
 
-### Implementation Status
-
 Implemented in engine/order_book.c and declared in
 include/order_book.h.
 
@@ -707,10 +705,92 @@ Calculate best ask minus best bid using active order prices.
 
 ### Implementation Status
 
-### Implementation Status
-
 Implemented in engine/order_book.c and declared in
 include/order_book.h.
 
 Automated tests in tests/test_order_book.c pass through make test.
 CLI integration remains pending.
+
+## 12. Display the Organised Order Book
+
+### Objective 
+
+Display active buys and sells in price-time order, followed by best bid, best ask and spread.
+
+### Inputs
+
+- Original orders array in arrival orders.
+- Number of stored orders.
+- Separate buy and sell index workspace arrays.
+- Capacity of each workspace array.
+
+### Outputs 
+
+- BUY section: highest price first.
+- SELL section: lowest price first.
+- Each active order's ID, price and remaining quantity.
+- Clear messages when either side is empty.
+- Best bid, best ask and spread, or unavailable messages.
+- A capacity error if either workspace is insufficient.
+- Original orders remain unchanged.
+
+### Preconditions 
+
+- Order count and workspace capacity are non-negative.
+- Array provide storage for their stated sizes.
+- Workspace arrays are separated from each other and the orders.
+- Active order prices and quantities are valid.
+
+### ALgorithm
+
+1. Collect active buy indices into buy workspace.
+2. Collect active sell indices into sell workspace.
+3. If either collection returns -1:
+   a. Display a workspace-capacity error.
+   b. Return without displaying a partial book.
+4. Sort buy indices highest price first.
+5. Sort sell indices lowest price first.
+6. Display the order-book heading.
+7. Display the BUY section.
+   a. Show a no-active-sell message if empty.
+   b. Otherwise display each referenced order.
+8. Display the SELL section.
+   a. Show a no-active-buy message if empty.
+   b. Otherwise display each referenced order.
+9. Query and display best bid, or mark it unavailble.
+10. Query and display best ask, or mark it unavailble.
+11. Query and display spread, or mark it unavailble.
+12. Return to the caller. 
+
+### Formatting
+
+- Represent stored prices and spread as integer cents.
+- Display monetary values with two decimal places.
+- Display a negative spread with an explicit minus sign.
+- Distinguish a zero spread from an unavailable spread.
+
+### Test Cases
+
+- Empty and entirely inactive books.
+- Buy-only and sell-only books.
+- Unsorted orders on both sides.
+- Equal-price orders retain arrival priority.
+- Correct IDs, prices and remaining quantities.
+- Best prices and spread match the active book.
+- Display reflects new orders, fills and cancellations.
+- Insufficient workspace produces a capacity error.
+- Original order fields and storage order remain unchanged.
+
+### Implementation Status
+
+Implemented in engine/order_book.c and called by menu option 3.
+
+Manual CLI checks passed for empty, inactive, one-sided and
+mixed books, price-time display order, market summaries,
+cancellation, full fills and partial fills.
+
+A clean build and all three existing automated test suites passed.
+Display capacity-error and signed-spread formatting checks
+remain pending.
+
+
