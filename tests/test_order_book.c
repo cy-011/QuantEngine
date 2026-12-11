@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
+#include <limits.h>
 
 #include "order_book.h"
 
@@ -266,7 +267,252 @@ int main(void) {
         assert(reverse_sells[i].quantity == 4 + i);
     }
 
+    // Inactive orders have better prices but must be ignored.
+    Order price_orders[] = {
+        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = BUY,  .price_cents = 1100, .quantity = 2 },
+        { .id = 3, .side = SELL, .price_cents = 1400, .quantity = 3 },
+        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 4 },
+        { .id = 5, .side = BUY,  .price_cents = 1200, .quantity = 0 },
+        { .id = 6, .side = SELL, .price_cents = 1250, .quantity = 0 }
+    };
+
+    int best_price = -1;
+
+    // Best bid is the highest active buy price.
+    int price_found = get_best_price(
+        price_orders, 6, BUY, &best_price
+    );
+
+    assert(price_found == 1);
+    assert(best_price == 1100);
+
+    // Best ask is the lowest active sell price.
+    price_found = get_best_price(
+        price_orders, 6, SELL, &best_price
+    );
+
+    assert(price_found == 1);
+    assert(best_price == 1300);
+    
+
+    // Empty storage must leave the output unchanged.
+    best_price = 777;
+
+    price_found = get_best_price(
+        price_orders, 0, BUY, &best_price
+    );
+
+    assert(price_found == 0);
+    assert(best_price == 777);
+
+    // A buy-only book has no best ask.
+    Order one_buy[] = {
+        { .id = 10, .side = BUY, .price_cents = 900, .quantity = 2 }
+    };
+
+    price_found = get_best_price(
+        one_buy, 1, SELL, &best_price
+    );
+
+    assert(price_found == 0);
+    assert(best_price == 777);
+
+    // A sell-only book has no best bid.
+    Order one_sell[] = {
+        { .id = 20, .side = SELL, .price_cents = 1500, .quantity = 3 }
+    };
+
+    price_found = get_best_price(
+        one_sell, 1, BUY, &best_price
+    );
+
+    assert(price_found == 0);
+    assert(best_price == 777);
+
+    // Stored orders can exist while neither side has an active price.
+    Order inactive_prices[] = {
+        { .id = 30, .side = BUY,  .price_cents = 1000, .quantity = 0 },
+        { .id = 40, .side = SELL, .price_cents = 1300, .quantity = 0 }
+    };
+
+    for (int side = BUY; side <= SELL; side++) {
+        price_found = get_best_price(
+            inactive_prices, 2, (OrderSide)side, &best_price
+        );
+
+        assert(price_found == 0);
+        assert(best_price == 777);
+    }
+
+    // A single active buy or sell must return its price.
+    price_found = get_best_price(one_buy, 1, BUY, &best_price);
+    assert(price_found == 1);
+    assert(best_price == 900);
+
+    price_found = get_best_price(one_sell, 1, SELL, &best_price);
+    assert(price_found == 1);
+    assert(best_price == 1500);
+
+    // Both sides must support the smallest and largest valid prices.
+    Order boundary_prices[] = {
+        { .id = 50, .side = BUY,  .price_cents = 1,       .quantity = 1 },
+        { .id = 60, .side = BUY,  .price_cents = INT_MAX, .quantity = 1 },
+        { .id = 70, .side = SELL, .price_cents = INT_MAX, .quantity = 1 },
+        { .id = 80, .side = SELL, .price_cents = 1,       .quantity = 1 }
+    };
+
+    price_found = get_best_price(boundary_prices, 4, BUY, &best_price);
+    assert(price_found == 1);
+    assert(best_price == INT_MAX);
+
+    price_found = get_best_price(boundary_prices, 4, SELL, &best_price);
+    assert(price_found == 1);
+    assert(best_price == 1);
+
+    // Simulate the best buy and sell becoming filled or cancelled.
+    price_orders[1].quantity = 0;
+    price_orders[3].quantity = 0;
+
+    // Fresh queries must find the next available prices.
+    price_found = get_best_price(price_orders, 6, BUY, &best_price);
+    assert(price_found == 1);
+    assert(best_price == 1000);
+
+    price_found = get_best_price(price_orders, 6, SELL, &best_price);
+    assert(price_found == 1);
+    assert(best_price == 1400);
+
+    // Expected state includes the quantity changes made by the test itself.
+    const Order expected_price_orders[] = {
+        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = BUY,  .price_cents = 1100, .quantity = 0 },
+        { .id = 3, .side = SELL, .price_cents = 1400, .quantity = 3 },
+        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 0 },
+        { .id = 5, .side = BUY,  .price_cents = 1200, .quantity = 0 },
+        { .id = 6, .side = SELL, .price_cents = 1250, .quantity = 0 }
+    };
+
+    for (int i = 0; i < 6; i++) {
+        assert(price_orders[i].id == expected_price_orders[i].id);
+        assert(price_orders[i].side == expected_price_orders[i].side);
+        assert(price_orders[i].price_cents ==
+            expected_price_orders[i].price_cents);
+        assert(price_orders[i].quantity ==
+            expected_price_orders[i].quantity);
+    }
+
+
+    // Use a separate book so earlier test changes cannot affect these checks.
+Order spread_orders[] = {
+    { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
+    { .id = 2, .side = SELL, .price_cents = 1400, .quantity = 3 },
+    { .id = 3, .side = BUY,  .price_cents = 1100, .quantity = 2 },
+    { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 4 },
+    { .id = 5, .side = BUY,  .price_cents = 1250, .quantity = 0 },
+    { .id = 6, .side = SELL, .price_cents = 1150, .quantity = 0 }
+};
+
+    int spread_cents = -1;
+
+    int spread_found = get_spread(
+        spread_orders, 6, &spread_cents
+    );
+
+    // Best ask 1300 minus best bid 1100 equals 200 cents.
+    assert(spread_found == 1);
+    assert(spread_cents == 200);
+
+    // Empty storage must leave output unchanged.
+    spread_cents = 777;
+    spread_found = get_spread(spread_orders, 0, &spread_cents);
+
+    assert(spread_found == 0);
+    assert(spread_cents == 777);
+
+    // A buy-only book has no spread.
+    spread_found = get_spread(one_buy, 1, &spread_cents);
+
+    assert(spread_found == 0);
+    assert(spread_cents == 777);
+
+    // A sell-only book has no spread.
+    spread_found = get_spread(one_sell, 1, &spread_cents);
+
+    assert(spread_found == 0);
+    assert(spread_cents == 777);
+
+    // Stored but inactive orders also provide no spread.
+    spread_found = get_spread(inactive_prices, 2, &spread_cents);
+
+    assert(spread_found == 0);
+    assert(spread_cents == 777);
+
+    // Directly constructed books can have equal or crossed prices.
+    Order spread_edges[] = {
+        { .id = 10, .side = BUY,  .price_cents = 1000, .quantity = 1 },
+        { .id = 20, .side = SELL, .price_cents = 1000, .quantity = 1 }
+    };
+
+    // Equal best prices produce a valid zero spread.
+    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    assert(spread_found == 1);
+    assert(spread_cents == 0);
+
+    // A crossed book produces a valid negative spread.
+    spread_edges[0].price_cents = 1100;
+
+    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    assert(spread_found == 1);
+    assert(spread_cents == -100);
+
+    // Check the largest positive difference between valid prices.
+    spread_edges[0].price_cents = 1;
+    spread_edges[1].price_cents = INT_MAX;
+
+    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    assert(spread_found == 1);
+    assert(spread_cents == INT_MAX - 1);
+
+    // Check the corresponding negative difference.
+    spread_edges[0].price_cents = INT_MAX;
+    spread_edges[1].price_cents = 1;
+
+    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    assert(spread_found == 1);
+    assert(spread_cents == 1 - INT_MAX);
+
+    // Simulate the best buy and sell becoming inactive.
+    spread_orders[2].quantity = 0;
+    spread_orders[3].quantity = 0;
+
+    // The remaining best ask is 1400 and best bid is 1000.
+    spread_found = get_spread(spread_orders, 6, &spread_cents);
+
+    assert(spread_found == 1);
+    assert(spread_cents == 400);
+
+    // Expected state includes only the changes made by this test.
+    const Order expected_spread_orders[] = {
+        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = SELL, .price_cents = 1400, .quantity = 3 },
+        { .id = 3, .side = BUY,  .price_cents = 1100, .quantity = 0 },
+        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 0 },
+        { .id = 5, .side = BUY,  .price_cents = 1250, .quantity = 0 },
+        { .id = 6, .side = SELL, .price_cents = 1150, .quantity = 0 }
+    };
+
+    // Spread queries must not modify any original order fields.
+    for (int i = 0; i < 6; i++) {
+        assert(spread_orders[i].id == expected_spread_orders[i].id);
+        assert(spread_orders[i].side == expected_spread_orders[i].side);
+        assert(spread_orders[i].price_cents ==
+            expected_spread_orders[i].price_cents);
+        assert(spread_orders[i].quantity ==
+            expected_spread_orders[i].quantity);
+    }
+
     // Only entries below the returned count belong to this result.
-    printf("Order book collection and sorting tests passed.\n");
+    printf("All order book tests passed.\n");
     return 0;
 }

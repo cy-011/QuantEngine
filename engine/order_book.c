@@ -41,7 +41,7 @@ void sort_order_indices(
     OrderSide side
 ) {
     // The first entry alone is already sorted.
-    for (int i = 0; i < count; i++) {
+    for (int i = 1; i < count; i++) {
         int key = indices[i];
         int key_price = orders[key].price_cents;
         int j = i - 1;
@@ -66,4 +66,60 @@ void sort_order_indices(
         // Place the saved index in its sorted position.
         indices[j + 1] = key;
     }
+}
+
+int get_best_price(
+    const Order orders[],
+    int order_count,
+    OrderSide side,
+    int *price_cents
+) {
+    int found = 0;
+    int best_price = 0;
+
+    for (int i = 0; i < order_count; i++) {
+        // Ignore the other side and orders with no remaining quantity.
+        if (orders[i].side != side || orders[i].quantity <= 0) {
+            continue;
+        }
+
+        // Accept the first candidate, then replace it only for a beteer price.
+        if (!found ||
+            (side == BUY && orders[i].price_cents > best_price) ||
+            (side == SELL && orders[i].price_cents < best_price)) {
+                best_price = orders[i].price_cents;
+                found = 1;
+            }
+        }
+
+        // Preserve the caller's output when no price is available.
+        if (!found) {
+            return 0;
+        }
+
+        *price_cents = best_price;
+        return 1;
+}
+
+int get_spread(
+    const Order orders[],
+    int order_count,
+    int *spread_cents
+) {
+    int best_bid;
+    int best_ask;
+
+    // A spread requires an active buy price.
+    if (!get_best_price(orders, order_count, BUY, &best_bid)) {
+        return 0;
+    }
+
+    // It also requires an active sell price.
+    if (!get_best_price(orders, order_count, SELL, &best_ask)) {
+        return 0;
+    }
+
+    // Write output only when both prices are available.
+    *spread_cents = best_ask - best_bid;
+    return 1;
 }

@@ -60,9 +60,9 @@ Cancellation, order-entry tests and the final Phase 1 review
 have passed. Basic order display and limit-order matching
 from later phases were implemented early.
 
-Phase 2 — Order Book is in progress. Active-order index
-collection and stable price-time sorting are implemented
-and tested. Best-price queries and CLI integration are next.
+Phase 2 — Order Book is in progress. Active-order collection,
+price-time sorting, best-price queries and spread calculation
+are implemented and tested. CLI integration is next.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -104,6 +104,8 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 - Sells sorted by lowest price first
 - Arrival priority preserved for equal prices
 - Original orders and their storage order remain unchanged
+- Best bid, best ask and spread queries
+- Explicit unavailable results when either side is missing
 
 Collection and sorting are implemented and tested.
 Integration with the CLI display is pending.

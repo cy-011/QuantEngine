@@ -418,3 +418,32 @@ The CLI display has not yet been integrated.
 
 ### Next Steps
 Define and implement best bid, best ask and spread queries.
+
+## 11 December 2026 — Best Prices and Spread
+
+### Objective
+Query best bid, best ask and spread from active orders.
+
+### Changes
+- Added get_best_price for highest buy and lowest sell prices.
+- Added get_spread using best ask minus best bid.
+- Return availability separately from the calculated value.
+- Preserve output when a result is unavailable.
+- Aligned the sorting loop with its documented starting position.
+
+### Tests Performed
+- Best bid and ask from unsorted orders.
+- Exclusion of inactive orders.
+- Empty, one-sided and entirely inactive books.
+- Single active orders and boundary prices.
+- Positive, zero, negative and boundary spreads.
+- Queries after remaining quantities change.
+- Original-order preservation.
+- All three test suites passed through make test.
+
+### Outcome
+Best-price and spread queries are implemented and tested.
+CLI integration remains pending.
+
+### Next Steps
+Organise existing tests into named functions before CLI integration.

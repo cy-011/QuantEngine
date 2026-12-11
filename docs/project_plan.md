@@ -134,8 +134,8 @@ Create files only when their implementation step begins.
 - [x] Write the active-order collection algorithm.
 - [x] Write buy and sell sorting algorithms.
 - [x] Define equal-price arrival priority.
-- [ ] Define best bid, best ask and spread queries.
-- [ ] Define unavailable results when either side is missing.
+- [x] Define best bid, best ask and spread queries.
+- [x] Define unavailable results when either side is missing.
 - [ ] Document algorithms before implementation.
 
 ### Step 2 — Collect Active Orders
@@ -159,13 +159,13 @@ Create files only when their implementation step begins.
 
 ### Step 4 — Best Prices and Spread
 
-- [ ] Return the best bid when active buys exist.
-- [ ] Return the best ask when active sells exist.
-- [ ] Represent unavailable prices explicitly.
-- [ ] Calculate spread only when both sides exist.
-- [ ] Keep prices and spread in integer cents.
-- [ ] Test empty, one-sided and two-sided books.
-- [ ] Confirm queries reflect fills and cancellations.
+- [x] Return the best bid when active buys exist.
+- [x] Return the best ask when active sells exist.
+- [x] Represent unavailable prices explicitly.
+- [x] Calculate spread only when both sides exist.
+- [x] Keep prices and spread in integer cents.
+- [x] Test empty, one-sided and two-sided books.
+- [x] Confirm queries reflect fills and cancellations.
 
 ### Step 5 — CLI Integration
 

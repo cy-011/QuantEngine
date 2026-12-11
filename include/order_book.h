@@ -25,4 +25,23 @@ void sort_order_indices(
     OrderSide side
 );
 
+// Return 1 and write the best active price for the requested side.
+// BUY finds the highest price; SELL finds the lowest.
+// Return 0 without changing output if that side has no active orders.
+int get_best_price(
+    const Order orders[],
+    int order_count,
+    OrderSide side,
+    int *price_cents
+);
+
+// Return 1 and write best ask minus best bid when both side exists,
+// Return 0 without changing output if either side is unavailable.
+// Original orders are never modified.
+int get_spread(
+    const Order orders[],
+    int order_count,
+    int *spread_cents
+);
+
 #endif

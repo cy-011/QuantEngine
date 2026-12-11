@@ -573,3 +573,144 @@ already sorted and reverse-sorted lists, and original-order
 preservation.
 
 CLI integration remains pending.
+
+## 10. Query the Best Price
+
+### Objective
+
+Find the highest active buy price or lowest active sell price without modifying orders.
+
+### Inputs
+
+- Original orders array.
+- Number of stored orders.
+- Requested side: BUY or SELL.
+- Pointer to receive the best price in cents.
+
+### Outpuets
+
+- Return 1 when an active order exists on the requested side.
+- On success, write the best price through the output pointer.
+- Return 0 when no active order exists on that side.
+- Leave the output unchanged when returning 0.
+- Leave all orignal orders unchanged.
+
+### Preconditions
+
+- Order count is non-negative.
+- The orders array provides storage for the stated count.
+- The requested side is BUY or SELLL.
+- The output pointer refers to a writable integer separate from the original orders.
+
+### Algorithm
+
+1. Set a found flag to false.
+2. Visit eery stored order.
+3. Skip orders on the other side or with quantity at most zero.
+4. If no candidate has been found:
+   a. Save this order's price as the best price.
+   b. Set the found flag to true.
+5. Otherside, replace the saved price only when:
+   a. BUY: the current price is higher.
+   b. SELL: the current price is lower.
+6. If no candidate was found, return 0 without changing output.
+7. Write the saved price through the output pointer.
+8. Return 1.
+
+### Behaviour
+
+- BUY queries return the best bid.
+- BSELLUY queries return the best ask.
+- Filled and cancelled orders are excluded.
+- Scan current orders directly; sorting is not required.
+- Equal prices product the same price result.
+- Repeated queries reflect current remaining quantities.
+
+### Test Cases
+
+- Highest active buy price is returned.
+- Lowest active sell price is returned.
+- Zero-quantity orders are excluded.
+- Empty storage returns 0 and preserves output.
+- A missing side returns 0 and preserves output.
+- An entirely inactive book returns 0.
+- A single active order returns its price.
+- Prices of 1 and INT_MAX are supported.
+- Queries reflect an order becoming inactive.
+- Original order fields remain unchanged.
+
+### Implementation Status
+
+### Implementation Status
+
+Implemented in engine/order_book.c and declared in
+include/order_book.h.
+
+Automated tests in tests/test_order_book.c pass through make test.
+CLI integration remains pending.
+
+## 11. Query the Bid-Ask Spread
+
+### Objective 
+
+Calculate best ask minus best bid using active order prices.
+
+### Inputs
+
+- Original orders array.
+- Number of stored orders.
+- Pointer to receive te spread in cents.
+
+### Outputs
+
+- Return 1 and write the spread when both sides are available.
+- Return 0 if either side is unavailable.
+- Leave output unchanged when returning 0.
+- Leave original orders unchanged.
+
+### Preconditions
+
+- Order count is non-negative.
+- The orders arrays provides storage for the staes count.
+- Active order prices are between 1 and INT_MAX.
+- The output pointer refers to a writable integer separate from the original orders.
+
+### Algorithm
+
+1. Query the best BUY price using get_get_price.
+2. If no best bid exists, return 0.
+3. Query the best SELL price using get_get_price.
+4. If no best ask exists, return 0.
+5. Write best ask minus best bid through the output pointer.
+6. Return 1.
+
+### Behaviour
+
+- Keep the result in integer cents.
+- A positive spread means best ask exceeds best bid.
+- Equal best prices produces zero.
+- A crossed book produces a negative spread.
+- Zero and negative results are valid calculated values, distinct from an unavailable spread.
+- Normal CLI matching should consume compatible orders, buy directly constructed test books may be crossed.
+
+### Test Cases
+
+- Correct positive spread from unsorted active orders.
+- Inactive orders do not affect the spread.
+- Empty, buy-only, sell-only and inactive books return 0.
+- Unavailable results leave output unchanged.
+- Equal best prices produce zero.
+- A crossed book produces a negative result.
+- Boundary prices of 1 and INT_MAX.
+- Queries reflect changes in remaining quantity.
+- Original order fields remain unchanged.
+
+### Implementation Status
+
+### Implementation Status
+
+Implemented in engine/order_book.c and declared in
+include/order_book.h.
+
+Automated tests in tests/test_order_book.c pass through make test.
+CLI integration remains pending.
