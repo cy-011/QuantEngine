@@ -128,7 +128,7 @@ Create files only when their implementation step begins.
 
 ### Step 1 — Requirements and Algorithms
 
-- [ ] Define function responsibilities, inputs and outputs.
+- [x] Define function responsibilities, inputs and outputs.
 - [x] Define index-list storage and capacity.
 - [x] Define behaviour for insufficient output capacity.
 - [x] Write the active-order collection algorithm.
@@ -136,7 +136,7 @@ Create files only when their implementation step begins.
 - [x] Define equal-price arrival priority.
 - [x] Define best bid, best ask and spread queries.
 - [x] Define unavailable results when either side is missing.
-- [ ] Document algorithms before implementation.
+- [x] Document algorithms before implementation.
 
 ### Step 2 — Collect Active Orders
 
@@ -179,24 +179,24 @@ Create files only when their implementation step begins.
 
 ### Step 6 — Verification
 
-- [ ] Add automated tests in tests/test_order_book.c.
-- [ ] Include order-book tests in make test.
-- [ ] Keep cancellation and order-entry tests passing.
-- [ ] Verify partial fills retain the correct remaining quantity.
-- [ ] Verify filled and cancelled orders are excluded.
-- [ ] Recheck matching price-time priority after integration.
-- [ ] Recheck full fills, partial fills and multiple matches.
-- [ ] Run make clean, make and make test.
-- [ ] Complete manual CLI checks.
-- [ ] Record actual results and remaining limitations.
+- [x] Add automated tests in tests/test_order_book.c.
+- [x] Include order-book tests in make test.
+- [x] Keep cancellation and order-entry tests passing.
+- [x] Verify partial fills retain the correct remaining quantity.
+- [x] Verify filled and cancelled orders are excluded.
+- [x] Recheck matching price-time priority after integration.
+- [x] Recheck full fills, partial fills and multiple matches.
+- [x] Run make clean, make and make test.
+- [x] Complete manual CLI checks.
+- [x] Record actual results and remaining limitations.
 
 ### Step 7 — Documentation and Release
 
-- [ ] Update README features, usage and examples.
-- [ ] Update file descriptions and the architecture diagram.
-- [ ] Update algorithm documentation.
-- [ ] Update the development log.
-- [ ] Review every Phase 2 requirement and checklist item.
+- [x] Update README features, usage and examples.
+- [x] Update file descriptions and the architecture diagram.
+- [x] Update algorithm documentation.
+- [x] Update the development log.
+- [x] Review every Phase 2 requirement and checklist item.
 - [ ] Commit and push the completed implementation.
 - [ ] Create and push annotated tag v0.2.0 after checks pass.
 - [ ] Record completion of the release tag.

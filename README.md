@@ -10,36 +10,38 @@ real-money trades or connect to brokerage accounts.
 
 ## How QuantEngine Works
 
-QuantEngine stores orders in memory. The CLI handles user choices,
-order management creates or cancels orders, and the matching engine
-executes compatible simulated trades.
+`main.c` runs the menu and stores orders. Each module handles
+one part of the program:
+
+| Module | Role |
+|---|---|
+| `input.c` | Validate user input |
+| `order.c` | Add and cancel orders |
+| `matching_engine.c` | Match compatible buys and sells |
+| `order_book.c` | Organise and display active orders and market prices |
+
+Orders stay in arrival order. The order-book display sorts
+separate index lists without moving the original orders.
+
+<details>
+<summary>View program flow diagram</summary>
 
 ```mermaid
 flowchart TD
-    Start["main.c: Initialise orders and counters"] --> Menu["Display menu"]
-    Menu --> Input["input.c: Validate menu input"]
-    Input --> Choice{"User choice"}
-
-    Choice -->|"Add buy or sell"| Add["order.c: add_order"]
-    Add --> Validate["Validate price and quantity"]
-    Validate --> Match["matching_engine.c: Match compatible orders"]
-    Match --> Store["Store order and remaining quantity"]
-    Store --> Counters["Increment order count and next ID"]
-    Counters --> Menu
-
-    Choice -->|"View book"| Display["main.c: Display orders with quantity above zero"]
-    Display --> Menu
-
-    Choice -->|"Cancel"| ID["Read and validate order ID"]
-    ID --> Cancel["order.c: cancel_order"]
-    Cancel --> Find{"Order exists and is active?"}
-    Find -->|"Yes"| Zero["Set remaining quantity to zero"]
-    Find -->|"No"| Message["Report missing or inactive order"]
-    Zero --> Menu
-    Message --> Menu
-
-    Choice -->|"Exit"| End["End program"]
+    Menu["main.c: Menu and order storage"] --> Input["input.c: Validate input"]
+    Input --> Choice{"Selected operation"}
+    Choice -->|"Add order"| Add["order.c: Read order"]
+    Add --> Match["matching_engine.c: Match trades"]
+    Match --> Store["order.c: Store remainder"]
+    Store --> Menu
+    Choice -->|"Cancel order"| Cancel["order.c: Cancel remaining quantity"]
+    Cancel --> Menu
+    Choice -->|"View book"| Book["order_book.c: Sort views and display summary"]
+    Book --> Menu
+    Choice -->|"Exit"| Exit["End program"]
 ```
+
+</details>
 
 ### Order State
 
@@ -60,9 +62,9 @@ Cancellation, order-entry tests and the final Phase 1 review
 have passed. Basic order display and limit-order matching
 from later phases were implemented early.
 
-Phase 2 — Order Book is in progress. Active-order collection,
-price-time sorting, best-price queries and spread calculation
-are implemented and tested. CLI integration is next.
+Phase 2 — Order Book is in progress. The CLI now displays
+active buys and sells in price-time order, with best bid,
+best ask and spread. Final Phase 2 review remains pending.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -107,8 +109,9 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 - Best bid, best ask and spread queries
 - Explicit unavailable results when either side is missing
 
-Collection and sorting are implemented and tested.
-Integration with the CLI display is pending.
+Collection, sorting and price queries are integrated into
+menu option 3. The display includes separate buy and sell
+sections and a market summary.
 
 ### Automated Tests
 
@@ -136,7 +139,8 @@ Alternatively, compile and run directly:
 
 ```bash
 clang -Wall -Wextra -std=c11 -Iinclude \
-    engine/main.c engine/order.c engine/matching_engine.c engine/input.c -o quantengine
+    engine/main.c engine/order.c engine/matching_engine.c \
+    engine/input.c engine/order_book.c -o quantengine
 
 ./quantengine
 ```
@@ -188,9 +192,9 @@ the sell limit price.
 - Unfilled quantities remain available for future trades.
 - Filled orders are hidden from the active order display.
 
-The current array preserves arrival order.
-Matching searches the array for the best compatible order;
-the displayed book is not sorted by price.
+Original orders remain in arrival order for matching.
+The display sorts separate index lists: buys highest first
+and sells lowest first, preserving equal-price arrival priority.
 
 ## Example
 
@@ -210,11 +214,11 @@ Expected result:
 
 | File | Responsibility |
 |---|---|
-| `engine/main.c` | CLI menu, operation dispatch and current order display |
+| `engine/main.c` | CLI menu, operation dispatch and display workspaces |
 | `engine/order.c` | Order entry, cancellation and storage updates |
 | `engine/input.c` | Whole-number input validation |
 | `engine/matching_engine.c` | Limit-order matching and trade output |
-| `engine/order_book.c` | Active-order index collection and stable price-time sorting |
+| `engine/order_book.c` | Collection, sorting, best-price queries, spread and organised display |
 
 ### Headers
 
@@ -231,7 +235,7 @@ Expected result:
 |---|---|
 | `tests/test_order.c` | Cancellation tests |
 | `tests/test_order_entry.c` | Order-entry and validation tests |
-| `tests/test_order_book.c` | Collection, capacity and sorting tests |
+| `tests/test_order_book.c` | Collection, sorting, price-query and display-preservation assertions, plus visual display checks |
 | `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 
 ### Documentation
@@ -321,7 +325,7 @@ Expected result:
 
 - Comprehensive standalone input-validation tests
 - Automated matching tests
-- Order-book CLI integration checks once integrated
+- Automated assertions for display text and formatting
 
 ## Current Limitations
 
@@ -333,10 +337,7 @@ Expected result:
 - Trade IDs are not implemented.
 - Only limit orders are supported.
 - Orders represent one implicit financial instrument.
-- Best bid, best ask and spread displays are not implemented.
 - No performance benchmarks have been measured.
-- Tested order-book collection and sorting functions are not yet
-  integrated into the CLI display.
 
 ## Roadmap
 

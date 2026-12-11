@@ -491,3 +491,27 @@ to menu option 3.
 
 ### Next Steps
 Update README and complete the Phase 2 review.
+
+## 11 December 2026 — Final Phase 2 Review
+
+### Objective
+Review the organised order book against Phase 2 requirements.
+
+### Verification
+- Collection, sorting, price queries and display were reviewed.
+- All three automated test suites passed.
+- Clean CLI and test builds passed.
+- Manual checks covered empty, inactive, one-sided and mixed books.
+- Cancellation and fills updated the display and market summary.
+- Incoming buys and sells preserved matching price-time priority.
+- Zero and negative spread formatting was checked visually.
+- Insufficient display workspace produced an error without a partial book.
+- README and algorithm documentation were updated.
+
+### Outcome
+The Phase 2 review passed.
+Display text and formatting checks remain visual;
+automated assertions verify order preservation.
+
+### Next Steps
+Commit and push the reviewed changes, then create v0.2.0.

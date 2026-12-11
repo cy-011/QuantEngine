@@ -503,7 +503,7 @@ They cover active-side collection, inactive-order exclusion,
 arrival order, exact and insufficient capacity, zero capacity,
 empty storage, a missing side and original-order preservation.
 
-Sorting and CLI integration remain pending.
+Integrated into the organised order-book display used by menu option 3.
 
 ## 9. Sort Order Indices by Price-Time Priority
 
@@ -572,7 +572,7 @@ equal-price arrival priority, empty and single-entry lists,
 already sorted and reverse-sorted lists, and original-order
 preservation.
 
-CLI integration remains pending.
+Integrated into the organised order-book display used by menu option 3.
 
 ## 10. Query the Best Price
 
@@ -645,7 +645,7 @@ Implemented in engine/order_book.c and declared in
 include/order_book.h.
 
 Automated tests in tests/test_order_book.c pass through make test.
-CLI integration remains pending.
+Integrated into the organised order-book display used by menu option 3.
 
 ## 11. Query the Bid-Ask Spread
 
@@ -709,7 +709,7 @@ Implemented in engine/order_book.c and declared in
 include/order_book.h.
 
 Automated tests in tests/test_order_book.c pass through make test.
-CLI integration remains pending.
+Integrated into the organised order-book display used by menu option 3.
 
 ## 12. Display the Organised Order Book
 
