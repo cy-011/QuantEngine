@@ -4,7 +4,31 @@
 
 #include "order.h"
 
-int main () {
+static void test_full_storage() {
+    // Use a separate array with one slot, already occupied.
+    Order full_orders[1] = {
+        { .id = 1, .side = BUY, .price_cents = 1000, .quantity = 5 }
+    };
+    int full_count = 1;
+    int full_next_id = 2;
+
+    // Adding another order must fail before requesting input.
+    InputResult result = add_order(
+        SELL, full_orders, 1, &full_count, &full_next_id
+    );
+
+    assert(result == INPUT_INVALID);
+    assert(full_count == 1);
+    assert(full_next_id == 2);
+
+    // The existing order must remain unchanged.
+    assert(full_orders[0].id == 1);
+    assert(full_orders[0].side == BUY);
+    assert(full_orders[0].price_cents == 1000);
+    assert(full_orders[0].quantity == 5);
+}
+
+static void test_order_entry_scenario() {
     // Begin with empty sotrage and the first available ID.
     Order orders[100] = {0};
     int order_count = 0;
@@ -103,27 +127,7 @@ int main () {
     assert(orders[3].id == 0);
     assert(orders[3].quantity == 0);
 
-    // Use a separate array with one slot, already occupied.
-    Order full_orders[1] = {
-        { .id = 1, .side = BUY, .price_cents = 1000, .quantity = 5 }
-    };
-    int full_count = 1;
-    int full_next_id = 2;
-
-    // Adding another order must fail before requesting input.
-    result = add_order(
-        SELL, full_orders, 1, &full_count, &full_next_id
-    );
-
-    assert(result == INPUT_INVALID);
-    assert(full_count == 1);
-    assert(full_next_id == 2);
-
-    // The existing order must remain unchanged.
-    assert(full_orders[0].id == 1);
-    assert(full_orders[0].side == BUY);
-    assert(full_orders[0].price_cents == 1000);
-    assert(full_orders[0].quantity == 5);
+    test_full_storage();
 
     // Reject a negative price without consuming an ID or storage.
     result = add_order(
@@ -268,6 +272,11 @@ int main () {
     assert(orders[3].quantity == 2);
     assert(orders[4].id == 0);
     assert(orders[4].quantity == 0);
+}
+
+int main() {
+    // Preserve the scripted input sequence across the scenario.
+    test_order_entry_scenario();
 
     printf("Order-entry tests passed.\n");
     return 0;

@@ -3,7 +3,23 @@
 
 #include <order.h>
 
-int main() {
+static void test_cancel_remaining_quantity() {
+    // Model an order with only 2 units remaining after a partial fill.
+    Order partial_orders[] = {
+        { .id = 10, .side = BUY, .price_cents = 1000, .quantity = 2 }
+    };
+
+    int result = cancel_order(partial_orders, 1, 10);
+
+    // Cancellation removes the remaining quantity and preserves other fields.
+    assert(result == 1);
+    assert(partial_orders[0].quantity == 0);
+    assert(partial_orders[0].id == 10);
+    assert(partial_orders[0].side == BUY);
+    assert(partial_orders[0].price_cents == 1000);
+}
+
+static void test_cancel_active_inactive_and_missing() {
     // Create two active orders without using interactive input.
     Order orders[] = {
         {.id = 1, .side = BUY, .price_cents = 1000, .quantity = 5},
@@ -41,22 +57,11 @@ int main() {
     result = cancel_order(orders, 0, 2);
     assert(result == 0);
     assert(orders[1].quantity == 3);
+}
 
-    // Model an order with only 2 units remaining after a partial fill.
-    Order partial_orders[] = {
-        { .id = 10, .side = BUY, .price_cents = 1000, .quantity = 2 }
-    };
-
-    result = cancel_order(partial_orders, 1, 10);
-
-    // Cancellation removes the remaining quantity and preserves other fields.
-    assert(result == 1);
-    assert(partial_orders[0].quantity == 0);
-    assert(partial_orders[0].id == 10);
-    assert(partial_orders[0].side == BUY);
-    assert(partial_orders[0].price_cents == 1000);
-
-    
+int main() {
+    test_cancel_active_inactive_and_missing();
+    test_cancel_remaining_quantity();
 
     printf("All cancellation tests passed.\n");
     return 0;

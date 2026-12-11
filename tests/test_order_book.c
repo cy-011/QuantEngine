@@ -4,7 +4,7 @@
 
 #include "order_book.h"
 
-int main(void) {
+static void test_active_collection() {
     // Use IDs different from array positions to check index collection.
     Order orders[] = {
         { .id = 10, .side = BUY,  .price_cents = 1000, .quantity = 5 },
@@ -141,6 +141,9 @@ int main(void) {
 
     assert(count == 0);
     assert(sell_indices[0] == -1);
+}
+
+static void test_price_time_sorting() {
 
     // Prices begin in arrival order, including two equal-price buys.
     Order buy_sort_orders[] = {
@@ -266,6 +269,9 @@ int main(void) {
         assert(reverse_sells[i].price_cents == 1400 - 100 * i);
         assert(reverse_sells[i].quantity == 4 + i);
     }
+}
+
+static void test_best_prices_and_spread() {
 
     // Inactive orders have better prices but must be ignored.
     Order price_orders[] = {
@@ -404,14 +410,14 @@ int main(void) {
 
 
     // Use a separate book so earlier test changes cannot affect these checks.
-Order spread_orders[] = {
+    Order spread_orders[] = {
     { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
     { .id = 2, .side = SELL, .price_cents = 1400, .quantity = 3 },
     { .id = 3, .side = BUY,  .price_cents = 1100, .quantity = 2 },
     { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 4 },
     { .id = 5, .side = BUY,  .price_cents = 1250, .quantity = 0 },
     { .id = 6, .side = SELL, .price_cents = 1150, .quantity = 0 }
-};
+    };
 
     int spread_cents = -1;
 
@@ -511,8 +517,13 @@ Order spread_orders[] = {
         assert(spread_orders[i].quantity ==
             expected_spread_orders[i].quantity);
     }
+}
 
-    // Only entries below the returned count belong to this result.
+int main() {
+    test_active_collection();
+    test_price_time_sorting();
+    test_best_prices_and_spread();
+
     printf("All order book tests passed.\n");
     return 0;
 }

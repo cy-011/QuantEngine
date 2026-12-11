@@ -447,3 +447,20 @@ CLI integration remains pending.
 
 ### Next Steps
 Organise existing tests into named functions before CLI integration.
+
+## 11 December 2026 — Test Organisation
+
+### Objective
+Improve test readability without changing tested behaviour.
+
+### Changes
+- Grouped cancellation checks into named functions.
+- Separated order-book collection, sorting and price-query groups.
+- Named the order-entry scenario and extracted its capacity test.
+- Preserved existing comments, assertions and execution order.
+
+### Verification
+All three test suites passed through make test.
+
+### Next Steps
+Integrate the organised order book and price summaries into the CLI.
