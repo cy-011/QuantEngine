@@ -21,7 +21,13 @@ real-money trades or connect to brokerage accounts.
 
 ## Current Status
 
-Phase 1 is complete. Phase 2 — Order Book is next.
+Phases 1 and 2 are complete, with release tags v0.1.0 and v0.2.0.
+
+The engine supports order entry, cancellation, price-time matching,
+organised order-book display, best bid, best ask and spread.
+
+Phase 3 — Trade Matching Engine is next. Basic matching is already
+implemented; the remaining Phase 3 requirements are listed below.
 
 ## Phase 1 — CLI and Order Management
 
