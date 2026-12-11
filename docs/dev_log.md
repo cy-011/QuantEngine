@@ -485,7 +485,9 @@ to menu option 3.
 - Display updates after cancellation.
 - Full and partial fills with correct remaining quantities.
 - Clean build and all three automated test suites passed.
+- Visual checks of $0.00 and -$0.05 spread formatting.
+- Insufficient workspace reports an error without a partial book.
+- Automated assertions confirm display preserves original orders.
 
 ### Next Steps
-Check display capacity errors and signed-spread formatting,
-update README, then complete the Phase 2 review.
+Update README and complete the Phase 2 review.

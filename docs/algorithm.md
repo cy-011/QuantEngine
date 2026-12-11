@@ -786,11 +786,13 @@ Display active buys and sells in price-time order, followed by best bid, best as
 Implemented in engine/order_book.c and called by menu option 3.
 
 Manual CLI checks passed for empty, inactive, one-sided and
-mixed books, price-time display order, market summaries,
+mixed books, price-time ordering, market summaries,
 cancellation, full fills and partial fills.
 
-A clean build and all three existing automated test suites passed.
-Display capacity-error and signed-spread formatting checks
-remain pending.
+Visual checks confirmed zero and negative spread formatting
+and a capacity error without a partial book.
+
+Automated assertions confirmed original-order preservation.
+All three test suites passed through make test.
 
 

@@ -519,10 +519,51 @@ static void test_best_prices_and_spread() {
     }
 }
 
+static void test_display_edge_cases(void) {
+    Order display_orders[] = {
+        { .id = 101, .side = BUY,  .price_cents = 1000, .quantity = 2 },
+        { .id = 102, .side = SELL, .price_cents = 1000, .quantity = 3 }
+    };
+
+    int buy_indices[1];
+    int sell_indices[1];
+
+    printf("\n--- Display check: zero spread ---\n");
+    display_order_book(
+        display_orders, 2, buy_indices, sell_indices, 1
+    );
+
+    // Construct a crossed book to check negative-cent formatting.
+    display_orders[0].price_cents = 1005;
+
+    printf("\n--- Display check: negative five-cent spread ---\n");
+    display_order_book(
+        display_orders, 2, buy_indices, sell_indices, 1
+    );
+
+    printf("\n--- Display check: insufficient workspace ---\n");
+    display_order_book(
+        display_orders, 2, buy_indices, sell_indices, 0
+    );
+
+    // Display must preserve every field of the original orders.
+    assert(display_orders[0].id == 101);
+    assert(display_orders[0].side == BUY);
+    assert(display_orders[0].price_cents == 1005);
+    assert(display_orders[0].quantity == 2);
+
+    assert(display_orders[1].id == 102);
+    assert(display_orders[1].side == SELL);
+    assert(display_orders[1].price_cents == 1000);
+    assert(display_orders[1].quantity == 3);
+}
+
 int main() {
+    
     test_active_collection();
     test_price_time_sorting();
     test_best_prices_and_spread();
+    test_display_edge_cases();
 
     printf("All order book tests passed.\n");
     return 0;
