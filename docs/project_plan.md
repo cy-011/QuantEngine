@@ -197,9 +197,9 @@ Create files only when their implementation step begins.
 - [x] Update algorithm documentation.
 - [x] Update the development log.
 - [x] Review every Phase 2 requirement and checklist item.
-- [ ] Commit and push the completed implementation.
-- [ ] Create and push annotated tag v0.2.0 after checks pass.
-- [ ] Record completion of the release tag.
+- [x] Commit and push the completed implementation.
+- [x] Create and push annotated tag v0.2.0 after checks pass.
+- [x] Record completion of the release tag.
 
 ### Working Process
 
