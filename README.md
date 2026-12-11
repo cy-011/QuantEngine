@@ -57,14 +57,15 @@ Invalid input rejects the current action. End of input exits cleanly.
 ## Project Status
 
 Phase 1 — CLI and Order Management is complete.
+Phase 2 — Order Book is complete.
 
-Cancellation, order-entry tests and the final Phase 1 review
-have passed. Basic order display and limit-order matching
-from later phases were implemented early.
+The CLI supports order entry, cancellation and organised
+price-time display, with best bid, best ask and spread.
+Automated tests and the final Phase 2 review passed.
 
-Phase 2 — Order Book is in progress. The CLI now displays
-active buys and sells in price-time order, with best bid,
-best ask and spread. Final Phase 2 review remains pending.
+Basic limit-order matching was implemented early.
+Phase 3 — Trade Matching Engine is next, expanding matching
+tests, trade records and order handling.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
