@@ -249,30 +249,241 @@ Language: C
 
 ### Objective
 
-Execute compatible simulated orders using price-time priority.
+Expand the existing matching engine with automated verification,
+recorded executions, reusable order storage, multiple instruments
+and market orders.
 
-### Progress
+All activity remains simulated and stored in memory.
 
-- [x] Create matching_engine.c and matching_engine.h.
+### Existing Functionality
+
 - [x] Automatically match compatible limit orders.
-- [x] Skip orders on the same side.
+- [x] Skip same-side and inactive orders.
 - [x] Select the best compatible price.
 - [x] Preserve arrival priority at equal prices.
-- [x] Execute trades at the existing order's price.
-- [x] Support full fills.
-- [x] Support partial fills.
-- [x] Match against multiple existing orders.
-- [x] Update remaining quantities.
-- [x] Print trade details.
-- [x] Manually check the implemented matching scenarios.
-- [ ] Assign unique trade IDs.
-- [ ] Store transaction records.
-- [ ] Add engine/trade.c and include/trade.h.
-- [ ] Manage filled orders and reclaim storage appropriately.
-- [ ] Support market orders.
-- [ ] Support multiple financial instruments.
-- [ ] Add automated tests in tests/test_matching.c.
-- [ ] Update documentation and create tag v0.3.0.
+- [x] Execute at the resting order's price.
+- [x] Support full fills, partial fills and multiple matches.
+- [x] Update remaining quantities and print trade details.
+- [x] Manually check incoming buy and sell scenarios.
+
+### Agreed Requirements
+
+#### Matching
+
+- Preserve existing price-time matching behaviour.
+- Match only orders belonging to the same instrument.
+- Reduce both participating quantities by the executed quantity.
+- Exclude filled and cancelled orders.
+- Never execute a trade that cannot be recorded.
+
+#### Trade Records
+
+Store one record per execution containing:
+
+- Unique trade ID.
+- Buy order ID.
+- Sell order ID.
+- Instrument ID.
+- Execution price in integer cents.
+- Executed quantity.
+
+Trade IDs start at 1 and increase once per recorded execution.
+IDs are never reused during a program run.
+
+Trade history remains unchanged when order records are removed.
+Provide a CLI option to display trades in execution order.
+
+#### Capacity Handling
+
+- Check trade capacity before each execution.
+- Record the execution before changing order quantities.
+- If trade storage is full, stop before another execution.
+- Preserve trades already completed.
+- Retain a limit order's unfilled remainder as an active order.
+- Cancel a market order's unfilled remainder.
+- Clearly report when matching stops because trade storage is full.
+
+Before accepting a limit order:
+
+1. Reclaim inactive order slots.
+2. Confirm space exists for its possible remainder.
+3. Reject the order before matching if no slot is available.
+
+Rejected orders must not consume an order ID.
+Accepted market orders receive unique order IDs even though
+they do not rest in the book.
+
+#### Order Storage
+
+- Remove zero-quantity order records when reclaiming storage.
+- Preserve the relative arrival order of remaining orders.
+- Preserve order IDs and all active order fields.
+- Never use array indices as permanent order identifiers.
+- Rebuild display indices after storage changes.
+
+#### Multiple Instruments
+
+- Begin with a small fixed list of named instruments.
+- Assign each instrument a stable ID.
+- Let users select an instrument during order entry.
+- Reject unsupported instrument selections.
+- Match only within the selected instrument.
+- Display the requested instrument's order book.
+- Calculate best bid, best ask and spread per instrument.
+- Include instrument identity in trade history.
+
+#### Market Orders
+
+- Support market buys and market sells.
+- Require an instrument and a positive quantity.
+- Do not request a limit price.
+- Match immediately against available opposite-side limit orders.
+- Apply best-price priority followed by arrival priority.
+- Execute at the resting limit order's price.
+- Cancel any unfilled remainder.
+- Never store a market order as resting liquidity.
+- Report executed and unfilled quantities clearly.
+
+### Working Process
+
+For each milestone:
+
+1. Define its objective, inputs, outputs and behaviour.
+2. Document the algorithm and test cases before implementation.
+3. Implement one manageable change.
+4. Run relevant tests and existing regression suites.
+5. Record actual results and limitations.
+6. Commit and push the completed milestone.
+
+Create new files only when their milestone begins.
+
+### Milestone 1 — Test Existing Limit-Order Matching
+
+- [ ] Review matching_engine.c and its current assumptions.
+- [ ] Document matching test cases.
+- [ ] Create tests/test_matching.c with named test functions.
+- [ ] Test incoming buys and incoming sells.
+- [ ] Test incompatible prices and same-side exclusion.
+- [ ] Test empty storage and inactive-order exclusion.
+- [ ] Test full fills and partial fills.
+- [ ] Test best-price selection on both sides.
+- [ ] Test arrival priority at equal prices.
+- [ ] Test matching against multiple orders and price levels.
+- [ ] Verify remaining quantities and quantity conservation.
+- [ ] Confirm unrelated order fields remain unchanged.
+- [ ] Add matching tests to make test and make clean.
+- [ ] Ignore the compiled test executable.
+- [ ] Keep all existing tests passing.
+
+### Milestone 2 — Record Executed Trades
+
+- [ ] Define the Trade structure and recording interface.
+- [ ] Add include/trade.h and engine/trade.c.
+- [ ] Add instrument ID to orders, initially using one default instrument.
+- [ ] Retain existing single-instrument CLI behaviour for this milestone.
+- [ ] Add bounded in-memory trade storage.
+- [ ] Assign sequential trade IDs.
+- [ ] Record buy ID, sell ID, instrument, price and quantity.
+- [ ] Update matching interfaces and callers.
+- [ ] Check capacity before every execution.
+- [ ] Preserve completed trades when capacity is reached.
+- [ ] Expose matching completion or capacity-stop status to callers.
+- [ ] Preserve unfilled limit-order remainders.
+- [ ] Test trade contents, IDs and execution order.
+- [ ] Test zero trade capacity and capacity reached mid-match.
+- [ ] Verify quantities do not change for unrecorded executions.
+- [ ] Add a CLI trade-history view and empty-history message.
+- [ ] Update existing tests for the new interfaces.
+
+### Milestone 3 — Reclaim Inactive Order Storage
+
+- [ ] Define the storage-compaction algorithm.
+- [ ] Remove filled and cancelled records while preserving arrival order.
+- [ ] Update stored order count.
+- [ ] Preserve active order IDs and fields.
+- [ ] Preserve trade history after compaction.
+- [ ] Reclaim storage before limit-order capacity checks.
+- [ ] Reject full-storage limit orders before matching.
+- [ ] Rebuild index views after storage changes.
+- [ ] Test empty, entirely inactive and mixed storage.
+- [ ] Test repeated add, cancel, fill and reclaim cycles.
+- [ ] Recheck equal-price matching priority after compaction.
+
+### Milestone 4 — Support Multiple Instruments
+
+- [ ] Define the fixed instrument list and ID-to-name mapping.
+- [ ] Document instrument validation and selection.
+- [ ] Add CLI instrument selection for order entry and book display.
+- [ ] Filter matching by instrument.
+- [ ] Filter active-index collection and price queries by instrument.
+- [ ] Display instrument names in books and trade history.
+- [ ] Keep order and trade IDs unique across instruments.
+- [ ] Test cross-instrument orders never matching.
+- [ ] Test independent books and market summaries.
+- [ ] Test unsupported selections and input ending at new prompts.
+- [ ] Recheck single-instrument behaviour and existing tests.
+
+### Milestone 5 — Support Market Orders
+
+- [ ] Define order types and market-order matching rules.
+- [ ] Add CLI market buy and market sell entry.
+- [ ] Assign IDs to accepted market orders.
+- [ ] Match without a limit-price restriction.
+- [ ] Apply instrument isolation and price-time priority.
+- [ ] Record every market-order execution.
+- [ ] Cancel unfilled remainders rather than storing them.
+- [ ] Report fills, unfilled quantity and capacity stops clearly.
+- [ ] Test empty liquidity and one-sided books.
+- [ ] Test full fills, partial fills and multiple price levels.
+- [ ] Test trade storage filling during a market order.
+- [ ] Confirm market orders never appear as resting orders.
+- [ ] Keep limit-order behaviour unchanged.
+
+### Milestone 6 — Integration and Verification
+
+- [ ] Run all automated suites through make test.
+- [ ] Check order entry, cancellation and organised display.
+- [ ] Check per-instrument best bid, ask and spread.
+- [ ] Check trade history after fills, cancellation and compaction.
+- [ ] Verify limit and market order capacity behaviour.
+- [ ] Verify rejected input preserves relevant state.
+- [ ] Check clean exits at all new input prompts.
+- [ ] Run make clean, make and make test.
+- [ ] Complete manual CLI scenarios.
+- [ ] Record which checks are automated and which are visual.
+
+### Milestone 7 — Documentation and Release
+
+- [ ] Update README features, commands, examples and file descriptions.
+- [ ] Update the simplified architecture overview.
+- [ ] Update algorithm documentation.
+- [ ] Update the development log and current limitations.
+- [ ] Review every Phase 3 requirement.
+- [ ] Commit and push the completed implementation.
+- [ ] Create and push annotated tag v0.3.0 after checks pass.
+- [ ] Record completion of the release tag.
+
+### Completion Criteria
+
+Phase 3 is complete when:
+
+- Matching rules pass automated tests.
+- Every execution has a unique ID and a stored trade record.
+- Trade capacity is checked before execution.
+- Inactive order storage can be reclaimed without losing priority.
+- Instruments remain isolated during matching and queries.
+- Market orders execute immediately and never rest in the book.
+- CLI order books and trade history reflect the correct state.
+- Existing Phase 1 and Phase 2 behaviour remains working.
+- Documentation matches the implementation.
+- Required checks pass and v0.3.0 is tagged.
+
+### Scope
+
+Database persistence, live market data, brokerage connections,
+strategy execution and backtesting remain later-phase work.
+
+Performance optimisation will follow measured needs.
 
 ## Remaining Roadmap
 
@@ -298,26 +509,43 @@ Dates are flexible around university commitments.
 
 ## Current Limitations
 
-- Orders are lost when the program exits.
-- Storage is limited to 100 accepted orders per run.
+- Orders and trades are not persisted when the program exits.
+- Order storage is limited to 100 accepted orders per run.
 - Filled and cancelled orders still occupy array slots.
 - Filled and cancelled orders have no separate explicit status.
-- Trades are printed but not stored.
-- Automated cancellation and order-entry tests are implemented;
-  comprehensive input-validation and matching tests remain pending.
-- The engine currently handles one implicit instrument.
+- Trades are printed but not stored as transaction records.
+- Unique trade IDs are not implemented.
 - Only limit orders are supported.
+- The engine handles one implicit financial instrument.
+- Automated cancellation, order-entry and order-book tests exist.
+- Standalone input-validation and matching tests remain pending.
+- Display text and formatting are checked visually.
+- No performance benchmarks have been measured.
 
 ## Next Steps
 
-Complete these in sequence:
+Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
 
-1. Review Phase 1 requirements against the current implementation.
-2. Review remaining normal, invalid and boundary test coverage.
-3. Resolve any issues identified during review.
-4. Confirm README, algorithms and development log are current.
-5. Create tag v0.1.0 when all Phase 1 requirements pass.
+Proceed through Phase 3 in this order:
 
-For every meaningful feature:
-define objective, requirements, input, output and algorithm;
-implement; test; document; commit; push.
+1. Document and automate tests for existing limit-order matching.
+2. Add trade records, trade IDs and capacity handling.
+3. Reclaim inactive order slots while preserving arrival priority.
+4. Support multiple instruments with isolated matching and queries.
+5. Add market orders and explicit unfilled-remainder handling.
+6. Complete integration checks and update documentation.
+7. Review Phase 3 and create v0.3.0 after required checks pass.
+
+Follow the detailed Phase 3 milestones above.
+Update progress only after implementation and verification.
+
+## Development Workflow
+
+For each meaningful milestone:
+
+1. Define requirements, inputs and outputs.
+2. Document the algorithm and test cases.
+3. Implement one manageable change.
+4. Compile and run relevant checks.
+5. Record actual results and remaining limitations.
+6. Review changes, commit and push.
