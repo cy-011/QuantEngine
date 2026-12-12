@@ -937,3 +937,109 @@ full storage and zero-capacity rejection.
 All five test suites pass through make test.
 Matching integration remains pending.
 
+## 15. Match Orders with Trade Recording
+
+### Objective
+
+Match compatible limit orders while recording every execution
+before changing order quantities.
+
+### Inputs
+
+- Pointer to the incoming order.
+- Existing orders in arrival order and their count.
+- Trade storage array and capacity.
+- Pointers to the trade count and next trade ID.
+
+Each order includes an instrument ID. Initially, the CLI
+assigns one default instrument.
+
+### Outputs
+
+- MATCH_COMPLETE when matching ends normally.
+- MATCH_TRADE_CAPACITY when a compatible execution cannot
+  be recorded because trade storage is full.
+- Stored trade records for completed executions.
+- Updated quantities for recorded executions only.
+- Updated trade count and next trade ID.
+
+### Result Meaning
+
+MATCH_COMPLETE means either:
+- The incoming order is fully filled.
+- No compatible active order remains.
+
+It does not guarantee a full fill.
+The caller checks the incoming remaining quantity.
+
+MATCH_TRADE_CAPACITY means:
+- A compatible order was found.
+- The next execution could not be recorded.
+- That execution changed neither order quantity.
+- Earlier completed executions remain valid.
+
+### Preconditions
+
+- Orders contain valid sides, positive prices and instrument IDs,
+  and non-negative remaining quantities.
+- Counts and capacities describe valid array storage.
+- Trade count is between zero and trade capacity.
+- Counter pointers are valid.
+- The incoming order is separate from existing-order storage.
+- Next trade ID can be incremented without integer overflow.
+
+### Algorithm
+
+1. While incoming quantity is greater than zero:
+   a. Find the best compatible active opposite-side order.
+   b. Exclude orders belonging to a different instrument.
+   c. Preserve arrival priority at equal prices.
+   d. If no compatible order exists, return MATCH_COMPLETE.
+   e. Set execution quantity to the smaller remaining quantity.
+   f. Use the resting order's price as execution price.
+   g. Determine buy and sell order IDs from their sides.
+   h. Call record_trade with the execution details.
+   i. If recording fails, return MATCH_TRADE_CAPACITY
+      without applying this execution.
+   j. Reduce incoming and resting quantities by the recorded quantity.
+   k. Print the completed trade.
+2. Return MATCH_COMPLETE.
+
+### Caller Responsibilities
+
+- main owns the trade array, trade count and next trade ID.
+- add_order passes trade storage and counters to match_order.
+- add_order reports a trade-capacity stop to the user.
+- An accepted limit order retains its unfilled remainder.
+- Existing order-capacity checks happen before matching.
+- Trade history is retained when order records are later removed.
+
+### Capacity Behaviour
+
+- A full trade array does not itself imply a capacity stop.
+- Return MATCH_TRADE_CAPACITY only when another compatible
+  execution is needed but cannot be recorded.
+- If the incoming order fills in the last available trade slot,
+  return MATCH_COMPLETE.
+- If no compatible orders exist, return MATCH_COMPLETE
+  even when trade storage is full.
+
+### Test Cases
+
+- Record correct buy and sell IDs for both incoming sides.
+- Record resting execution price, instrument and quantity.
+- Assign sequential trade IDs across multiple matches.
+- Preserve recorded execution order.
+- Stop before execution when trade capacity is zero or full.
+- Preserve earlier executions when capacity fills mid-match.
+- Preserve quantities for an execution that cannot be recorded.
+- Return MATCH_COMPLETE when the final available slot fills
+  the incoming order.
+- Return MATCH_COMPLETE when no match exists despite full trade storage.
+- Leave a partially filled limit order's remainder available.
+- Exclude orders belonging to another instrument.
+- Keep existing matching regression checks passing.
+
+### Implementation Status
+
+Design documented. Matching integration is not yet implemented.

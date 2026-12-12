@@ -7,10 +7,10 @@
 static void test_active_collection() {
     // Use IDs different from array positions to check index collection.
     Order orders[] = {
-        { .id = 10, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-        { .id = 20, .side = SELL, .price_cents = 1200, .quantity = 3 },
-        { .id = 30, .side = BUY,  .price_cents = 1100, .quantity = 2 },
-        { .id = 40, .side = SELL, .price_cents = 1300, .quantity = 0 }
+        { .id = 10, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 20, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 3 },
+        { .id = 30, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 2 },
+        { .id = 40, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 0 }
     };
 
     int indices[4] = {-1, -1, -1, -1};
@@ -76,7 +76,7 @@ static void test_active_collection() {
 
     // A buy-only book has no active sells, even with zero output capacity.
     Order buy_only[] = {
-        { .id = 50, .side = BUY, .price_cents = 900, .quantity = 4 }
+        { .id = 50, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 900, .quantity = 4 }
     };
 
     count = collect_active_indices(
@@ -89,8 +89,8 @@ static void test_active_collection() {
 
     // Stored records with zero quantity must be excluded on both sides.
     Order inactive_orders[] = {
-        { .id = 60, .side = BUY,  .price_cents = 800,  .quantity = 0 },
-        { .id = 70, .side = SELL, .price_cents = 1400, .quantity = 0 }
+        { .id = 60, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 800,  .quantity = 0 },
+        { .id = 70, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 0 }
     };
 
     for (int side = BUY; side <= SELL; side++) {
@@ -105,22 +105,23 @@ static void test_active_collection() {
 
     // Check every original order field after the collection calls.
     const Order expected[] = {
-        { .id = 10, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-        { .id = 20, .side = SELL, .price_cents = 1200, .quantity = 3 },
-        { .id = 30, .side = BUY,  .price_cents = 1100, .quantity = 2 },
-        { .id = 40, .side = SELL, .price_cents = 1300, .quantity = 0 }
+        { .id = 10, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 20, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 3 },
+        { .id = 30, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 2 },
+        { .id = 40, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 0 }
     };
 
     for (int i = 0; i < 4; i++) {
         assert(orders[i].id == expected[i].id);
         assert(orders[i].side == expected[i].side);
+        assert(orders[i].instrument_id == expected[i].instrument_id);
         assert(orders[i].price_cents == expected[i].price_cents);
         assert(orders[i].quantity == expected[i].quantity);
     }
 
     // A sell-only book must collect sells and report no buys.
     Order sell_only[] = {
-        { .id = 80, .side = SELL, .price_cents = 1500, .quantity = 6 }
+        { .id = 80, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1500, .quantity = 6 }
     };
 
     int sell_indices[1] = {-1};
@@ -147,10 +148,10 @@ static void test_price_time_sorting() {
 
     // Prices begin in arrival order, including two equal-price buys.
     Order buy_sort_orders[] = {
-        { .id = 10, .side = BUY, .price_cents = 1000, .quantity = 5 },
-        { .id = 20, .side = BUY, .price_cents = 1100, .quantity = 3 },
-        { .id = 30, .side = BUY, .price_cents = 1100, .quantity = 2 },
-        { .id = 40, .side = BUY, .price_cents = 900,  .quantity = 4 }
+        { .id = 10, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 20, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 3 },
+        { .id = 30, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 2 },
+        { .id = 40, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 900,  .quantity = 4 }
     };
 
     int buy_sort_indices[4];
@@ -174,10 +175,10 @@ static void test_price_time_sorting() {
 
     // Sell prices should sort lowest first, keeping equal-price arrival order.
     Order sell_sort_orders[] = {
-        { .id = 50, .side = SELL, .price_cents = 1300, .quantity = 5 },
-        { .id = 60, .side = SELL, .price_cents = 1200, .quantity = 3 },
-        { .id = 70, .side = SELL, .price_cents = 1200, .quantity = 2 },
-        { .id = 80, .side = SELL, .price_cents = 1400, .quantity = 4 }
+        { .id = 50, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 5 },
+        { .id = 60, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 3 },
+        { .id = 70, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 2 },
+        { .id = 80, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 4 }
     };
 
     int sell_sort_indices[4];
@@ -235,15 +236,17 @@ static void test_price_time_sorting() {
 
     // Separate fixtures begin in the opposite price order to the result.
     Order reverse_buys[] = {
-        { .id = 90,  .side = BUY, .price_cents = 900,  .quantity = 1 },
-        { .id = 100, .side = BUY, .price_cents = 1000, .quantity = 2 },
-        { .id = 110, .side = BUY, .price_cents = 1100, .quantity = 3 }
+        { .id = 90,  .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 900,  .quantity = 1 },
+
+        { .id = 100, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 2 },
+
+        { .id = 110, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 3 }
     };
 
     Order reverse_sells[] = {
-        { .id = 120, .side = SELL, .price_cents = 1400, .quantity = 4 },
-        { .id = 130, .side = SELL, .price_cents = 1300, .quantity = 5 },
-        { .id = 140, .side = SELL, .price_cents = 1200, .quantity = 6 }
+        { .id = 120, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 4 },
+        { .id = 130, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 5 },
+        { .id = 140, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 6 }
     };
 
     int reverse_buy_indices[] = {0, 1, 2};
@@ -261,11 +264,13 @@ static void test_price_time_sorting() {
     for (int i = 0; i < 3; i++) {
         assert(reverse_buys[i].id == 90 + 10 * i);
         assert(reverse_buys[i].side == BUY);
+        assert(reverse_buys[i].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(reverse_buys[i].price_cents == 900 + 100 * i);
         assert(reverse_buys[i].quantity == 1 + i);
 
         assert(reverse_sells[i].id == 120 + 10 * i);
         assert(reverse_sells[i].side == SELL);
+        assert(reverse_sells[i].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(reverse_sells[i].price_cents == 1400 - 100 * i);
         assert(reverse_sells[i].quantity == 4 + i);
     }
@@ -275,12 +280,12 @@ static void test_best_prices_and_spread() {
 
     // Inactive orders have better prices but must be ignored.
     Order price_orders[] = {
-        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-        { .id = 2, .side = BUY,  .price_cents = 1100, .quantity = 2 },
-        { .id = 3, .side = SELL, .price_cents = 1400, .quantity = 3 },
-        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 4 },
-        { .id = 5, .side = BUY,  .price_cents = 1200, .quantity = 0 },
-        { .id = 6, .side = SELL, .price_cents = 1250, .quantity = 0 }
+        { .id = 1, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 2 },
+        { .id = 3, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 3 },
+        { .id = 4, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 4 },
+        { .id = 5, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 0 },
+        { .id = 6, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1250, .quantity = 0 }
     };
 
     int best_price = -1;
@@ -314,7 +319,7 @@ static void test_best_prices_and_spread() {
 
     // A buy-only book has no best ask.
     Order one_buy[] = {
-        { .id = 10, .side = BUY, .price_cents = 900, .quantity = 2 }
+        { .id = 10, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 900, .quantity = 2 }
     };
 
     price_found = get_best_price(
@@ -326,7 +331,7 @@ static void test_best_prices_and_spread() {
 
     // A sell-only book has no best bid.
     Order one_sell[] = {
-        { .id = 20, .side = SELL, .price_cents = 1500, .quantity = 3 }
+        { .id = 20, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1500, .quantity = 3 }
     };
 
     price_found = get_best_price(
@@ -338,8 +343,8 @@ static void test_best_prices_and_spread() {
 
     // Stored orders can exist while neither side has an active price.
     Order inactive_prices[] = {
-        { .id = 30, .side = BUY,  .price_cents = 1000, .quantity = 0 },
-        { .id = 40, .side = SELL, .price_cents = 1300, .quantity = 0 }
+        { .id = 30, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 0 },
+        { .id = 40, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 0 }
     };
 
     for (int side = BUY; side <= SELL; side++) {
@@ -362,10 +367,10 @@ static void test_best_prices_and_spread() {
 
     // Both sides must support the smallest and largest valid prices.
     Order boundary_prices[] = {
-        { .id = 50, .side = BUY,  .price_cents = 1,       .quantity = 1 },
-        { .id = 60, .side = BUY,  .price_cents = INT_MAX, .quantity = 1 },
-        { .id = 70, .side = SELL, .price_cents = INT_MAX, .quantity = 1 },
-        { .id = 80, .side = SELL, .price_cents = 1,       .quantity = 1 }
+        { .id = 50, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1, .quantity = 1 },
+        { .id = 60, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = INT_MAX, .quantity = 1 },
+        { .id = 70, .side = SELL,  .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = INT_MAX, .quantity = 1 },
+        { .id = 80, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1, .quantity = 1 }
     };
 
     price_found = get_best_price(boundary_prices, 4, BUY, &best_price);
@@ -391,17 +396,19 @@ static void test_best_prices_and_spread() {
 
     // Expected state includes the quantity changes made by the test itself.
     const Order expected_price_orders[] = {
-        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-        { .id = 2, .side = BUY,  .price_cents = 1100, .quantity = 0 },
-        { .id = 3, .side = SELL, .price_cents = 1400, .quantity = 3 },
-        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 0 },
-        { .id = 5, .side = BUY,  .price_cents = 1200, .quantity = 0 },
-        { .id = 6, .side = SELL, .price_cents = 1250, .quantity = 0 }
+        { .id = 1, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 0 },
+        { .id = 3, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 3 },
+        { .id = 4, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 0 },
+        { .id = 5, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1200, .quantity = 0 },
+        { .id = 6, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1250, .quantity = 0 }
     };
 
     for (int i = 0; i < 6; i++) {
         assert(price_orders[i].id == expected_price_orders[i].id);
         assert(price_orders[i].side == expected_price_orders[i].side);
+        assert(price_orders[i].instrument_id == 
+            expected_price_orders[i].instrument_id);
         assert(price_orders[i].price_cents ==
             expected_price_orders[i].price_cents);
         assert(price_orders[i].quantity ==
@@ -411,12 +418,12 @@ static void test_best_prices_and_spread() {
 
     // Use a separate book so earlier test changes cannot affect these checks.
     Order spread_orders[] = {
-    { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-    { .id = 2, .side = SELL, .price_cents = 1400, .quantity = 3 },
-    { .id = 3, .side = BUY,  .price_cents = 1100, .quantity = 2 },
-    { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 4 },
-    { .id = 5, .side = BUY,  .price_cents = 1250, .quantity = 0 },
-    { .id = 6, .side = SELL, .price_cents = 1150, .quantity = 0 }
+    { .id = 1, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+    { .id = 2, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 3 },
+    { .id = 3, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 2 },
+    { .id = 4, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 4 },
+    { .id = 5, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1250, .quantity = 0 },
+    { .id = 6, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1150, .quantity = 0 }
     };
 
     int spread_cents = -1;
@@ -456,8 +463,8 @@ static void test_best_prices_and_spread() {
 
     // Directly constructed books can have equal or crossed prices.
     Order spread_edges[] = {
-        { .id = 10, .side = BUY,  .price_cents = 1000, .quantity = 1 },
-        { .id = 20, .side = SELL, .price_cents = 1000, .quantity = 1 }
+        { .id = 10, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 1 },
+        { .id = 20, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 1 }
     };
 
     // Equal best prices produce a valid zero spread.
@@ -500,18 +507,20 @@ static void test_best_prices_and_spread() {
 
     // Expected state includes only the changes made by this test.
     const Order expected_spread_orders[] = {
-        { .id = 1, .side = BUY,  .price_cents = 1000, .quantity = 5 },
-        { .id = 2, .side = SELL, .price_cents = 1400, .quantity = 3 },
-        { .id = 3, .side = BUY,  .price_cents = 1100, .quantity = 0 },
-        { .id = 4, .side = SELL, .price_cents = 1300, .quantity = 0 },
-        { .id = 5, .side = BUY,  .price_cents = 1250, .quantity = 0 },
-        { .id = 6, .side = SELL, .price_cents = 1150, .quantity = 0 }
+        { .id = 1, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 },
+        { .id = 2, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1400, .quantity = 3 },
+        { .id = 3, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1100, .quantity = 0 },
+        { .id = 4, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1300, .quantity = 0 },
+        { .id = 5, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1250, .quantity = 0 },
+        { .id = 6, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1150, .quantity = 0 }
     };
 
     // Spread queries must not modify any original order fields.
     for (int i = 0; i < 6; i++) {
         assert(spread_orders[i].id == expected_spread_orders[i].id);
         assert(spread_orders[i].side == expected_spread_orders[i].side);
+        assert(spread_orders[i].instrument_id ==
+            expected_spread_orders[i].instrument_id);
         assert(spread_orders[i].price_cents ==
             expected_spread_orders[i].price_cents);
         assert(spread_orders[i].quantity ==
@@ -521,8 +530,8 @@ static void test_best_prices_and_spread() {
 
 static void test_display_edge_cases(void) {
     Order display_orders[] = {
-        { .id = 101, .side = BUY,  .price_cents = 1000, .quantity = 2 },
-        { .id = 102, .side = SELL, .price_cents = 1000, .quantity = 3 }
+        { .id = 101, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 2 },
+        { .id = 102, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 3 }
     };
 
     int buy_indices[1];
@@ -549,11 +558,13 @@ static void test_display_edge_cases(void) {
     // Display must preserve every field of the original orders.
     assert(display_orders[0].id == 101);
     assert(display_orders[0].side == BUY);
+    assert(display_orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(display_orders[0].price_cents == 1005);
     assert(display_orders[0].quantity == 2);
 
     assert(display_orders[1].id == 102);
     assert(display_orders[1].side == SELL);
+    assert(display_orders[1].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(display_orders[1].price_cents == 1000);
     assert(display_orders[1].quantity == 3);
 }

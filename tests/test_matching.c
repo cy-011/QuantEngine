@@ -11,6 +11,7 @@ static void test_empty_book() {
         Order incoming = {
             .id = 1,
             .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = 1000,
             .quantity = 5
         };
@@ -20,12 +21,14 @@ static void test_empty_book() {
         // Nothing can trade, so every incoming field stays unchanged.
         assert(incoming.id == 1);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == 1000);
         assert(incoming.quantity == 5);
 
         // The matcher must not touch storage outside the stated count.
         assert(existing[0].id == 0);
         assert(existing[0].side == BUY);
+        assert(existing[0].instrument_id == 0);
         assert(existing[0].price_cents == 0);
         assert(existing[0].quantity == 0);
     }
@@ -37,6 +40,7 @@ static void test_same_side_orders_do_not_match() {
             {
                 .id = 10,
                 .side = (OrderSide)side,
+                .instrument_id = DEFAULT_INSTRUMENT_ID,
                 .price_cents = 1000,
                 .quantity = 3
             }
@@ -45,6 +49,7 @@ static void test_same_side_orders_do_not_match() {
         Order incoming = {
             .id = 20,
             .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = 1000,
             .quantity = 5
         };
@@ -54,11 +59,13 @@ static void test_same_side_orders_do_not_match() {
         // Equal prices cannot cause orders on the same side to trade.
         assert(incoming.id == 20);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == 1000);
         assert(incoming.quantity == 5);
 
         assert(existing[0].id == 10);
         assert(existing[0].side == (OrderSide)side);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[0].price_cents == 1000);
         assert(existing[0].quantity == 3);
     }
@@ -71,11 +78,13 @@ static void test_inactive_orders_do_not_match(void) {
         // Prices are compatible, but the resting order is inactive.
         Order existing[] = {
             { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = 1000, .quantity = 0 }
         };
 
         Order incoming = {
             .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = 1000, .quantity = 5
         };
 
@@ -83,11 +92,13 @@ static void test_inactive_orders_do_not_match(void) {
 
         assert(incoming.id == 20);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == 1000);
         assert(incoming.quantity == 5);
 
         assert(existing[0].id == 10);
         assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[0].price_cents == 1000);
         assert(existing[0].quantity == 0);
     }
@@ -103,11 +114,13 @@ static void test_incompatible_prices_do_not_match(void) {
 
         Order existing[] = {
             { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = resting_price, .quantity = 3 }
         };
 
         Order incoming = {
             .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = incoming_price, .quantity = 5
         };
 
@@ -116,11 +129,13 @@ static void test_incompatible_prices_do_not_match(void) {
         // Both quantities and all other fields must remain unchanged.
         assert(incoming.id == 20);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == incoming_price);
         assert(incoming.quantity == 5);
 
         assert(existing[0].id == 10);
         assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[0].price_cents == resting_price);
         assert(existing[0].quantity == 3);
     }
@@ -137,12 +152,14 @@ static void test_exact_price_full_and_partial_fills(void) {
         for (int test = 0; test < 3; test++) {
             Order existing[] = {
                 { .id = 10, .side = opposite,
+                    .instrument_id = DEFAULT_INSTRUMENT_ID,
                   .price_cents = 1000,
                   .quantity = resting_quantities[test] }
             };
 
             Order incoming = {
                 .id = 20, .side = (OrderSide)side,
+                .instrument_id = DEFAULT_INSTRUMENT_ID,
                 .price_cents = 1000,
                 .quantity = incoming_quantities[test]
             };
@@ -168,10 +185,12 @@ static void test_exact_price_full_and_partial_fills(void) {
             // Matching must preserve identities, sides and limit prices.
             assert(incoming.id == 20);
             assert(incoming.side == (OrderSide)side);
+            assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
             assert(incoming.price_cents == 1000);
 
             assert(existing[0].id == 10);
             assert(existing[0].side == opposite);
+            assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
             assert(existing[0].price_cents == 1000);
         }
     }
@@ -188,13 +207,16 @@ static void test_best_price_priority(void) {
 
         Order existing[] = {
             { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = earlier_price, .quantity = 3 },
             { .id = 20, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = better_price, .quantity = 3 }
         };
 
         Order incoming = {
             .id = 30, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = incoming_price, .quantity = 2
         };
 
@@ -213,14 +235,17 @@ static void test_best_price_priority(void) {
         // Matching must preserve all other order fields.
         assert(incoming.id == 30);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == incoming_price);
 
         assert(existing[0].id == 10);
         assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[0].price_cents == earlier_price);
 
         assert(existing[1].id == 20);
         assert(existing[1].side == opposite);
+        assert(existing[1].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[1].price_cents == better_price);
     }
 }
@@ -232,13 +257,16 @@ static void test_equal_price_arrival_priority(void) {
         // Array position represents arrival order, regardless of ID value.
         Order existing[] = {
             { .id = 90, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = 1000, .quantity = 3 },
             { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = 1000, .quantity = 3 }
         };
 
         Order incoming = {
             .id = 100, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = 1000, .quantity = 2
         };
 
@@ -257,14 +285,17 @@ static void test_equal_price_arrival_priority(void) {
         // Preserve identities, sides and prices.
         assert(incoming.id == 100);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == 1000);
 
         assert(existing[0].id == 90);
         assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[0].price_cents == 1000);
 
         assert(existing[1].id == 10);
         assert(existing[1].side == opposite);
+        assert(existing[1].instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(existing[1].price_cents == 1000);
     }
 }
@@ -281,23 +312,29 @@ static void test_multiple_matches_and_unrelated_orders(void) {
         Order existing[] = {
             // Earlier arrival, but worse price than index 1.
             { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = next_price, .quantity = 4 },
 
             { .id = 20, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = best_price, .quantity = 2 },
 
             // Later order at the same best price.
             { .id = 30, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = best_price, .quantity = 3 },
 
             // These orders must remain untouched.
             { .id = 40, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = incompatible_price, .quantity = 6 },
 
             { .id = 50, .side = (OrderSide)side,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = best_price, .quantity = 7 },
 
             { .id = 60, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
               .price_cents = best_price, .quantity = 0 }
         };
 
@@ -310,6 +347,7 @@ static void test_multiple_matches_and_unrelated_orders(void) {
 
         Order incoming = {
             .id = 100, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
             .price_cents = incoming_price, .quantity = 7
         };
 
@@ -329,6 +367,7 @@ static void test_multiple_matches_and_unrelated_orders(void) {
 
             assert(existing[i].id == before[i].id);
             assert(existing[i].side == before[i].side);
+            assert(existing[i].instrument_id == before[i].instrument_id);
             assert(existing[i].price_cents == before[i].price_cents);
 
             // Incompatible, same-side and inactive orders stay unchanged.
@@ -340,6 +379,7 @@ static void test_multiple_matches_and_unrelated_orders(void) {
         assert(resting_reduction == 7 - incoming.quantity);
         assert(incoming.id == 100);
         assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
         assert(incoming.price_cents == incoming_price);
     }
 }

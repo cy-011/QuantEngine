@@ -7,11 +7,15 @@ typedef enum {
     SELL
 } OrderSide;
 
+// Use one instrument until multi-instrument CLI support is added.
+#define DEFAULT_INSTRUMENT_ID 1
+
 typedef struct {
-    int id;           // Unique number of identifying the order
-    OrderSide side;   // Whether it is a `BUY` or `SELL`
-    int price_cents;  // Limit price in cents: `1050` means `$10.50`
-    int quantity;     // Number of units still available to trade
+    int id;             // Unique order ID within a program run.
+    OrderSide side;     // BUY or SELL.
+    int instrument_id;  // Instrument this order belongs to.
+    int price_cents;    // Limit price in whole cents.
+    int quantity;       // Remaining quantity available to trade.
 } Order;
 
 // Read, match and store a buy or sell order.

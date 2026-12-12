@@ -7,7 +7,7 @@
 static void test_full_storage() {
     // Use a separate array with one slot, already occupied.
     Order full_orders[1] = {
-        { .id = 1, .side = BUY, .price_cents = 1000, .quantity = 5 }
+        { .id = 1, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 5 }
     };
     int full_count = 1;
     int full_next_id = 2;
@@ -24,6 +24,7 @@ static void test_full_storage() {
     // The existing order must remain unchanged.
     assert(full_orders[0].id == 1);
     assert(full_orders[0].side == BUY);
+    assert(full_orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(full_orders[0].price_cents == 1000);
     assert(full_orders[0].quantity == 5);
 }
@@ -48,6 +49,7 @@ static void test_order_entry_scenario() {
     // Check every field of the stored buy order.
     assert(orders[0].id == 1);
     assert(orders[0].side == BUY);
+    assert(orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(orders[0].price_cents == 1000);
     assert(orders[0].quantity == 5);
 
@@ -64,12 +66,14 @@ static void test_order_entry_scenario() {
     // Check the second order's stored values.
     assert(orders[1].id == 2);
     assert(orders[1].side == BUY);
+    assert(orders[1].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(orders[1].price_cents == 900);
     assert(orders[1].quantity == 3);
 
     // Adding the second order must preserve the first.
     assert(orders[0].id == 1);
     assert(orders[0].side == BUY);
+    assert(orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(orders[0].price_cents == 1000);
     assert(orders[0].quantity == 5);
 
@@ -85,6 +89,7 @@ static void test_order_entry_scenario() {
     // Check the stored sell order.
     assert(orders[2].id == 3);
     assert(orders[2].side == SELL);
+    assert(orders[2].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(orders[2].price_cents == 1200);
     assert(orders[2].quantity == 4);
 
@@ -193,6 +198,7 @@ static void test_order_entry_scenario() {
     // The price is below the existing sell, so no matching occurs.
     assert(orders[3].id == 4);
     assert(orders[3].side == BUY);
+    assert(orders[3].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(orders[3].price_cents == 800);
     assert(orders[3].quantity == 2);
 
@@ -215,6 +221,7 @@ static void test_order_entry_scenario() {
     assert(boundary_next_id == 2);
     assert(boundary_orders[0].id == 1);
     assert(boundary_orders[0].side == BUY);
+    assert(boundary_orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(boundary_orders[0].price_cents == 1);
     assert(boundary_orders[0].quantity == 1);
 
@@ -229,6 +236,7 @@ static void test_order_entry_scenario() {
     assert(boundary_next_id == 3);
     assert(boundary_orders[1].id == 2);
     assert(boundary_orders[1].side == BUY);
+    assert(boundary_orders[1].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(boundary_orders[1].price_cents == INT_MAX);
     assert(boundary_orders[1].quantity == INT_MAX);
 

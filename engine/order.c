@@ -22,6 +22,9 @@ InputResult add_order(OrderSide side,
     Order new_order;
     new_order.side = side;
 
+    // Keep the current CLI on one instrument for now.
+    new_order.instrument_id = DEFAULT_INSTRUMENT_ID;
+
     // Accept a positive price that fits in an int.
     InputResult price_result = read_int(
             "Enter price in cents (1050 = $10.50): ", 

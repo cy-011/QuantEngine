@@ -379,8 +379,8 @@ Create new files only when their milestone begins.
 
 - [x] Define the Trade structure and recording interface.
 - [x] Add include/trade.h and engine/trade.c.
-- [ ] Add instrument ID to orders, initially using one default instrument.
-- [ ] Retain existing single-instrument CLI behaviour for this milestone.
+- [x] Add instrument ID to orders, initially using one default instrument.
+- [x] Retain existing single-instrument CLI behaviour for this milestone.
 - [ ] Add bounded in-memory trade storage.
 - [ ] Assign sequential trade IDs.
 - [ ] Record buy ID, sell ID, instrument, price and quantity.
