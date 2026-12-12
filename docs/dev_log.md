@@ -564,3 +564,52 @@ Store execution records before integrating recording into matching.
 ### Next Steps
 Add a default instrument ID to orders and integrate trade
 recording and capacity-stop handling into the matcher.
+
+## 12 December 2026 — Default Instrument Preparation
+
+### Objective
+Prepare orders and test fixtures for trade-recording integration.
+
+### Changes
+- Added instrument_id to Order.
+- Added DEFAULT_INSTRUMENT_ID with value 1.
+- Assign the default instrument during order entry.
+- Updated explicit order fixtures and preservation assertions.
+- Documented matching integration in algorithm section 15.
+
+### Verification
+All five test suites passed through make test.
+
+### Outcome
+Orders now carry an instrument ID.
+Matching behaviour and the single-instrument CLI remain unchanged.
+Trade recording is not yet connected to matching.
+
+### Next Steps
+Update the matching interface and callers to pass trade storage,
+record executions and report trade-capacity stops.
+
+## 13 December 2026 — Matching and Trade Recording Integration
+
+### Objective
+Record each execution before applying quantity changes.
+
+### Changes
+- Passed trade storage from main through add_order to the matcher.
+- Added normal-completion and trade-capacity result values.
+- Record executions before reducing order quantities.
+- Exclude orders belonging to different instruments.
+- Preserve accepted limit-order remainders after capacity stops.
+- Updated callers, build dependencies and regression tests.
+
+### Verification
+- Execution fields, prices, IDs and multi-trade sequence.
+- Zero trade capacity and capacity reached mid-match.
+- Normal completion when the final slot fills an order.
+- Normal completion without a match despite full trade storage.
+- Different instruments remain unmatched.
+- Entry stores the unfilled remainder after a capacity stop.
+- All five test suites passed.
+
+### Next Steps
+Document, implement and verify the CLI trade-history view.
