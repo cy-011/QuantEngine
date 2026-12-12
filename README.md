@@ -237,6 +237,7 @@ Expected result:
 | `tests/test_order.c` | Cancellation tests |
 | `tests/test_order_entry.c` | Order-entry and validation tests |
 | `tests/test_order_book.c` | Collection, sorting, price-query and display-preservation assertions, plus visual display checks |
+| `tests/test_matching.c` | Limit-order matching and quantity-conservation tests |
 | `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 
 ### Documentation
@@ -291,6 +292,18 @@ Expected result:
 - Handle empty, single-entry, sorted and reverse-sorted lists
 - Preserve original orders during collection and sorting
 
+#### Matching — tests/test_matching.c
+
+- Incoming buy and sell matching
+- Empty storage and same-side or inactive-order exclusion
+- Incompatible and equal-price orders
+- Full fills, partial fills and multiple matches
+- Best-price and equal-price arrival priority
+- Quantity conservation and preserved order fields
+
+Execution prices and multi-trade sequence are currently
+checked visually; trade-record assertions are planned.
+
 ### Manual Checks
 
 #### CLI and Order Management
@@ -319,13 +332,13 @@ Expected result:
 #### Build Verification
 
 - Clean rebuild of the CLI and test executables
-- Execution of all three automated test suites
+- Execution of all four automated test suites
 - Launch and exit of the CLI
 
 ### Remaining Coverage
 
 - Comprehensive standalone input-validation tests
-- Automated matching tests
+- Automated execution-price and trade-sequence assertions using trade records
 - Automated assertions for display text and formatting
 
 ## Current Limitations

@@ -515,3 +515,30 @@ automated assertions verify order preservation.
 
 ### Next Steps
 Commit and push the reviewed changes, then create v0.2.0.
+
+## 12 December 2026 — Existing Matching Tests
+
+### Objective
+Establish a tested baseline before extending the matching engine.
+
+### Changes
+- Added tests/test_matching.c with named test functions.
+- Integrated matching tests into make test and make clean.
+- Ignored the compiled matching-test executable.
+
+### Verification
+- Empty storage, same-side and inactive-order exclusion.
+- Incompatible prices and exact-price compatibility.
+- Full and partial fills for incoming buys and sells.
+- Best-price and equal-price arrival priority.
+- Multiple matches across orders and price levels.
+- Quantity conservation and preserved order fields.
+- Execution prices and multi-trade sequence checked visually.
+- Clean build and all four test suites passed.
+
+### Outcome
+Existing limit-order matching has an automated regression baseline.
+No matching algorithm changes were made.
+
+### Next Steps
+Design trade records, trade IDs and trade-capacity handling.

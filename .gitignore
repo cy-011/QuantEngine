@@ -55,10 +55,9 @@ dkms.conf
 *.dwo
 
 # Compiled program
-/quantengine
-
 .DS_Store
-
+/quantengine
 /test_order
 /test_order_entry
 /test_order_book
+/test_matching

@@ -796,3 +796,73 @@ Automated assertions confirmed original-order preservation.
 All three test suites passed through make test.
 
 
+## 13. Verify Existing Limit-Order Matching
+
+### Ojbective
+
+Automatically verify existing matching behaviour before 
+introducing trade recording and other Phase 3 changes,
+
+### Inputs
+
+- An incoming limit order.
+- Exisiting orders in arrival orders.
+- Number of existing orders.
+
+### Expected Behaviour
+
+- Incoming buys select the lowest compatible sell price.
+- Incoming sells select the lowest compatible buy price.
+- Equal prices preserve existing arrival priority.
+- Same-side and zero-quantity orders are skipped.
+- Incompatible prices leave quantities unchanged.
+- Each execution reudces both sides by the same quantity.
+- Matching stops when the incoming order is filled or no compatible active order remains.
+- IDs, sides and limit prices remain unchanged.
+
+### Test Cases
+
+- Empty existing order storage.
+- Same-side orders only.
+- Inactive opposite-side orders.
+- Incompatible buy and sell prices.
+- Exact-price compatibility.
+- Full fill with equal quantities.
+- Incoming order smaller than the resting order.
+- Incoming order larger than the available resting quantity.
+- Best-price selection for incoming buys and sells.
+- Equal-price arrival priority for both incoming sides.
+- Matching across multiple orders and price levels.
+- Unrelated orders remain unchanged.
+- Total resting quantity reduction equals incoming quantity reduction.
+
+### Test Approach
+
+1. Construct sample orders directly.
+2. Keep the incoming order separate from existing storage.
+3. Call match_order outside assert expressions.
+4. Assert expected remaining quantities.
+5. Check preserved order fields and unrelated orders.
+6. Organise cases into named static test functions.
+
+Execution prices are currently printed rather than returned.
+Automated trade-price assertions will be added when stored
+trade records become available.
+
+### Implementation Status
+
+Implemented in tests/test_matching.c using named test functions.
+
+Automated assertions cover both incoming sides, empty storage,
+same-side and inactive-order exclusion, incompatible prices,
+exact-price full and partial fills, best-price priority,
+equal-price arrival priority, multiple matches, quantity
+conservation and preservation of unrelated order fields.
+
+Execution prices and multi-trade sequence were checked visually.
+Automated trade-record assertions will follow in Milestone 2.
+
+All four test suites pass. The matching algorithm is unchanged.
+
+
+
