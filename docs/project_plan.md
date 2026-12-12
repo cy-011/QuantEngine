@@ -359,26 +359,26 @@ Create new files only when their milestone begins.
 
 ### Milestone 1 — Test Existing Limit-Order Matching
 
-- [ ] Review matching_engine.c and its current assumptions.
-- [ ] Document matching test cases.
-- [ ] Create tests/test_matching.c with named test functions.
-- [ ] Test incoming buys and incoming sells.
-- [ ] Test incompatible prices and same-side exclusion.
-- [ ] Test empty storage and inactive-order exclusion.
-- [ ] Test full fills and partial fills.
-- [ ] Test best-price selection on both sides.
-- [ ] Test arrival priority at equal prices.
-- [ ] Test matching against multiple orders and price levels.
-- [ ] Verify remaining quantities and quantity conservation.
-- [ ] Confirm unrelated order fields remain unchanged.
-- [ ] Add matching tests to make test and make clean.
-- [ ] Ignore the compiled test executable.
-- [ ] Keep all existing tests passing.
+- [x] Review matching_engine.c and its current assumptions.
+- [x] Document matching test cases.
+- [x] Create tests/test_matching.c with named test functions.
+- [x] Test incoming buys and incoming sells.
+- [x] Test incompatible prices and same-side exclusion.
+- [x] Test empty storage and inactive-order exclusion.
+- [x] Test full fills and partial fills.
+- [x] Test best-price selection on both sides.
+- [x] Test arrival priority at equal prices.
+- [x] Test matching against multiple orders and price levels.
+- [x] Verify remaining quantities and quantity conservation.
+- [x] Confirm unrelated order fields remain unchanged.
+- [x] Add matching tests to make test and make clean.
+- [x] Ignore the compiled test executable.
+- [x] Keep all existing tests passing.
 
 ### Milestone 2 — Record Executed Trades
 
-- [ ] Define the Trade structure and recording interface.
-- [ ] Add include/trade.h and engine/trade.c.
+- [x] Define the Trade structure and recording interface.
+- [x] Add include/trade.h and engine/trade.c.
 - [ ] Add instrument ID to orders, initially using one default instrument.
 - [ ] Retain existing single-instrument CLI behaviour for this milestone.
 - [ ] Add bounded in-memory trade storage.

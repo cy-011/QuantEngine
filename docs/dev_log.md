@@ -542,3 +542,25 @@ No matching algorithm changes were made.
 
 ### Next Steps
 Design trade records, trade IDs and trade-capacity handling.
+
+## 12 December 2026 — Standalone Trade Recorder
+
+### Objective
+Store execution records before integrating recording into matching.
+
+### Changes
+- Added Trade and record_trade.
+- Added bounded array storage with sequential trade IDs.
+- Preserve storage and counters when capacity is exhausted.
+- Added named recorder tests and Makefile integration.
+
+### Verification
+- Correct fields and sequential IDs across two records.
+- Earlier records preserved when appending.
+- Final available slot accepted.
+- Full and zero-capacity calls rejected without state changes.
+- All five suites passed through make test.
+
+### Next Steps
+Add a default instrument ID to orders and integrate trade
+recording and capacity-stop handling into the matcher.

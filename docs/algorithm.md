@@ -417,7 +417,7 @@ Cancel the remaining quantity of one order using its unique ID.
 - Reject invalid input without attempting cancellation.
 - Exit cleanly if input ends at the cancellation prompt.
 
-## Planned Algorithms
+### Planned Algorithms
 
 Document these before their implementation:
 
@@ -864,5 +864,76 @@ Automated trade-record assertions will follow in Milestone 2.
 
 All four test suites pass. The matching algorithm is unchanged.
 
+## 14. Record an Executed Trade
 
+### Objective
+
+Append one execution to bounded trade storage and assign
+a unique trade ID.
+
+### Inputs
+
+- Trade storage array and its capacity.
+- Pointer to the stored trade count.
+- Pointer to the next trade ID.
+- Buy order ID and sell order ID.
+- Instrument ID.
+- Execution price in cents.
+- Executed quantity.
+
+### Outputs
+
+- Return 1 when the record is stored.
+- Increase trade count and next trade ID once on success.
+- Return 0 when storage is full.
+- On failure, leave storage, count and next ID unchanged.
+
+### Preconditions
+
+- Count is between zero and capacity.
+- Storage provides the stated capacity.
+- Counter pointers are valid and separate from trade storage.
+- Order IDs, instrument ID, price and quantity are positive.
+- The next trade ID is positive and can be incremented
+  without integer overflow.
+
+### Algorithm
+
+1. Check whether trade count has reached capacity.
+2. If full, return 0 without changing state.
+3. Construct a trade using the next trade ID and supplied fields.
+4. Store it at the current trade count.
+5. Increase trade count by one.
+6. Increase the next trade ID by one.
+7. Return 1.
+
+### Behaviour
+
+- Append records in execution order.
+- Do not overwrite earlier records.
+- Store values rather than pointers to order records.
+- Do not modify order quantities.
+- The matcher must successfully record a trade before
+  applying that execution's quantity changes.
+- Recording does not print trade history.
+
+### Test Cases
+
+- Store the first trade with correct fields.
+- Append multiple trades with sequential IDs.
+- Preserve earlier records.
+- Accept the final available slot.
+- Reject full storage without changing state.
+- Reject zero-capacity storage without writing output.
+
+### Implementation Status
+
+Implemented in engine/trade.c and declared in include/trade.h.
+
+Tests in tests/test_trade.c verify record contents, sequential
+IDs, earlier-record preservation, the final available slot,
+full storage and zero-capacity rejection.
+
+All five test suites pass through make test.
+Matching integration remains pending.
 
