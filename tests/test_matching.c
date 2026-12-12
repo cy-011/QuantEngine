@@ -16,7 +16,20 @@ static void test_empty_book() {
             .quantity = 5
         };
 
-        match_order(&incoming, existing, 0);
+        // Start with an empty trade history for this test case.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 0,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        // An empty book ends normally without recording any execution.
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
 
         // Nothing can trade, so every incoming field stays unchanged.
         assert(incoming.id == 1);
@@ -54,7 +67,20 @@ static void test_same_side_orders_do_not_match() {
             .quantity = 5
         };
 
-        match_order(&incoming, existing, 1);
+        // Each case starts with an empty execution history.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        // No compatible execution exists, so history stays empty.
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
 
         // Equal prices cannot cause orders on the same side to trade.
         assert(incoming.id == 20);
@@ -88,7 +114,20 @@ static void test_inactive_orders_do_not_match(void) {
             .price_cents = 1000, .quantity = 5
         };
 
-        match_order(&incoming, existing, 1);
+        // Each case starts with an empty execution history.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        // No compatible execution exists, so history stays empty.
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
 
         assert(incoming.id == 20);
         assert(incoming.side == (OrderSide)side);
@@ -124,7 +163,20 @@ static void test_incompatible_prices_do_not_match(void) {
             .price_cents = incoming_price, .quantity = 5
         };
 
-        match_order(&incoming, existing, 1);
+        // Each case starts with an empty execution history.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        // No compatible execution exists, so history stays empty.
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
 
         // Both quantities and all other fields must remain unchanged.
         assert(incoming.id == 20);
@@ -171,7 +223,28 @@ static void test_exact_price_full_and_partial_fills(void) {
                 expected_trade = resting_quantities[test];
             }
 
-            match_order(&incoming, existing, 1);
+            // Each fill case starts with a separate execution history.
+            Trade trades[10] = {0};
+            int trade_count = 0;
+            int next_trade_id = 1;
+
+            MatchResult result = match_order(
+                &incoming, existing, 1,
+                trades, 10, &trade_count, &next_trade_id
+            );
+
+            // Matching ends normally, including when available liquidity runs out.
+            assert(result == MATCH_COMPLETE);
+            assert(trade_count == 1);
+            assert(next_trade_id == 2);
+
+            // Verify every field of the recorded execution.
+            assert(trades[0].id == 1);
+            assert(trades[0].buy_order_id == (side == BUY ? 20 : 10));
+            assert(trades[0].sell_order_id == (side == SELL ? 20 : 10));
+            assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+            assert(trades[0].price_cents == 1000);
+            assert(trades[0].quantity == expected_trade);
 
             assert(incoming.quantity ==
                    incoming_quantities[test] - expected_trade);
@@ -220,7 +293,27 @@ static void test_best_price_priority(void) {
             .price_cents = incoming_price, .quantity = 2
         };
 
-        match_order(&incoming, existing, 2);
+        // Start a separate execution history for each incoming side.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 2,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        // The later, better-priced resting order has ID 20.
+        assert(trades[0].id == 1);
+        assert(trades[0].buy_order_id == (side == BUY ? 30 : 20));
+        assert(trades[0].sell_order_id == (side == SELL ? 30 : 20));
+        assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[0].price_cents == better_price);
+        assert(trades[0].quantity == 2);
 
         // Only the later, better-priced order should trade.
         assert(incoming.quantity == 0);
@@ -270,7 +363,27 @@ static void test_equal_price_arrival_priority(void) {
             .price_cents = 1000, .quantity = 2
         };
 
-        match_order(&incoming, existing, 2);
+        // Start a separate execution history for each incoming side.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 2,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        // The earlier resting order is ID 90, despite its larger ID.
+        assert(trades[0].id == 1);
+        assert(trades[0].buy_order_id == (side == BUY ? 100 : 90));
+        assert(trades[0].sell_order_id == (side == SELL ? 100 : 90));
+        assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[0].price_cents == 1000);
+        assert(trades[0].quantity == 2);
 
         // The first array entry must trade before the second.
         assert(incoming.quantity == 0);
@@ -351,7 +464,37 @@ static void test_multiple_matches_and_unrelated_orders(void) {
             .price_cents = incoming_price, .quantity = 7
         };
 
-        match_order(&incoming, existing, 6);
+        // Keep all executions from this incoming order in one history.
+        Trade trades[10] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 6,
+            trades, 10, &trade_count, &next_trade_id
+        );
+
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 3);
+        assert(next_trade_id == 4);
+
+        // Verify price-time execution order and sequential trade IDs.
+        const int expected_resting_ids[] = {20, 30, 10};
+        const int expected_quantities[] = {2, 3, 2};
+        const int expected_prices[] = {
+            best_price, best_price, next_price
+        };
+
+        for (int i = 0; i < 3; i++) {
+            assert(trades[i].id == i + 1);
+            assert(trades[i].buy_order_id ==
+                (side == BUY ? 100 : expected_resting_ids[i]));
+            assert(trades[i].sell_order_id ==
+                (side == SELL ? 100 : expected_resting_ids[i]));
+            assert(trades[i].instrument_id == DEFAULT_INSTRUMENT_ID);
+            assert(trades[i].price_cents == expected_prices[i]);
+            assert(trades[i].quantity == expected_quantities[i]);
+        }
 
         // Consume 2 + 3 at the best price, then 2 at the next price.
         assert(incoming.quantity == 0);
@@ -384,6 +527,257 @@ static void test_multiple_matches_and_unrelated_orders(void) {
     }
 }
 
+static void test_zero_trade_capacity_prevents_execution(void) {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order existing[] = {
+            { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = 1000, .quantity = 3 }
+        };
+
+        Order incoming = {
+            .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
+            .price_cents = 1000, .quantity = 2
+        };
+
+        // Valid backing storage exists, but no trade slots are available.
+        Trade trades[1] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 0, &trade_count, &next_trade_id
+        );
+
+        // A compatible execution exists, but recording cannot proceed.
+        assert(result == MATCH_TRADE_CAPACITY);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
+
+        // Neither order may lose quantity for an unrecorded execution.
+        assert(incoming.id == 20);
+        assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(incoming.price_cents == 1000);
+        assert(incoming.quantity == 2);
+
+        assert(existing[0].id == 10);
+        assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(existing[0].price_cents == 1000);
+        assert(existing[0].quantity == 3);
+
+        // Rejected recording must not write to backing storage.
+        assert(trades[0].id == 0);
+        assert(trades[0].buy_order_id == 0);
+        assert(trades[0].sell_order_id == 0);
+        assert(trades[0].instrument_id == 0);
+        assert(trades[0].price_cents == 0);
+        assert(trades[0].quantity == 0);
+    }
+}
+
+static void test_trade_capacity_reached_mid_match(void) {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order existing[] = {
+            { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = 1000, .quantity = 2 },
+
+            { .id = 20, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = 1000, .quantity = 3 }
+        };
+
+        Order incoming = {
+            .id = 30, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
+            .price_cents = 1000, .quantity = 4
+        };
+
+        // There is room for only the first execution.
+        Trade trades[1] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 2,
+            trades, 1, &trade_count, &next_trade_id
+        );
+
+        assert(result == MATCH_TRADE_CAPACITY);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        // First execution completed; second execution did not happen.
+        assert(incoming.quantity == 2);
+        assert(existing[0].quantity == 0);
+        assert(existing[1].quantity == 3);
+
+        // The completed trade remains stored correctly.
+        assert(trades[0].id == 1);
+        assert(trades[0].buy_order_id == (side == BUY ? 30 : 10));
+        assert(trades[0].sell_order_id == (side == SELL ? 30 : 10));
+        assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[0].price_cents == 1000);
+        assert(trades[0].quantity == 2);
+
+        // Executed quantities must agree across orders and history.
+        assert(4 - incoming.quantity == trades[0].quantity);
+        assert((2 - existing[0].quantity) +
+               (3 - existing[1].quantity) == trades[0].quantity);
+    }
+}
+
+static void test_final_trade_slot_completes_order(void) {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order existing[] = {
+            { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = 1000, .quantity = 3 }
+        };
+
+        Order incoming = {
+            .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
+            .price_cents = 1000, .quantity = 2
+        };
+
+        Trade trades[1] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 1, &trade_count, &next_trade_id
+        );
+
+        // Storage is now full, but no further execution is needed.
+        assert(result == MATCH_COMPLETE);
+        assert(incoming.quantity == 0);
+        assert(existing[0].quantity == 1);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        assert(trades[0].id == 1);
+        assert(trades[0].buy_order_id == (side == BUY ? 20 : 10));
+        assert(trades[0].sell_order_id == (side == SELL ? 20 : 10));
+        assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[0].price_cents == 1000);
+        assert(trades[0].quantity == 2);
+    }
+}
+
+static void test_full_trade_storage_without_match(void) {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        int incoming_price = side == BUY ? 1000 : 1100;
+        int resting_price = side == BUY ? 1100 : 1000;
+
+        Order existing[] = {
+            { .id = 10, .side = opposite,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = resting_price, .quantity = 3 }
+        };
+
+        Order incoming = {
+            .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
+            .price_cents = incoming_price, .quantity = 2
+        };
+
+        // The history is already full with an earlier execution.
+        Trade trades[1] = {
+            { .id = 1, .buy_order_id = 50, .sell_order_id = 60,
+              .instrument_id = DEFAULT_INSTRUMENT_ID,
+              .price_cents = 900, .quantity = 4 }
+        };
+        int trade_count = 1;
+        int next_trade_id = 2;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 1, &trade_count, &next_trade_id
+        );
+
+        // No compatible execution exists, so capacity does not block anything.
+        assert(result == MATCH_COMPLETE);
+        assert(incoming.quantity == 2);
+        assert(existing[0].quantity == 3);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        // The earlier history must remain unchanged.
+        assert(trades[0].id == 1);
+        assert(trades[0].buy_order_id == 50);
+        assert(trades[0].sell_order_id == 60);
+        assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[0].price_cents == 900);
+        assert(trades[0].quantity == 4);
+    }
+}
+
+static void test_different_instruments_do_not_match(void) {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order existing[] = {
+            { .id = 10, .side = opposite,
+              .instrument_id = 2,
+              .price_cents = 1000, .quantity = 3 }
+        };
+
+        Order incoming = {
+            .id = 20, .side = (OrderSide)side,
+            .instrument_id = DEFAULT_INSTRUMENT_ID,
+            .price_cents = 1000, .quantity = 2
+        };
+
+        Trade trades[1] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, existing, 1,
+            trades, 1, &trade_count, &next_trade_id
+        );
+
+        // Prices match, but instruments differ: no execution is allowed.
+        assert(result == MATCH_COMPLETE);
+        assert(trade_count == 0);
+        assert(next_trade_id == 1);
+
+        assert(incoming.id == 20);
+        assert(incoming.side == (OrderSide)side);
+        assert(incoming.instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(incoming.price_cents == 1000);
+        assert(incoming.quantity == 2);
+
+        assert(existing[0].id == 10);
+        assert(existing[0].side == opposite);
+        assert(existing[0].instrument_id == 2);
+        assert(existing[0].price_cents == 1000);
+        assert(existing[0].quantity == 3);
+
+        // No trade record should have been written.
+        assert(trades[0].id == 0);
+        assert(trades[0].buy_order_id == 0);
+        assert(trades[0].sell_order_id == 0);
+        assert(trades[0].instrument_id == 0);
+        assert(trades[0].price_cents == 0);
+        assert(trades[0].quantity == 0);
+    }
+}
+
 int main() {
 
     test_empty_book();
@@ -394,6 +788,11 @@ int main() {
     test_best_price_priority();
     test_equal_price_arrival_priority();
     test_multiple_matches_and_unrelated_orders();
+    test_zero_trade_capacity_prevents_execution();
+    test_trade_capacity_reached_mid_match();
+    test_final_trade_slot_completes_order();
+    test_full_trade_storage_without_match();
+    test_different_instruments_do_not_match();
 
     printf("Matching tests passed.\n");
     return 0;

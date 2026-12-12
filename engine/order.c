@@ -6,11 +6,17 @@
 
 
 
-InputResult add_order(OrderSide side, 
-                      Order orders[],
-                      int capacity,
-                      int *order_count,
-                      int *next_order_id) {
+InputResult add_order(
+    OrderSide side,
+    Order orders[],
+    int capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+) {
 
     // Dereference the pointer to check the current count.
     if (*order_count >= capacity) {
@@ -56,9 +62,18 @@ InputResult add_order(OrderSide side,
     // Read the next ID through its pointer.
     new_order.id = *next_order_id;
 
-    // Match first, then store the remaining quantity.
-    match_order(&new_order, orders, *order_count);
+    // Match first, recording each execution before quantities change.
+    MatchResult match_result = match_order(
+        &new_order, orders, *order_count,
+        trades, trade_capacity, trade_count, next_trade_id
+    );
 
+    // Keep the accepted limit order's remainder if recording capacity is reached.
+    if (match_result == MATCH_TRADE_CAPACITY) {
+        printf("Trade storage is full. Unfilled quantity remains active.\n");
+    }
+
+    // Store the incoming order with its remaining quantity.
     orders[*order_count] = new_order;
 
     // Update the original variables belonging to main.

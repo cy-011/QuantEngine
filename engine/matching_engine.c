@@ -1,8 +1,15 @@
 #include <stdio.h>
 #include "matching_engine.h"
 
-
-void match_order(Order *incoming, Order orders[], int order_count) {
+MatchResult match_order(
+    Order *incoming,
+    Order orders[],
+    int order_count,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+) {
 
     // Keep matching until the incoming order is filled
     // or no compatible orders remain.
@@ -10,6 +17,12 @@ void match_order(Order *incoming, Order orders[], int order_count) {
         int best_index = -1;
 
         for (int i = 0; i < order_count; i++) {
+
+            // Orders for different instruments must never match.
+            if (orders[i].instrument_id != incoming->instrument_id) {
+                continue;
+            }
+
             // Skip filled orders and orders on the same side.
             if (orders[i].quantity <= 0 || orders[i].side == incoming->side) {
                 continue;
@@ -62,6 +75,25 @@ void match_order(Order *incoming, Order orders[], int order_count) {
         // Execute at the existing order's price.
         int trade_price = orders[best_index].price_cents;
 
+        // Identify the buy and sell independently of which side arrived.
+        int buy_order_id = incoming->side == BUY
+            ? incoming->id : orders[best_index].id;
+
+        int sell_order_id = incoming->side == SELL
+            ? incoming->id : orders[best_index].id;
+
+        // Record first: an unrecorded execution must not change quantities.
+        int recorded = record_trade(
+            trades, trade_capacity, trade_count, next_trade_id,
+            buy_order_id, sell_order_id, incoming->instrument_id,
+            trade_price, trade_quantity
+        );
+
+        if (!recorded) {
+            return MATCH_TRADE_CAPACITY;
+        }
+
+        // Apply only the execution that was successfully recorded.
         incoming->quantity -= trade_quantity;
         orders[best_index].quantity -= trade_quantity;
 
@@ -73,4 +105,6 @@ void match_order(Order *incoming, Order orders[], int order_count) {
                 trade_price % 100,
                 trade_quantity);
         }
+
+    return MATCH_COMPLETE;
 }

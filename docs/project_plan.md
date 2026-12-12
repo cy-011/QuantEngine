@@ -381,19 +381,19 @@ Create new files only when their milestone begins.
 - [x] Add include/trade.h and engine/trade.c.
 - [x] Add instrument ID to orders, initially using one default instrument.
 - [x] Retain existing single-instrument CLI behaviour for this milestone.
-- [ ] Add bounded in-memory trade storage.
-- [ ] Assign sequential trade IDs.
-- [ ] Record buy ID, sell ID, instrument, price and quantity.
-- [ ] Update matching interfaces and callers.
-- [ ] Check capacity before every execution.
-- [ ] Preserve completed trades when capacity is reached.
-- [ ] Expose matching completion or capacity-stop status to callers.
-- [ ] Preserve unfilled limit-order remainders.
-- [ ] Test trade contents, IDs and execution order.
-- [ ] Test zero trade capacity and capacity reached mid-match.
-- [ ] Verify quantities do not change for unrecorded executions.
+- [x] Add bounded in-memory trade storage.
+- [x] Assign sequential trade IDs.
+- [x] Record buy ID, sell ID, instrument, price and quantity.
+- [x] Update matching interfaces and callers.
+- [x] Check capacity before every execution.
+- [x] Preserve completed trades when capacity is reached.
+- [x] Expose matching completion or capacity-stop status to callers.
+- [x] Preserve unfilled limit-order remainders.
+- [x] Test trade contents, IDs and execution order.
+- [x] Test zero trade capacity and capacity reached mid-match.
+- [x] Verify quantities do not change for unrecorded executions.
 - [ ] Add a CLI trade-history view and empty-history message.
-- [ ] Update existing tests for the new interfaces.
+- [x] Update existing tests for the new interfaces.
 
 ### Milestone 3 — Reclaim Inactive Order Storage
 

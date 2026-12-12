@@ -3,22 +3,22 @@ CFLAGS = -Wall -Wextra -std=c11
 CPPFLAGS = -Iinclude
 
 TARGET = quantengine
-SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c
-HEADERS = include/order.h include/matching_engine.h include/input.h include/order_book.h
+SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c engine/trade.c
+HEADERS = include/order.h include/matching_engine.h include/input.h include/order_book.h include/trade.h
 
 TEST_TARGET = test_order
-TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine/input.c
+TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c
 
 ENTRY_TEST_TARGET = test_order_entry
-ENTRY_TEST_SOURCES = tests/test_order_entry.c engine/order.c engine/matching_engine.c engine/input.c
+ENTRY_TEST_SOURCES = tests/test_order_entry.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c
 
-BOOK_TEST_TARGET = test_order_book
+BOOK_TEST_TARGET = test_order_book 
 BOOK_TEST_SOURCES = tests/test_order_book.c engine/order_book.c
-BOOK_TEST_HEADERS = include/order_book.h include/order.h include/input.h
+BOOK_TEST_HEADERS = include/order_book.h include/order.h include/input.h include/trade.h
 
 MATCH_TEST_TARGET = test_matching
-MATCH_TEST_SOURCES = tests/test_matching.c engine/matching_engine.c
-MATCH_TEST_HEADERS = include/matching_engine.h include/order.h include/input.h
+MATCH_TEST_SOURCES = tests/test_matching.c engine/matching_engine.c engine/trade.c
+MATCH_TEST_HEADERS = include/matching_engine.h include/order.h include/input.h include/trade.h
 
 TRADE_TEST_TARGET = test_trade
 TRADE_TEST_SOURCES = tests/test_trade.c engine/trade.c

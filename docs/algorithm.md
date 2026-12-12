@@ -1042,4 +1042,13 @@ MATCH_TRADE_CAPACITY means:
 
 ### Implementation Status
 
-Design documented. Matching integration is not yet implemented.
+Implemented in the matcher and connected through add_order
+to trade storage owned by main.
+
+Automated tests verify recorded execution fields and sequence,
+capacity stops, preservation of completed trades, unchanged
+quantities for blocked executions, instrument isolation and
+storage of an accepted limit order's unfilled remainder.
+
+All five test suites pass.
+CLI trade-history display remains pending.

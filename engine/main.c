@@ -3,10 +3,12 @@
 
 #include "order.h"
 #include "input.h"
+#include "trade.h"
 #include "order_book.h"
 #include "matching_engine.h"
 
 #define MAX_ORDERS 100
+#define MAX_TRADES 1000
 
 int main() {
 
@@ -14,9 +16,13 @@ int main() {
     // Workspce for organised views; original orders stay in arrival order.
     int buy_indices[MAX_ORDERS];
     int sell_indices[MAX_ORDERS];
+
     int order_count = 0;
     int next_order_id = 1;
-
+    // Keep execution history and tradeIDs for this program run.
+    Trade trades[MAX_TRADES];
+    int trade_count = 0;
+    int next_trade_id = 1;
 
     int choice = 0;
 
@@ -47,8 +53,8 @@ int main() {
             case 1: {
                 
                 InputResult result = add_order(
-                    BUY, orders, MAX_ORDERS, 
-                    &order_count, &next_order_id
+                    BUY, orders, MAX_ORDERS, &order_count, &next_order_id,
+                    trades, MAX_TRADES, &trade_count, &next_trade_id
                 );
 
                 if (result == INPUT_END) {
@@ -61,8 +67,8 @@ int main() {
             case 2: {
               
                 InputResult result = add_order(
-                    SELL, orders, MAX_ORDERS, 
-                    &order_count, &next_order_id
+                    SELL, orders, MAX_ORDERS, &order_count, &next_order_id,
+                    trades, MAX_TRADES, &trade_count, &next_trade_id
                 );
 
                 if (result == INPUT_END) {

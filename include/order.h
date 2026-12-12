@@ -1,6 +1,8 @@
 #ifndef ORDER_H
 #define ORDER_H
+
 #include "input.h"
+#include "trade.h"
 
 typedef enum {
     BUY, 
@@ -18,13 +20,21 @@ typedef struct {
     int quantity;       // Remaining quantity available to trade.
 } Order;
 
-// Read, match and store a buy or sell order.
-// Update the count and next ID only when an order is accepted.
-InputResult add_order(OrderSide side, 
-                      Order orders[],
-                      int capacity,
-                      int *order_count,
-                      int *next_order_id);
+// Read, match and store a buy or sell limit order.
+// Record each execution before changing order quantities.
+// Preserve any unfilled remainder if trade storage becomes full.
+// Update the order count and next order ID only after acceptance.
+InputResult add_order(
+    OrderSide side,
+    Order orders[],
+    int capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+);
 
 // Cancel the remaining quantity of an order by its ID.
 // Return 1 on success, or 0 if missing or already inactive.
