@@ -5,7 +5,6 @@
 #include "matching_engine.h"
 
 
-
 InputResult add_order(
     OrderSide side,
     Order orders[],
@@ -18,12 +17,16 @@ InputResult add_order(
     int *next_trade_id
 ) {
 
+    // Reclaim filled and cancelled slots before checking storage capacity.
+    // Preserve active orders' arrival order and original IDs.
+    *order_count = compact_orders(orders, *order_count);
+
     // Dereference the pointer to check the current count.
     if (*order_count >= capacity) {
         printf("Order storage is full.\n");
         return INPUT_INVALID;
-    }    
-    
+    }
+
     // Use the side supplied by the caller.
     Order new_order;
     new_order.side = side;
@@ -33,7 +36,7 @@ InputResult add_order(
 
     // Accept a positive price that fits in an int.
     InputResult price_result = read_int(
-            "Enter price in cents (1050 = $10.50): ", 
+            "Enter price in cents (1050 = $10.50): ",
             1, INT_MAX, &new_order.price_cents);
 
     if (price_result == INPUT_END) {
@@ -47,7 +50,7 @@ InputResult add_order(
 
     // Accept a positive quantity that fits in an int.
     InputResult quantity_result = read_int(
-            "Enter quantity: ", 
+            "Enter quantity: ",
             1, INT_MAX, &new_order.quantity);
 
     if (quantity_result == INPUT_END) {
@@ -85,12 +88,12 @@ InputResult add_order(
     } else {
         printf("Sell order added. ID: %d\n", new_order.id);
     }
-           
+
     return INPUT_OK;
 }
 
 int cancel_order(Order orders[], int order_count, int order_id) {
-    
+
     for (int i = 0; i < order_count; i++) {
         if (orders[i].id == order_id) {
             if (orders[i].quantity == 0) {
@@ -106,4 +109,27 @@ int cancel_order(Order orders[], int order_count, int order_id) {
 
     printf("Order %d was not found.\n", order_id);
     return 0;
+}
+
+int compact_orders(Order orders[], int order_count) {
+
+    // The next position available for an active order.
+    int write_index = 0;
+
+    for (int read_index = 0; read_index < order_count; read_index ++) {
+        // Filled and cancelled records no longer need a storage slot.
+        if (orders[read_index].quantity == 0) {
+            continue;
+        }
+
+        // Copy the whole order only when it needs to move.
+        if (write_index != read_index) {
+            orders[write_index] = orders[read_index];
+        }
+
+        write_index++;
+    }
+
+    // Entries beyond this count are no longer part of the active storage.
+    return write_index;
 }

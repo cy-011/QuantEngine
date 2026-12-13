@@ -397,17 +397,17 @@ Create new files only when their milestone begins.
 
 ### Milestone 3 — Reclaim Inactive Order Storage
 
-- [ ] Define the storage-compaction algorithm.
-- [ ] Remove filled and cancelled records while preserving arrival order.
-- [ ] Update stored order count.
-- [ ] Preserve active order IDs and fields.
-- [ ] Preserve trade history after compaction.
-- [ ] Reclaim storage before limit-order capacity checks.
-- [ ] Reject full-storage limit orders before matching.
-- [ ] Rebuild index views after storage changes.
-- [ ] Test empty, entirely inactive and mixed storage.
-- [ ] Test repeated add, cancel, fill and reclaim cycles.
-- [ ] Recheck equal-price matching priority after compaction.
+- [x] Define the storage-compaction algorithm.
+- [x] Remove filled and cancelled records while preserving arrival order.
+- [x] Update stored order count.
+- [x] Preserve active order IDs and fields.
+- [x] Preserve trade history after compaction.
+- [x] Reclaim storage before limit-order capacity checks.
+- [x] Reject full-storage limit orders before matching.
+- [x] Rebuild index views after storage changes.
+- [x] Test empty, entirely inactive and mixed storage.
+- [x] Test repeated add, cancel, fill and reclaim cycles.
+- [x] Recheck equal-price matching priority after compaction.
 
 ### Milestone 4 — Support Multiple Instruments
 
@@ -510,17 +510,18 @@ Dates are flexible around university commitments.
 ## Current Limitations
 
 - Orders and trades are not persisted when the program exits.
-- Order storage is limited to 100 accepted orders per run.
-- Filled and cancelled orders still occupy array slots.
+- Order storage has 100 slots. Filled and cancelled records are
+  reclaimed before each new order's capacity check.
+- New limit orders are rejected if all 100 slots remain active.
 - Filled and cancelled orders have no separate explicit status.
-- Trades are printed but not stored as transaction records.
-- Unique trade IDs are not implemented.
+- Trade history is stored in memory and lost when the program exits.
+- Trade storage is limited to 1000 executions per run.
 - Only limit orders are supported.
 - The engine handles one implicit financial instrument.
-- Automated cancellation, order-entry and order-book tests exist.
-- Standalone input-validation and matching tests remain pending.
+- Exhausted trade storage prevents further executions.
+- Standalone input-validation tests remain pending.
 - Display text and formatting are checked visually.
-- No performance benchmarks have been measured.
+- No performance benchmarks have been measu
 
 ## Next Steps
 

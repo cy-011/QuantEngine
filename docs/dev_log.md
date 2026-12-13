@@ -638,3 +638,32 @@ Phase 3 Milestone 2 is complete.
 
 ### Next Steps
 Reclaim inactive order slots while preserving arrival priority.
+
+## 13 December 202 - Reclaim Inactive Order Storage
+
+### Objective
+
+Reuse filled and cancelled order slots while preserving active
+orders, arrival priority and trade history.
+
+### Changes
+
+- Added compact_orders() to pack active orders together.
+- Integrated compaction before the order-entry capacity check.
+- Preserved active order fields and original IDs.
+- Kept order IDs increasing when storage slots are reused.
+- Updated storage limitations in the documentation.
+
+### Verification
+
+- All automated suites passed through make test.
+- Tested empty, inactive, active and mixed storage.
+- Verified field preservation and repeated compaction.
+- Verified slot reuse and unchanged trade history.
+- Verified equal-price matching priority after compaction.
+- Tested repeated add, cancel, fill and reclaim cycles.
+- Manually checked cancellation followed by new order entry.
+
+### Next Steps
+
+Begin Phase 3 Milestone 4L multiple instruments.

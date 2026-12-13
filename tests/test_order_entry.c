@@ -41,7 +41,7 @@ static void test_full_storage() {
     assert(full_orders[0].quantity == 5);
 }
 
-static void test_entry_preserves_capacity_stop_remainder(void) {
+static void test_entry_preserves_capacity_stop_remainder() {
     Order orders[3] = {
         { .id = 1, .side = SELL,
           .instrument_id = DEFAULT_INSTRUMENT_ID,
@@ -89,6 +89,144 @@ static void test_entry_preserves_capacity_stop_remainder(void) {
     assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
     assert(trades[0].price_cents == 1000);
     assert(trades[0].quantity == 2);
+}
+
+static void test_entry_reuses_inactive_slot() {
+    // Storage is full, but the first order is inactive.
+    Order orders[2] = {
+        {.id = 1, .side = BUY,
+         .instrument_id = DEFAULT_INSTRUMENT_ID,
+         .price_cents = 900, .quantity = 0},
+
+        {.id = 2, .side = BUY,
+         .instrument_id = DEFAULT_INSTRUMENT_ID,
+         .price_cents = 1000, .quantity = 5}
+    };
+
+    int order_count = 2;
+    int next_order_id = 3;
+
+    // Keep an existing execution to check history is preserved.
+    Trade trades[2] = {
+        {.id = 1, .buy_order_id = 1, .sell_order_id = 10,
+         .instrument_id = DEFAULT_INSTRUMENT_ID,
+         .price_cents = 900, .quantity = 2}
+    };
+    int trade_count = 1;
+    int next_trade_id = 2;
+
+    // Scripted input supplies price 800 and quantity 2.
+    // Another buy avoids matching with the existing buy.
+    InputResult result = add_order(
+        BUY, orders, 2, &order_count, &next_order_id,
+        trades, 2, &trade_count, &next_trade_id
+    );
+
+    // Compaction must make room for the accepted order.
+    assert(result == INPUT_OK);
+    assert(order_count == 2);
+    assert(next_order_id == 4);
+
+    // The existing active order moves but keeps all its fields.
+    assert(orders[0].id == 2);
+    assert(orders[0].side == BUY);
+    assert(orders[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+    assert(orders[0].price_cents == 1000);
+    assert(orders[0].quantity == 5);
+
+    // The new order uses the freed slot and the next unused ID.
+    assert(orders[1].id == 3);
+    assert(orders[1].side == BUY);
+    assert(orders[1].instrument_id == DEFAULT_INSTRUMENT_ID);
+    assert(orders[1].price_cents == 800);
+    assert(orders[1].quantity == 2);
+
+    // Reclaiming an order slot must preserve execution history.
+    assert(trade_count == 1);
+    assert(next_trade_id == 2);
+    assert(trades[0].id == 1);
+    assert(trades[0].buy_order_id == 1);
+    assert(trades[0].sell_order_id == 10);
+    assert(trades[0].instrument_id == DEFAULT_INSTRUMENT_ID);
+    assert(trades[0].price_cents == 900);
+    assert(trades[0].quantity == 2);
+}
+
+static void test_repeated_entry_and_reclaim() {
+    Order orders[2] = {0};
+    int order_count = 0;
+    int next_order_id = 1;
+
+    Trade trades[2] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    for (int cycle = 0; cycle < 2; cycle++) {
+        int buy_id = next_order_id;
+
+        // Add a buy using scripted price 1000 and quantity 2.
+        InputResult result = add_order(
+            BUY, orders, 2, &order_count, &next_order_id,
+            trades, 2, &trade_count, &next_trade_id
+        );
+
+        assert(result == INPUT_OK);
+        assert(order_count == 1);
+        assert(orders[0].id == buy_id);
+        assert(orders[0].quantity == 2);
+
+        // Cancel the buy so the next entry must reclaim its slot.
+        assert(cancel_order(orders, order_count, buy_id) == 1);
+
+        int sell_id = next_order_id;
+
+        // Add a sell using scripted price 1000 and quantity 2.
+        result = add_order(
+            SELL, orders, 2, &order_count, &next_order_id,
+            trades, 2, &trade_count, &next_trade_id
+        );
+
+        assert(result == INPUT_OK);
+        assert(order_count == 1);
+        assert(orders[0].id == sell_id);
+        assert(orders[0].side == SELL);
+        assert(orders[0].quantity == 2);
+
+        int matching_buy_id = next_order_id;
+
+        // Add a compatible buy that completely fills both orders.
+        result = add_order(
+            BUY, orders, 2, &order_count, &next_order_id,
+            trades, 2, &trade_count, &next_trade_id
+        );
+
+        assert(result == INPUT_OK);
+        assert(order_count == 2);
+        assert(orders[0].quantity == 0);
+        assert(orders[1].quantity == 0);
+
+        // Each cycle records one execution with the original IDs.
+        assert(trade_count == cycle + 1);
+        assert(next_trade_id == cycle + 2);
+        assert(next_order_id == matching_buy_id + 1);
+        assert(trades[cycle].id == cycle + 1);
+        assert(trades[cycle].buy_order_id == matching_buy_id);
+        assert(trades[cycle].sell_order_id == sell_id);
+        assert(trades[cycle].instrument_id == DEFAULT_INSTRUMENT_ID);
+        assert(trades[cycle].price_cents == 1000);
+        assert(trades[cycle].quantity == 2);
+    }
+
+    // Earlier history must survive the second reclaim cycle.
+    assert(trades[0].buy_order_id == 3);
+    assert(trades[0].sell_order_id == 2);
+    assert(trades[0].quantity == 2);
+    assert(next_order_id == 7);
+
+    // Both final orders are filled, so no active records remain.
+    order_count = compact_orders(orders, order_count);
+    assert(order_count == 0);
+    assert(trade_count == 2);
 }
 
 static void test_order_entry_scenario() {
@@ -324,6 +462,8 @@ static void test_order_entry_scenario() {
     assert(boundary_orders[0].quantity == 1);
 
     test_entry_preserves_capacity_stop_remainder();
+    test_entry_reuses_inactive_slot();
+    test_repeated_entry_and_reclaim();
 
     // A valid price remains, but input ends before quantity is read.
     result = add_order(

@@ -1120,4 +1120,92 @@ without modifying trae history.
 
 ### Implementation Status
 
-Planned. Display implementation and CLI integration remain pending.
+Implemented in engine/trade.c and connected to menu option 5.
+Empty and populated history, formatting, repeated viewing and
+cancellation preservation were checked manually.
+Automated assertions verify record preservation.
+
+## 17. Reclaim Inactive Order Storage
+
+### Objective 
+
+Remove zero-quantity records from the logical order array
+while preserving active orders and their arrival priority.
+
+### Inputs
+
+- Orders array in arrival order.
+- Current stored order count.
+
+### Outputs
+
+- Active orders packed into the beginning of the same array.
+- Return the number of active orders remaining.
+- Preserve every active order field and relative arrival order.
+- Leave order-ID counters and trade history unchanged.
+
+### Preconditions
+
+- Order count is non-negative and describes valid array storage.
+- Remaining quantities are non-negative.
+- No saved array index is treated as a permanent order identifier
+
+### Algorithm
+
+1. Set write_index to zero.
+2. Visit each stored record using read_index.
+3. Skip records whose remaining quantity is zero.
+4. For each active record:
+   a. If read_index differs from write_index, copy the complete
+      order to orders[write_index].
+   b. Increase write_index.
+5. Return write_index as the new logical order count.
+
+### Behaviour
+
+- Do not sort active orders.
+- Do not assign new order IDs or reuse old IDs.
+- Do not modify trade history.
+- Entries beyond the returned count are outside logical storage
+  and must not be read as current orders.
+- Clearing unused entries is not required.
+- Rebuild collected index views after compaction.
+- Repeated compaction produces the same active-order sequence.
+
+### Integration
+
+- add_order reclaims inactive storage before checking capacity.
+- Store the returned count through the order_count pointer.
+- If active storage remains full, reject before matching.
+- Compaction may occur even if subsequent input is rejected
+  or ends; active orders and ID counters remain unchanged.
+- Display already rebuild index views on each invocation.
+
+### Test Cases
+
+- Empty storage returns zero without accessing records.
+- Entirely inactive storage returns zero.
+- Entirely active storage remains unchanged.
+- Mixed storage retains only active records.
+- Leading, middle and trailing inactive records.
+- Every active field is preserved, including instrument ID.
+- Equal-price orders retain arrival order.
+- Repeated compaction is safe.
+- Reclaimed slots accept later orders without reusing IDs.
+- Trade history remains unchanged.
+- Equal-price matching priority remains correct after compaction.
+
+### Implementation Status
+
+Implemented in compact_orders() and integrated into add_order()
+before the storage-capacity check.
+
+Automated tests cover empty, inactive, active and mixed storage,
+field preservation, repeated compaction, slot reuse, unchanged
+trade history and equal-price matching priority.
+
+A manual CLI check confirmed that a cancelled order disappears
+and a later order receives a new ID with the correct book summary.
+
+Automated integration tests also verify repeated add, cancel,
+fill and reclaim cycles while preserving order IDs and trade history.

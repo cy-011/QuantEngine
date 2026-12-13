@@ -40,4 +40,9 @@ InputResult add_order(
 // Return 1 on success, or 0 if missing or already inactive.
 int cancel_order(Order orders[], int order_count, int order_id);
 
+// Pack active orders into the start of the array in arrival order.
+// Return the new logical order count.
+// Preserve active order fields and IDs; ignore entries beyond the result
+int compact_orders(Order orders[], int order_count);
+
 #endif

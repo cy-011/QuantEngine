@@ -368,8 +368,9 @@ History text price formatting are checked visually.
 ## Current Limitations
 
 - Orders are lost when the program exits.
-- Storage is limited to 100 accepted orders per run.
-- Filled and cancelled orders still occupy array slots.
+- Order storage has 100 slots. Filled and cancelled records are
+  reclaimed before each new order's capacity check.
+- New limit orders are rejected if all 100 slots remain active.
 - Filled and cancelled orders are not distinguished by an explicit status.
 - Only limit orders are supported.
 - Orders represent one implicit financial instrument.
