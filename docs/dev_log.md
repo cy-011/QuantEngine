@@ -613,3 +613,28 @@ Record each execution before applying quantity changes.
 
 ### Next Steps
 Document, implement and verify the CLI trade-history view.
+
+## 13 December 2026 - CLI Trade History
+
+### Objective
+Display recorded executions eithout modifying history.
+
+### Changes
+- Added display_trade_history.
+- Added history as menu option 5 and moved Exit to option 6,
+- Updated menu validation and messages.
+
+### Verification
+- Empty and populated history.
+- Correct execution order, iDs, prices and quantities.
+- Repeated viewing and cancellation preserve history.
+- Automated assertions verify every trade field remains unchanged,
+- Invalid menu choices and clean exit.
+- All five test suites passed.
+- Display text and formatting checked visually.
+
+### Outcome
+Phase 3 Milestone 2 is complete.
+
+### Next Steps
+Reclaim inactive order slots while preserving arrival priority.

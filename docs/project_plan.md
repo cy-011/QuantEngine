@@ -392,7 +392,7 @@ Create new files only when their milestone begins.
 - [x] Test trade contents, IDs and execution order.
 - [x] Test zero trade capacity and capacity reached mid-match.
 - [x] Verify quantities do not change for unrecorded executions.
-- [ ] Add a CLI trade-history view and empty-history message.
+- [x] Add a CLI trade-history view and empty-history message.
 - [x] Update existing tests for the new interfaces.
 
 ### Milestone 3 — Reclaim Inactive Order Storage

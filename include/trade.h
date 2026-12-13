@@ -26,4 +26,12 @@ int record_trade(
     int quantity
 );
 
+// Display recorded executions in their original execution order.
+// Show an empty-history message when trade_count is zero.
+// Trade records are never modified.
+void display_trade_history(
+    const Trade trades[],
+    int trade_count
+);
+
 #endif

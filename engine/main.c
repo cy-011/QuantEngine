@@ -26,17 +26,18 @@ int main() {
 
     int choice = 0;
 
-    while (choice != 5) {
+    while (choice != 6) {
 
         printf("\n=== QuantEngine ===\n");
         printf("1. Add buy order\n");
         printf("2. Add sell order\n");
         printf("3. View order book\n");
         printf("4. Cancel order\n");
-        printf("5. Exit\n");
+        printf("5. View trade history\n");
+        printf("6. Exit\n");
 
         // Read a whole-number menu choice from 1 to 5.
-        InputResult result = read_int("Select a choice: ", 1, 5, &choice);
+        InputResult result = read_int("Select a choice: ", 1, 6, &choice);
 
         // Exit the menu loop if input ends.
         if (result == INPUT_END) {
@@ -45,7 +46,7 @@ int main() {
 
         // Show an error and repeat the menu if input is invalid.
         if (result == INPUT_INVALID) {
-            printf("Please enter a whole number from 1 to 5.\n");
+            printf("Please enter a whole number from 1 to 6.\n");
             continue;
         }
 
@@ -85,6 +86,7 @@ int main() {
                 );
                 break;
             }    
+
             case 4: {
                 int order_id;
 
@@ -107,12 +109,19 @@ int main() {
                 break;
 
             }      
-            case 5:
+
+            case 5: {
+                // Display recorded executions without changing history.
+                display_trade_history(trades, trade_count);
+                break;
+            }
+            
+            case 6:
                 printf("Exiting QuantEngine.\n");
                 break;
 
             default:
-                printf("Please choose 1, 2, 3, 4, or 5.\n");
+                printf("Please choose 1, 2, 3, 4, 5, or 6.\n");
         }
     }
 

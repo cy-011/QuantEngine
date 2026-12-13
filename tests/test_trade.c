@@ -3,7 +3,7 @@
 
 #include "trade.h"
 
-static void test_record_sequential_trades(void) {
+static void test_record_sequential_trades() {
     Trade trades[2] = {0};
     int trade_count = 0;
     int next_trade_id = 1;
@@ -52,7 +52,7 @@ static void test_record_sequential_trades(void) {
     assert(trades[0].quantity == 6);
 }
 
-static void test_full_and_zero_capacity(void) {
+static void test_full_and_zero_capacity() {
     // Start with a full array containing one existing trade.
     Trade trades[1] = {
         {
@@ -109,10 +109,48 @@ static void test_full_and_zero_capacity(void) {
     assert(zero_capacity[0].quantity == 0);
 }
 
-int main(void) {
+static void test_display_preserves_history() {
+
+    Trade trades[] = {
+        { .id = 1, .buy_order_id = 3, .sell_order_id = 1,
+          .instrument_id = 1, .price_cents = 1005, .quantity = 2 },
+
+        { .id = 2, .buy_order_id = 3, .sell_order_id = 2,
+          .instrument_id = 1, .price_cents = 1010, .quantity = 2 }  
+    };
+
+    Trade before[2];
+
+    // Keep copies to verify that viewing changes no records.
+    for (int i = 0; i < 2; i++) {
+        before[i] = trades[i];
+    }
+
+    printf("\n=== Trade history check: empty ---\n");
+    display_trade_history(trades, 0);
+
+    printf("\n=== Trade history check: two records ---\n");
+    display_trade_history(trades, 2);
+
+    printf("\n=== Trade history check: repeated viewing ---\n");
+    display_trade_history(trades, 2);
+
+    // Every recorded field must remain unchanged.
+    for (int i = 0; i < 2; i++) {
+        assert(trades[i].id == before[i].id);
+        assert(trades[i].buy_order_id == before[i].buy_order_id);
+        assert(trades[i].sell_order_id == before[i].sell_order_id);
+        assert(trades[i].instrument_id == before[i].instrument_id);
+        assert(trades[i].price_cents == before[i].price_cents);
+        assert(trades[i].quantity == before[i].quantity);
+    }
+}
+
+int main() {
     
     test_record_sequential_trades();
     test_full_and_zero_capacity();
+    test_display_preserves_history();
 
     printf("Trade recording tests passed.\n");
     return 0;

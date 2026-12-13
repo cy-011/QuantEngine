@@ -29,7 +29,8 @@ An integer menu choice:
 2. Add sell order
 3. View order book
 4. Cancel order
-5. Exit
+5. View trade history
+6. Exit
 
 ### Output
 
@@ -41,9 +42,9 @@ An integer menu choice:
 ### Algorithm
 
 1. Initialise the menu choice to zero.
-2. Repeat while the choice is not 5:
+2. Repeat while the choice is not 6:
    a. Display the menu.
-   b. Call read_int with the allowed range 1 to 5.
+   b. Call read_int with the allowed range 1 to 6.
    c. If INPUT_END is returned, leave the loop.
    d. If INPUT_INVALID is returned, display an error and repeat.
    e. Otherwise, run the selected operation:
@@ -51,7 +52,8 @@ An integer menu choice:
       - 2: Call add_order with SELL.
       - 3: Display active orders.
       - 4: Read a positive order ID and call cancel_order.
-      - 5: Display the exit message.
+      - 5: Call display_trade_history
+      - 6: Display the exit message.
    f. If input ends during order entry or cancellation,
       exit cleanly.
 3. Return success from main.
@@ -60,7 +62,8 @@ An integer menu choice:
 
 - Choices 1, 2 and 3 select their corresponding operations.
 - Choice 4 requests an order ID for cancellation.
-- Choice 5 exits.
+- Choice 5 displays trade history and returns to the menu.
+- Choice 6 exits.
 - Choices 0 and 9 produce an invalid-choice message.
 - Alphabetic input produces an error and returns to the menu.
 - End of input exits cleanly.
@@ -1052,3 +1055,69 @@ storage of an accepted limit order's unfilled remainder.
 
 All five test suites pass.
 CLI trade-history display remains pending.
+
+## 16. Display Trade History
+
+### Objective 
+
+Display recorded executions in their original execution order 
+without modifying trae history.
+
+### Inputs
+
+- Trade storag array.
+- Number of recorded trades
+
+### Outputs
+
+- An empty-history message when no trades are recorded.
+- Otherside, display each trade's:
+   - Trade ID.
+   - Buy order ID.
+   - Sell order ID.
+   - Instrument ID.
+   - Execution prcie formattee as dollars and cents.
+   - Executed quantity.
+
+### Preconditions
+
+- Trade count is non-negative.
+- The array contains valid records for the stated count.
+- Recorded prices and quantites are positive.
+
+### Algorithm
+
+1. Display the trade-history heading.
+2. If trade count is zero:
+   a. Display "No trades recorded."
+   b. Return to the caller
+3. Visit records from index 0 through trade count minus 1.
+4. Display each record's ID, execution price, and quantity.
+5. Return to the caller.
+
+### Behaviour
+
+- Preserve excution order; do not sort records.
+- Display copied execution details, not current order quantities.
+- Do not change trade recor or counter.
+- History remains availble after orders are filled or cancelled.
+- Show numeric instrument ID until instrument names are introduced.
+- Menu option 5 displays history.
+- Move Exit to option 6 and accept menu choices from 1 to 6.
+- History remains in memory only and is lost when program exits.
+
+### Test Cases
+
+- Empty history displays the empty-history message.
+- A single trade displays every field correctly.
+- Multiple trades appear in execution order.
+- Prices such as 1005 cents display as $10.05.
+- Repeated viewing leaves records unchanged.
+- Cancellation does not alter previously recorded trades.
+- Menu option 5 returns to the menu after display.
+- Menu option 6 exits.
+- Invalid menu choices are rejected.
+
+### Implementation Status
+
+Planned. Display implementation and CLI integration remain pending.

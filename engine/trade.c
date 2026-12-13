@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "trade.h"
 
 int record_trade(
@@ -34,4 +36,35 @@ int record_trade(
     (*next_trade_id)++;
 
     return 1;
+}
+
+void display_trade_history(
+    const Trade trades[], 
+    int trade_count
+) {
+    printf("\n=== Trade History ===\n");
+
+    // No Records exist until an execution has been recorded.
+    if (trade_count == 0) {
+        printf("No trades recorded.\n");
+        return;
+    }
+
+    // Records are already stored in execution order.
+    for (int i = 0; i < trade_count; i++) {
+        const Trade *trade = &trades[i];
+
+        // Display the original execution details, not current order state.
+        printf(
+            "Trade ID: %d | Buy ID: %d | Sell ID: %d"
+            " | Instrument ID: %d | Price: $%d.%02d | Quantity: %d\n",
+            trade->id,
+            trade->buy_order_id,
+            trade->sell_order_id, 
+            trade->instrument_id,
+            trade->price_cents / 100,
+            trade->price_cents % 100,
+            trade->quantity
+        );
+    }
 }

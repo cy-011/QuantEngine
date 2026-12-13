@@ -63,9 +63,12 @@ The CLI supports order entry, cancellation and organised
 price-time display, with best bid, best ask and spread.
 Automated tests and the final Phase 2 review passed.
 
-Basic limit-order matching was implemented early.
-Phase 3 — Trade Matching Engine is next, expanding matching
-tests, trade records and order handling.
+Phase 3 — Trade Matching Engine is in progress.
+Matching regression tests, recorded executions, trade IDs
+and CLI trade history are implemented.
+
+Next: reclaim inactive order storage while preserving
+arrival priority.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -113,6 +116,14 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 Collection, sorting and price queries are integrated into
 menu option 3. The display includes separate buy and sell
 sections and a market summary.
+
+### Trade History
+- Unique trade IDs for recorded executions
+- Buy order ID, sell order ID, instrument ID, price and quantity
+- Recording before execution quantities are changed
+- Safe matching stops when trade storage is full
+- Unfilled limit-order remainders preserved after capacity stops
+- Execution history available through menu option 5
 
 ### Automated Tests
 
@@ -169,7 +180,8 @@ The menu currently provides:
 2. Add sell order
 3. View order book
 4. Cancel order
-5. Exit
+5. View trade history
+6. Exit
 
 Enter prices as whole cents:
 
@@ -220,6 +232,7 @@ Expected result:
 | `engine/input.c` | Whole-number input validation |
 | `engine/matching_engine.c` | Limit-order matching and trade output |
 | `engine/order_book.c` | Collection, sorting, best-price queries, spread and organised display |
+| `engine/trade.c` | Trade recording and execution-history display |
 
 ### Headers
 
@@ -229,6 +242,7 @@ Expected result:
 | `include/input.h` | Input result enum and validation declaration |
 | `include/matching_engine.h` | Matching function declaration |
 | `include/order_book.h` | Order-book function declarations |
+| `include/trade.h` | Trade structure and recording/display declarations |
 
 ### Tests
 
@@ -238,6 +252,7 @@ Expected result:
 | `tests/test_order_entry.c` | Order-entry and validation tests |
 | `tests/test_order_book.c` | Collection, sorting, price-query and display-preservation assertions, plus visual display checks |
 | `tests/test_matching.c` | Limit-order matching and quantity-conservation tests |
+| `tests/test_trade.c` | Recorder capacity checks and history-preservation assertions |
 | `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 
 ### Documentation
@@ -304,6 +319,15 @@ Expected result:
 Execution prices and multi-trade sequence are currently
 checked visually; trade-record assertions are planned.
 
+#### Trade Recording - tests/test_trade.c
+
+- Correct record fields and sequential tradeIDs
+- Earlier records preserved when appending
+- Exact, full and zero-capacity storage
+- History display preserves every recorded field
+
+History text price formatting are checked visually.
+
 ### Manual Checks
 
 #### CLI and Order Management
@@ -347,11 +371,12 @@ checked visually; trade-record assertions are planned.
 - Storage is limited to 100 accepted orders per run.
 - Filled and cancelled orders still occupy array slots.
 - Filled and cancelled orders are not distinguished by an explicit status.
-- Trades are printed but not stored as transaction records.
-- Trade IDs are not implemented.
 - Only limit orders are supported.
 - Orders represent one implicit financial instrument.
 - No performance benchmarks have been measured.
+- Trade history is held in memory and lost when the program exits.
+- Trade storage is limited to 1000 executions per run.
+- Exhausted trade storage prevents further executions
 
 ## Roadmap
 
@@ -373,8 +398,8 @@ Target milestones:
 - August 2027: Internship-ready quantitative research platform.
 - May 2028: Final flagship portfolio release.
 
-v0.1.0 is an existing release tag. Later versions are planned milestones.
-The schedule is flexible around university commitments.
+v0.1.0 and v0.2.0 are existing release tags.
+v0.3.0 is the current development target.
 
 ## Documentation
 
