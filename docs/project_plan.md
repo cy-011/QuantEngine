@@ -411,17 +411,17 @@ Create new files only when their milestone begins.
 
 ### Milestone 4 — Support Multiple Instruments
 
-- [ ] Define the fixed instrument list and ID-to-name mapping.
-- [ ] Document instrument validation and selection.
-- [ ] Add CLI instrument selection for order entry and book display.
-- [ ] Filter matching by instrument.
-- [ ] Filter active-index collection and price queries by instrument.
-- [ ] Display instrument names in books and trade history.
-- [ ] Keep order and trade IDs unique across instruments.
-- [ ] Test cross-instrument orders never matching.
-- [ ] Test independent books and market summaries.
-- [ ] Test unsupported selections and input ending at new prompts.
-- [ ] Recheck single-instrument behaviour and existing tests.
+- [x] Define the fixed instrument list and ID-to-name mapping.
+- [x] Document instrument validation and selection.
+- [x] Add CLI instrument selection for order entry and book display.
+- [x] Filter matching by instrument.
+- [x] Filter active-index collection and price queries by instrument.
+- [x] Display instrument names in books and trade history.
+- [x] Keep order and trade IDs unique across instruments.
+- [x] Test cross-instrument orders never matching.
+- [x] Test independent books and market summaries.
+- [x] Test unsupported selections and input ending at new prompts.
+- [x] Recheck single-instrument behaviour and existing tests.
 
 ### Milestone 5 — Support Market Orders
 
@@ -517,7 +517,8 @@ Dates are flexible around university commitments.
 - Trade history is stored in memory and lost when the program exits.
 - Trade storage is limited to 1000 executions per run.
 - Only limit orders are supported.
-- The engine handles one implicit financial instrument.
+- Instruments are limited to a fixed list: AAPL, MSFT and GOOGL.
+- All instrument prices use simulated USD values.
 - Exhausted trade storage prevents further executions.
 - Standalone input-validation tests remain pending.
 - Display text and formatting are checked visually.

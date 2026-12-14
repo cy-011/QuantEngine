@@ -125,6 +125,15 @@ sections and a market summary.
 - Unfilled limit-order remainders preserved after capacity stops
 - Execution history available through menu option 5
 
+### Multiple Instruments
+
+- Fixed instrument list: AAPL, MSFT and GOOGL
+- Instrument selection for order entry and book display
+- Matching restricted to orders for the same instrument
+- Separate order books, best bids, best asks and spreads
+- Instrument symbols in book headings and trade history
+- Order and trade IDs unique across all instruments
+
 ### Automated Tests
 
 - Order cancellation
@@ -152,8 +161,8 @@ Alternatively, compile and run directly:
 ```bash
 clang -Wall -Wextra -std=c11 -Iinclude \
     engine/main.c engine/order.c engine/matching_engine.c \
-    engine/input.c engine/order_book.c -o quantengine
-
+    engine/input.c engine/order_book.c engine/trade.c \
+    engine/instrument.c -o quantengine
 ./quantengine
 ```
 
@@ -233,6 +242,7 @@ Expected result:
 | `engine/matching_engine.c` | Limit-order matching and trade output |
 | `engine/order_book.c` | Collection, sorting, best-price queries, spread and organised display |
 | `engine/trade.c` | Trade recording and execution-history display |
+| `engine/instrument.c` | Instrument validation, symbol/name lookups and CLI selection |
 
 ### Headers
 
@@ -243,17 +253,19 @@ Expected result:
 | `include/matching_engine.h` | Matching function declaration |
 | `include/order_book.h` | Order-book function declarations |
 | `include/trade.h` | Trade structure and recording/display declarations |
+| `include/instrument.h` | Instrument IDs and function declarations |
 
 ### Tests
 
 | File | Responsibility |
 |---|---|
+| `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 | `tests/test_order.c` | Cancellation tests |
 | `tests/test_order_entry.c` | Order-entry and validation tests |
 | `tests/test_order_book.c` | Collection, sorting, price-query and display-preservation assertions, plus visual display checks |
 | `tests/test_matching.c` | Limit-order matching and quantity-conservation tests |
 | `tests/test_trade.c` | Recorder capacity checks and history-preservation assertions |
-| `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
+| `tests/test_instrument.c` | Instrument validation and symbol/name mapping tests |
 
 ### Documentation
 
@@ -373,7 +385,8 @@ History text price formatting are checked visually.
 - New limit orders are rejected if all 100 slots remain active.
 - Filled and cancelled orders are not distinguished by an explicit status.
 - Only limit orders are supported.
-- Orders represent one implicit financial instrument.
+- Instruments are limited to a fixed list: AAPL, MSFT and GOOGL.
+- All instrument prices use simulated USD values.
 - No performance benchmarks have been measured.
 - Trade history is held in memory and lost when the program exits.
 - Trade storage is limited to 1000 executions per run.

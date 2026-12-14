@@ -667,3 +667,33 @@ orders, arrival priority and trade history.
 ### Next Steps
 
 Begin Phase 3 Milestone 4L multiple instruments.
+
+## 14 December 2026 — Multiple Instruments
+
+### Objective
+
+Support multiple instruments while keeping matching,
+order books and market summaries separate.
+
+### Changes
+
+- Defined AAPL, MSFT and GOOGL instrument IDs and names.
+- Added instrument validation and symbol/name lookups.
+- Added CLI instrument selection for order entry and book display.
+- Filtered active-order collection and price queries by instrument.
+- Added instrument labels to order books and trade history.
+- Kept order and trade IDs unique across instruments.
+
+### Verification
+
+- All six automated test suites passed through make test.
+- Tested instrument mappings and unsupported IDs.
+- Tested invalid-instrument rejection before state changes.
+- Verified collection and price-query isolation.
+- Confirmed matching rejects cross-instrument trades.
+- Manually checked separate books, market summaries and trade history.
+- Checked invalid selections and clean exits at instrument prompts.
+
+### Next Steps
+
+Begin Phase 3 Milestone 5: market orders.

@@ -5,7 +5,7 @@
 
 // Fixed instrument IDs used by orders, trades and CLI selection.
 typedef enum {
-    INSTRUMENT_APPL = 1,
+    INSTRUMENT_AAPL = 1,
     INSTRUMENT_MSFT = 2,
     INSTRUMENT_GOOGL = 3
 } InstrumentID;

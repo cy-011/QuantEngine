@@ -5,6 +5,7 @@
 int collect_active_indices(
     const Order orders[],
     int order_count,
+    int instrument_id,
     OrderSide side,
     int indices[],
     int capacity
@@ -13,7 +14,9 @@ int collect_active_indices(
 
     // Count matching active orders before writing any output.
     for (int i = 0; i < order_count; i++) {
-        if (orders[i].side == side && orders[i].quantity > 0) {
+        if (orders[i].instrument_id == instrument_id &&
+            orders[i].side == side &&
+            orders[i].quantity > 0) {
             required_count++;
         }
     }
@@ -27,7 +30,9 @@ int collect_active_indices(
 
     // Collect array positions in their original arrival orders.
     for (int i = 0; i < order_count; i++) {
-        if (orders[i].side == side && orders[i].quantity > 0) {
+        if (orders[i].instrument_id == instrument_id &&
+            orders[i].side == side &&
+            orders[i].quantity > 0) {
             indices[collected_count] = i;
             collected_count++;
         }
@@ -73,6 +78,7 @@ void sort_order_indices(
 int get_best_price(
     const Order orders[],
     int order_count,
+    int instrument_id,
     OrderSide side,
     int *price_cents
 ) {
@@ -80,10 +86,12 @@ int get_best_price(
     int best_price = 0;
 
     for (int i = 0; i < order_count; i++) {
-        // Ignore the other side and orders with no remaining quantity.
-        if (orders[i].side != side || orders[i].quantity <= 0) {
-            continue;
-        }
+        // Ignore the other instruments, the other side and inactive orders.
+        if (orders[i].instrument_id != instrument_id ||
+            orders[i].side != side ||
+            orders[i].quantity <= 0) {
+                continue;
+            }
 
         // Accept the first candidate, then replace it only for a beteer price.
         if (!found ||
@@ -106,18 +114,20 @@ int get_best_price(
 int get_spread(
     const Order orders[],
     int order_count,
+    int instrument_id,
     int *spread_cents
 ) {
     int best_bid;
     int best_ask;
 
-    // A spread requires an active buy price.
-    if (!get_best_price(orders, order_count, BUY, &best_bid)) {
+    // A spread requires an active buy price ofr this instrument.
+    if (!get_best_price(
+            orders, order_count, instrument_id, BUY, &best_bid)) {
         return 0;
     }
-
-    // It also requires an active sell price.
-    if (!get_best_price(orders, order_count, SELL, &best_ask)) {
+    // It also requires an active sell price for the same instrument.
+    if (!get_best_price(
+            orders, order_count, instrument_id, SELL, &best_ask)) {
         return 0;
     }
 
@@ -129,17 +139,18 @@ int get_spread(
 void display_order_book(
     const Order orders[],
     int order_count,
+    int instrument_id,
     int buy_indices[],
     int sell_indices[],
     int capacity
 ) {
     // Build separate active-order views without moving original orders.
     int buy_count = collect_active_indices(
-        orders, order_count, BUY, buy_indices, capacity
+        orders, order_count, instrument_id, BUY, buy_indices, capacity
     );
     
     int sell_count = collect_active_indices(
-        orders, order_count, SELL, sell_indices, capacity
+        orders, order_count, instrument_id, SELL, sell_indices, capacity
     );
 
     // Avoid displaying an incomplete book if either workspace is too small.
@@ -151,7 +162,9 @@ void display_order_book(
     sort_order_indices(orders, buy_indices, buy_count, BUY);
     sort_order_indices(orders, sell_indices, sell_count, SELL);
 
-    printf("\n=== Order Book ===\n");
+    printf("\n=== Order Book: %s - %s ===\n",
+           get_instrument_symbol(instrument_id),
+           get_instrument_name(instrument_id));
 
     printf("\nBUY - highest price first\n");
 
@@ -192,13 +205,13 @@ void display_order_book(
 
     int price;
 
-    if (get_best_price(orders, order_count, BUY, &price)) {
+    if (get_best_price(orders, order_count, instrument_id, BUY, &price)) {
         printf("Best bid: $%d.%02d\n", price / 100, price % 100);
     } else {
         printf("Best bid: unavailable\n");
     }
 
-     if (get_best_price(orders, order_count, SELL, &price)) {
+     if (get_best_price(orders, order_count, instrument_id, SELL, &price)) {
         printf("Best ask: $%d.%02d\n", price / 100, price % 100);
     } else {
         printf("Best ask: unavailable\n");
@@ -206,7 +219,7 @@ void display_order_book(
 
     int spread;
 
-    if (get_spread(orders, order_count, &spread)) {
+    if (get_spread(orders, order_count, instrument_id, &spread)) {
         // Format the sign separately so negative cents display correctly.
         int magnitude = spread < 0 ? -spread : spread;
 

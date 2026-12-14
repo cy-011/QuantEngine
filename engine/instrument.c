@@ -5,7 +5,7 @@
 int is_valid_instrument(int instrument_id) {
     // Only the three defined instruments are supported.
     switch(instrument_id) {
-        case INSTRUMENT_APPL:
+        case INSTRUMENT_AAPL:
         case INSTRUMENT_MSFT:
         case INSTRUMENT_GOOGL:
             return 1;
@@ -18,8 +18,8 @@ int is_valid_instrument(int instrument_id) {
 const char *get_instrument_symbol(int instrument_id) {
     // Translate a store ID into its display symbol.
     switch(instrument_id) {
-        case INSTRUMENT_APPL:
-            return "APPL";
+        case INSTRUMENT_AAPL:
+            return "AAPL";
 
         case INSTRUMENT_MSFT:
             return "MSFT";
@@ -35,7 +35,7 @@ const char *get_instrument_symbol(int instrument_id) {
 const char *get_instrument_name(int instrument_id) {
     // Translate a stored ID into its readable name.
     switch(instrument_id) {
-        case INSTRUMENT_APPL:
+        case INSTRUMENT_AAPL:
             return "Apple";
 
         case INSTRUMENT_MSFT:
@@ -52,7 +52,7 @@ const char *get_instrument_name(int instrument_id) {
 
 InputResult select_instrument(int *instrument_id) {
     printf("\n=== Select Instrument ===\n");
-    printf("1. APPL - Apple\n");
+    printf("1. AAPL - Apple\n");
     printf("2. MSFT - Microsoft\n");
     printf("3. GOOGL - Alphabet\n");
 
@@ -61,7 +61,7 @@ InputResult select_instrument(int *instrument_id) {
     int selected;
     InputResult result = read_int(
         "Select an instrument: ",
-        INSTRUMENT_APPL,
+        INSTRUMENT_AAPL,
         INSTRUMENT_GOOGL,
         &selected
     );

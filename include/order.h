@@ -11,7 +11,7 @@ typedef enum {
 } OrderSide;
 
 // Use one instrument until multi-instrument CLI support is added.
-#define DEFAULT_INSTRUMENT_ID INSTRUMENT_APPL
+#define DEFAULT_INSTRUMENT_ID INSTRUMENT_AAPL
 
 typedef struct {
     int id;             // Unique order ID within a program run.

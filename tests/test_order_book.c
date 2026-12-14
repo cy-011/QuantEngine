@@ -17,7 +17,7 @@ static void test_active_collection() {
 
     // Collect active buys in arrival order, not price order.
     int count = collect_active_indices(
-        orders, 4, BUY, indices, 4
+        orders, 4, DEFAULT_INSTRUMENT_ID, BUY, indices, 4
     );
 
     assert(count == 2);
@@ -28,7 +28,7 @@ static void test_active_collection() {
 
     // Collect active sells; exclude the zero-quantity sell.
     count = collect_active_indices(
-        orders, 4, SELL, indices, 4
+        orders, 4, DEFAULT_INSTRUMENT_ID, SELL, indices, 4
     );
 
     assert(count == 1);
@@ -38,7 +38,7 @@ static void test_active_collection() {
     int exact_indices[2] = {-1, -1};
 
     count = collect_active_indices(
-        orders, 4, BUY, exact_indices, 2
+        orders, 4, DEFAULT_INSTRUMENT_ID, BUY, exact_indices, 2
     );
 
     assert(count == 2);
@@ -49,7 +49,7 @@ static void test_active_collection() {
     int small_indices[2] = {77, 88};
 
     count = collect_active_indices(
-        orders, 4, BUY, small_indices, 1
+        orders, 4, DEFAULT_INSTRUMENT_ID, BUY, small_indices, 1
     );
 
     assert(count == -1);
@@ -58,7 +58,7 @@ static void test_active_collection() {
 
     // Zero capacity must fail when matching active orders exist.
     count = collect_active_indices(
-        orders, 4, BUY, small_indices, 0
+        orders, 4, DEFAULT_INSTRUMENT_ID, BUY, small_indices, 0
     );
 
     assert(count == -1);
@@ -67,7 +67,7 @@ static void test_active_collection() {
 
     // Empty storage requires no output capacity and must write nothing.
     count = collect_active_indices(
-        orders, 0, BUY, small_indices, 0
+        orders, 0, DEFAULT_INSTRUMENT_ID, BUY, small_indices, 0
     );
 
     assert(count == 0);
@@ -80,7 +80,7 @@ static void test_active_collection() {
     };
 
     count = collect_active_indices(
-        buy_only, 1, SELL, small_indices, 0
+        buy_only, 1, DEFAULT_INSTRUMENT_ID, SELL, small_indices, 0
     );
 
     assert(count == 0);
@@ -95,7 +95,7 @@ static void test_active_collection() {
 
     for (int side = BUY; side <= SELL; side++) {
         count = collect_active_indices(
-            inactive_orders, 2, (OrderSide)side, small_indices, 0
+            inactive_orders, 2, DEFAULT_INSTRUMENT_ID, (OrderSide)side, small_indices, 0
         );
 
         assert(count == 0);
@@ -127,7 +127,7 @@ static void test_active_collection() {
     int sell_indices[1] = {-1};
 
     count = collect_active_indices(
-        sell_only, 1, SELL, sell_indices, 1
+        sell_only, 1, DEFAULT_INSTRUMENT_ID, SELL, sell_indices, 1
     );
 
     assert(count == 1);
@@ -137,7 +137,7 @@ static void test_active_collection() {
     sell_indices[0] = -1;
 
     count = collect_active_indices(
-        sell_only, 1, BUY, sell_indices, 0
+        sell_only, 1, DEFAULT_INSTRUMENT_ID, BUY, sell_indices, 0
     );
 
     assert(count == 0);
@@ -158,7 +158,7 @@ static void test_price_time_sorting() {
 
     // Collect first so equal-price entries begin in arrival order.
     int buy_sort_count = collect_active_indices(
-        buy_sort_orders, 4, BUY, buy_sort_indices, 4
+        buy_sort_orders, 4, DEFAULT_INSTRUMENT_ID, BUY, buy_sort_indices, 4
     );
 
     assert(buy_sort_count == 4);
@@ -184,7 +184,7 @@ static void test_price_time_sorting() {
     int sell_sort_indices[4];
 
     int sell_sort_count = collect_active_indices(
-        sell_sort_orders, 4, SELL, sell_sort_indices, 4
+        sell_sort_orders, 4, DEFAULT_INSTRUMENT_ID, SELL, sell_sort_indices, 4
     );
 
     assert(sell_sort_count == 4);
@@ -292,7 +292,7 @@ static void test_best_prices_and_spread() {
 
     // Best bid is the highest active buy price.
     int price_found = get_best_price(
-        price_orders, 6, BUY, &best_price
+        price_orders, 6, DEFAULT_INSTRUMENT_ID, BUY, &best_price
     );
 
     assert(price_found == 1);
@@ -300,7 +300,7 @@ static void test_best_prices_and_spread() {
 
     // Best ask is the lowest active sell price.
     price_found = get_best_price(
-        price_orders, 6, SELL, &best_price
+        price_orders, 6, DEFAULT_INSTRUMENT_ID, SELL, &best_price
     );
 
     assert(price_found == 1);
@@ -311,7 +311,7 @@ static void test_best_prices_and_spread() {
     best_price = 777;
 
     price_found = get_best_price(
-        price_orders, 0, BUY, &best_price
+        price_orders, 0, DEFAULT_INSTRUMENT_ID, BUY, &best_price
     );
 
     assert(price_found == 0);
@@ -323,7 +323,7 @@ static void test_best_prices_and_spread() {
     };
 
     price_found = get_best_price(
-        one_buy, 1, SELL, &best_price
+        one_buy, 1, DEFAULT_INSTRUMENT_ID, SELL, &best_price
     );
 
     assert(price_found == 0);
@@ -335,7 +335,7 @@ static void test_best_prices_and_spread() {
     };
 
     price_found = get_best_price(
-        one_sell, 1, BUY, &best_price
+        one_sell, 1, DEFAULT_INSTRUMENT_ID, BUY, &best_price
     );
 
     assert(price_found == 0);
@@ -349,7 +349,7 @@ static void test_best_prices_and_spread() {
 
     for (int side = BUY; side <= SELL; side++) {
         price_found = get_best_price(
-            inactive_prices, 2, (OrderSide)side, &best_price
+            inactive_prices, 2, DEFAULT_INSTRUMENT_ID, (OrderSide)side, &best_price
         );
 
         assert(price_found == 0);
@@ -357,11 +357,11 @@ static void test_best_prices_and_spread() {
     }
 
     // A single active buy or sell must return its price.
-    price_found = get_best_price(one_buy, 1, BUY, &best_price);
+    price_found = get_best_price(one_buy, 1, DEFAULT_INSTRUMENT_ID, BUY, &best_price);
     assert(price_found == 1);
     assert(best_price == 900);
 
-    price_found = get_best_price(one_sell, 1, SELL, &best_price);
+    price_found = get_best_price(one_sell, 1, DEFAULT_INSTRUMENT_ID, SELL, &best_price);
     assert(price_found == 1);
     assert(best_price == 1500);
 
@@ -373,11 +373,11 @@ static void test_best_prices_and_spread() {
         { .id = 80, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1, .quantity = 1 }
     };
 
-    price_found = get_best_price(boundary_prices, 4, BUY, &best_price);
+    price_found = get_best_price(boundary_prices, 4, DEFAULT_INSTRUMENT_ID, BUY, &best_price);
     assert(price_found == 1);
     assert(best_price == INT_MAX);
 
-    price_found = get_best_price(boundary_prices, 4, SELL, &best_price);
+    price_found = get_best_price(boundary_prices, 4, DEFAULT_INSTRUMENT_ID, SELL, &best_price);
     assert(price_found == 1);
     assert(best_price == 1);
 
@@ -386,11 +386,11 @@ static void test_best_prices_and_spread() {
     price_orders[3].quantity = 0;
 
     // Fresh queries must find the next available prices.
-    price_found = get_best_price(price_orders, 6, BUY, &best_price);
+    price_found = get_best_price(price_orders, 6, DEFAULT_INSTRUMENT_ID, BUY, &best_price);
     assert(price_found == 1);
     assert(best_price == 1000);
 
-    price_found = get_best_price(price_orders, 6, SELL, &best_price);
+    price_found = get_best_price(price_orders, 6, DEFAULT_INSTRUMENT_ID, SELL, &best_price);
     assert(price_found == 1);
     assert(best_price == 1400);
 
@@ -429,7 +429,7 @@ static void test_best_prices_and_spread() {
     int spread_cents = -1;
 
     int spread_found = get_spread(
-        spread_orders, 6, &spread_cents
+        spread_orders, 6, DEFAULT_INSTRUMENT_ID, &spread_cents
     );
 
     // Best ask 1300 minus best bid 1100 equals 200 cents.
@@ -438,25 +438,25 @@ static void test_best_prices_and_spread() {
 
     // Empty storage must leave output unchanged.
     spread_cents = 777;
-    spread_found = get_spread(spread_orders, 0, &spread_cents);
+    spread_found = get_spread(spread_orders, 0, DEFAULT_INSTRUMENT_ID, &spread_cents);
 
     assert(spread_found == 0);
     assert(spread_cents == 777);
 
     // A buy-only book has no spread.
-    spread_found = get_spread(one_buy, 1, &spread_cents);
+    spread_found = get_spread(one_buy, 1, DEFAULT_INSTRUMENT_ID, &spread_cents);
 
     assert(spread_found == 0);
     assert(spread_cents == 777);
 
     // A sell-only book has no spread.
-    spread_found = get_spread(one_sell, 1, &spread_cents);
+    spread_found = get_spread(one_sell, 1, DEFAULT_INSTRUMENT_ID, &spread_cents);
 
     assert(spread_found == 0);
     assert(spread_cents == 777);
 
     // Stored but inactive orders also provide no spread.
-    spread_found = get_spread(inactive_prices, 2, &spread_cents);
+    spread_found = get_spread(inactive_prices, 2, DEFAULT_INSTRUMENT_ID, &spread_cents);
 
     assert(spread_found == 0);
     assert(spread_cents == 777);
@@ -468,14 +468,14 @@ static void test_best_prices_and_spread() {
     };
 
     // Equal best prices produce a valid zero spread.
-    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    spread_found = get_spread(spread_edges, 2, DEFAULT_INSTRUMENT_ID, &spread_cents);
     assert(spread_found == 1);
     assert(spread_cents == 0);
 
     // A crossed book produces a valid negative spread.
     spread_edges[0].price_cents = 1100;
 
-    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    spread_found = get_spread(spread_edges, 2, DEFAULT_INSTRUMENT_ID, &spread_cents);
     assert(spread_found == 1);
     assert(spread_cents == -100);
 
@@ -483,7 +483,7 @@ static void test_best_prices_and_spread() {
     spread_edges[0].price_cents = 1;
     spread_edges[1].price_cents = INT_MAX;
 
-    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    spread_found = get_spread(spread_edges, 2, DEFAULT_INSTRUMENT_ID, &spread_cents);
     assert(spread_found == 1);
     assert(spread_cents == INT_MAX - 1);
 
@@ -491,7 +491,7 @@ static void test_best_prices_and_spread() {
     spread_edges[0].price_cents = INT_MAX;
     spread_edges[1].price_cents = 1;
 
-    spread_found = get_spread(spread_edges, 2, &spread_cents);
+    spread_found = get_spread(spread_edges, 2, DEFAULT_INSTRUMENT_ID, &spread_cents);
     assert(spread_found == 1);
     assert(spread_cents == 1 - INT_MAX);
 
@@ -500,7 +500,7 @@ static void test_best_prices_and_spread() {
     spread_orders[3].quantity = 0;
 
     // The remaining best ask is 1400 and best bid is 1000.
-    spread_found = get_spread(spread_orders, 6, &spread_cents);
+    spread_found = get_spread(spread_orders, 6, DEFAULT_INSTRUMENT_ID, &spread_cents);
 
     assert(spread_found == 1);
     assert(spread_cents == 400);
@@ -528,7 +528,7 @@ static void test_best_prices_and_spread() {
     }
 }
 
-static void test_display_edge_cases(void) {
+static void test_display_edge_cases() {
     Order display_orders[] = {
         { .id = 101, .side = BUY, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 2 },
         { .id = 102, .side = SELL, .instrument_id = DEFAULT_INSTRUMENT_ID, .price_cents = 1000, .quantity = 3 }
@@ -539,7 +539,7 @@ static void test_display_edge_cases(void) {
 
     printf("\n--- Display check: zero spread ---\n");
     display_order_book(
-        display_orders, 2, buy_indices, sell_indices, 1
+        display_orders, 2, DEFAULT_INSTRUMENT_ID, buy_indices, sell_indices, 1
     );
 
     // Construct a crossed book to check negative-cent formatting.
@@ -547,12 +547,12 @@ static void test_display_edge_cases(void) {
 
     printf("\n--- Display check: negative five-cent spread ---\n");
     display_order_book(
-        display_orders, 2, buy_indices, sell_indices, 1
+        display_orders, 2, DEFAULT_INSTRUMENT_ID, buy_indices, sell_indices, 1
     );
 
     printf("\n--- Display check: insufficient workspace ---\n");
     display_order_book(
-        display_orders, 2, buy_indices, sell_indices, 0
+        display_orders, 2, DEFAULT_INSTRUMENT_ID, buy_indices, sell_indices, 0
     );
 
     // Display must preserve every field of the original orders.
@@ -569,12 +569,155 @@ static void test_display_edge_cases(void) {
     assert(display_orders[1].quantity == 3);
 }
 
+static void test_collection_filters_instruments() {
+    Order orders[] = {
+        {.id = 1, .side = BUY,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1000, .quantity = 2},
+
+        {.id = 2, .side = BUY,
+         .instrument_id = INSTRUMENT_MSFT,
+         .price_cents = 2000, .quantity = 3},
+
+        {.id = 3, .side = SELL,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1200, .quantity = 4},
+
+        {.id = 4, .side = BUY,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1100, .quantity = 0},
+
+        {.id = 5, .side = BUY,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 900, .quantity = 5}
+    };
+
+    int indices[2] = {-1, -1};
+
+    // AAPL collection excludes MSFT, sells and inactive orders.
+    int count = collect_active_indices(
+        orders, 5, INSTRUMENT_AAPL, BUY, indices, 2
+    );
+
+    assert(count == 2);
+    assert(indices[0] == 0);
+    assert(indices[1] == 4);
+
+    // Capacity depends only on the selected instrument and side.
+    count = collect_active_indices(
+        orders, 5, INSTRUMENT_MSFT, BUY, indices, 1
+    );
+
+    assert(count == 1);
+    assert(indices[0] == 1);
+
+    // Collect only the selected instrument's sells.
+    count = collect_active_indices(
+        orders, 5, INSTRUMENT_AAPL, SELL, indices, 1
+    );
+
+    assert(count == 1);
+    assert(indices[0] == 2);
+
+    // An instrument without orders leaves the output unchanged.
+    indices[0] = 77;
+    count = collect_active_indices(
+        orders, 5, INSTRUMENT_GOOGL, BUY, indices, 0
+    );
+
+    assert(count == 0);
+    assert(indices[0] == 77);
+
+    // Insufficient capacity must not partially overwrite output.
+    indices[0] = 77;
+    indices[1] = 88;
+
+    count = collect_active_indices(
+        orders, 5, INSTRUMENT_AAPL, BUY, indices, 1
+    );
+
+    assert(count == -1);
+    assert(indices[0] == 77);
+    assert(indices[1] == 88);
+}
+
+static void test_prices_filter_instruments() {
+    Order orders[] = {
+        {.id = 1, .side = BUY,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1000, .quantity = 2},
+
+        {.id = 2, .side = SELL,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1200, .quantity = 3},
+
+        {.id = 3, .side = BUY,
+         .instrument_id = INSTRUMENT_MSFT,
+         .price_cents = 2000, .quantity = 4},
+
+        {.id = 4, .side = SELL,
+         .instrument_id = INSTRUMENT_MSFT,
+         .price_cents = 2300, .quantity = 5}
+    };
+
+    int price;
+    int spread;
+
+    // MSFT's higher bid must not affect AAPL.
+    assert(get_best_price(
+        orders, 4, INSTRUMENT_AAPL, BUY, &price) == 1);
+    assert(price == 1000);
+
+    assert(get_best_price(
+        orders, 4, INSTRUMENT_AAPL, SELL, &price) == 1);
+    assert(price == 1200);
+
+    assert(get_spread(
+        orders, 4, INSTRUMENT_AAPL, &spread) == 1);
+    assert(spread == 200);
+
+    // AAPL's lower ask must not affect MSFT.
+    assert(get_best_price(
+        orders, 4, INSTRUMENT_MSFT, BUY, &price) == 1);
+    assert(price == 2000);
+
+    assert(get_best_price(
+        orders, 4, INSTRUMENT_MSFT, SELL, &price) == 1);
+    assert(price == 2300);
+
+    assert(get_spread(
+        orders, 4, INSTRUMENT_MSFT, &spread) == 1);
+    assert(spread == 300);
+
+    // Missing prices must preserve the caller's output.
+    price = 77;
+    assert(get_best_price(
+        orders, 4, INSTRUMENT_GOOGL, BUY, &price) == 0);
+    assert(price == 77);
+
+    spread = 88;
+    assert(get_spread(
+        orders, 4, INSTRUMENT_GOOGL, &spread) == 0);
+    assert(spread == 88);
+
+    // Without an active AAPL sell, its spread is unavailable.
+    // MSFT's active sell must not be used as a substitute.
+    orders[1].quantity = 0;
+
+    spread = 99;
+    assert(get_spread(
+        orders, 4, INSTRUMENT_AAPL, &spread) == 0);
+    assert(spread == 99);
+}
+
 int main() {
     
     test_active_collection();
     test_price_time_sorting();
     test_best_prices_and_spread();
     test_display_edge_cases();
+    test_collection_filters_instruments();
+    test_prices_filter_instruments();
 
     printf("All order book tests passed.\n");
     return 0;

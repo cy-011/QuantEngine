@@ -165,7 +165,7 @@ static void test_compact_all_active() {
     }
 }
 
-static void test_matching_priority_after_compaction(void) {
+static void test_matching_priority_after_compaction() {
     // Check both incoming buys and incoming sells.
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;

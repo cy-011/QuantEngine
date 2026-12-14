@@ -85,11 +85,25 @@ int main() {
             }
             
             case 3: {
-                // Collect, sort and display active orders with market prices.
+                int instrument_id;
+
+                // Select which instrument's book to display.
+                InputResult result = select_instrument(&instrument_id);
+
+                if (result == INPUT_END) {
+                    return 0;
+                }
+
+                if (result == INPUT_INVALID) {
+                    break;
+                }
+
+                // Rebuild this instrument's stored views and market summary.
                 display_order_book(
-                    orders, order_count,
+                    orders, order_count, instrument_id,
                     buy_indices, sell_indices, MAX_ORDERS
                 );
+
                 break;
             }    
 

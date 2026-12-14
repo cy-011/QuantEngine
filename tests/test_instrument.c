@@ -7,9 +7,9 @@
 
 static void test_supported_instruments() {
     // Each supported ID must map to the correct symbol and name.
-    assert(is_valid_instrument(INSTRUMENT_APPL) == 1);
-    assert(strcmp(get_instrument_symbol(INSTRUMENT_APPL), "APPL") == 0);
-    assert(strcmp(get_instrument_name(INSTRUMENT_APPL), "Apple") == 0);
+    assert(is_valid_instrument(INSTRUMENT_AAPL) == 1);
+    assert(strcmp(get_instrument_symbol(INSTRUMENT_AAPL), "AAPL") == 0);
+    assert(strcmp(get_instrument_name(INSTRUMENT_AAPL), "Apple") == 0);
 
     assert(is_valid_instrument(INSTRUMENT_MSFT) == 1);
     assert(strcmp(get_instrument_symbol(INSTRUMENT_MSFT), "MSFT") == 0);

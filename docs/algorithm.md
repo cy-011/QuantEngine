@@ -1278,5 +1278,17 @@ Existing default-instrument order use ID 1: APPL.
 
 ### Implementation Status
 
-Planned. Implement and test the instrument definitions before
-integrating selection into the CLI.
+Implemented instrument definitions, validation, symbol/name lookups
+and CLI selection for order entry and book display.
+
+Matching, active-order collection, best-price queries and spread
+calculations keep instruments separate. Order-book headings and
+trade history display instrument symbols.
+
+Automated tests cover instrument mappings, unsupported IDs,
+order-entry validation, collection filtering and price-query isolation.
+Existing matching tests verify cross-instrument orders do not trade.
+
+Manual CLI checks confirmed separate books and market summaries,
+trade-history symbols, unique IDs across instruments, invalid
+selection handling and clean exit at the order-entry instrument prompt.

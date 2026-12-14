@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "trade.h"
+#include "instrument.h"
 
 int record_trade(
     Trade trades[],
@@ -57,11 +58,11 @@ void display_trade_history(
         // Display the original execution details, not current order state.
         printf(
             "Trade ID: %d | Buy ID: %d | Sell ID: %d"
-            " | Instrument ID: %d | Price: $%d.%02d | Quantity: %d\n",
+            " | Instrument ID: %s | Price: $%d.%02d | Quantity: %d\n",
             trade->id,
             trade->buy_order_id,
             trade->sell_order_id, 
-            trade->instrument_id,
+            get_instrument_symbol(trade->instrument_id),
             trade->price_cents / 100,
             trade->price_cents % 100,
             trade->quantity

@@ -234,7 +234,7 @@ static void test_invalid_instrument_preserves_state() {
     // before compaction changes the logical storage.
     Order orders[1] = {
         {.id = 7, .side = BUY,
-         .instrument_id = INSTRUMENT_APPL,
+         .instrument_id = INSTRUMENT_AAPL,
          .price_cents = 1000, .quantity = 0}
     };
 
@@ -258,7 +258,7 @@ static void test_invalid_instrument_preserves_state() {
     assert(next_order_id == 8);
     assert(orders[0].id == 7);
     assert(orders[0].side == BUY);
-    assert(orders[0].instrument_id == INSTRUMENT_APPL);
+    assert(orders[0].instrument_id == INSTRUMENT_AAPL);
     assert(orders[0].price_cents == 1000);
     assert(orders[0].quantity == 0);
 
