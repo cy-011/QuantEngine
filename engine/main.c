@@ -6,6 +6,7 @@
 #include "trade.h"
 #include "order_book.h"
 #include "matching_engine.h"
+#include "instrument.h"
 
 #define MAX_ORDERS 100
 #define MAX_TRADES 1000
@@ -51,30 +52,35 @@ int main() {
         }
 
         switch (choice) {
-            case 1: {
-                
-                InputResult result = add_order(
-                    BUY, orders, MAX_ORDERS, &order_count, &next_order_id,
-                    trades, MAX_TRADES, &trade_count, &next_trade_id
-                );
-
-                if (result == INPUT_END) {
-                    return 0;
-                }
-
-                break;
-            }
-
+            case 1:
             case 2: {
-              
-                InputResult result = add_order(
-                    SELL, orders, MAX_ORDERS, &order_count, &next_order_id,
+                int instrument_id;
+
+                // Select the instrument before reading order details.
+                InputResult result = select_instrument(&instrument_id);
+
+                if (result == INPUT_END) {
+                    return 0;
+                }
+
+                // Return to the main menu after an invalid selection.
+                if (result == INPUT_INVALID) {
+                    break;
+                }
+
+                // Menu choice 1 is buy; choie 2 is sell
+                OrderSide side = choice == 1 ? BUY : SELL;
+
+                result = add_order(
+                    side, instrument_id,
+                    orders, MAX_ORDERS, &order_count, &next_order_id,
                     trades, MAX_TRADES, &trade_count, &next_trade_id
                 );
 
                 if (result == INPUT_END) {
                     return 0;
                 }
+
                 break;
             }
             

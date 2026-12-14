@@ -3,14 +3,14 @@ CFLAGS = -Wall -Wextra -std=c11
 CPPFLAGS = -Iinclude
 
 TARGET = quantengine
-SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c engine/trade.c
+SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c engine/trade.c engine/instrument.c
 HEADERS = include/order.h include/matching_engine.h include/input.h include/order_book.h include/trade.h
 
 TEST_TARGET = test_order
-TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c
+TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
 
 ENTRY_TEST_TARGET = test_order_entry
-ENTRY_TEST_SOURCES = tests/test_order_entry.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c
+ENTRY_TEST_SOURCES = tests/test_order_entry.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
 
 BOOK_TEST_TARGET = test_order_book 
 BOOK_TEST_SOURCES = tests/test_order_book.c engine/order_book.c
@@ -23,6 +23,10 @@ MATCH_TEST_HEADERS = include/matching_engine.h include/order.h include/input.h i
 TRADE_TEST_TARGET = test_trade
 TRADE_TEST_SOURCES = tests/test_trade.c engine/trade.c
 TRADE_TEST_HEADERS = include/trade.h
+
+INSTRUMENT_TEST_TARGET = test_instrument
+INSTRUMENT_TEST_SOURCES = tests/test_instrument.c engine/instrument.c engine/input.c
+INSTRUMENT_TEST_HEADERS = include/instrument.h include/input.h
 
 .PHONY: all run clean test
 
@@ -49,12 +53,16 @@ $(MATCH_TEST_TARGET): $(MATCH_TEST_SOURCES) $(MATCH_TEST_HEADERS)
 $(TRADE_TEST_TARGET): $(TRADE_TEST_SOURCES) $(TRADE_TEST_HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(TRADE_TEST_SOURCES) -o $(TRADE_TEST_TARGET)
 
-test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET)
+$(INSTRUMENT_TEST_TARGET): $(INSTRUMENT_TEST_SOURCES) $(INSTRUMENT_TEST_HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(INSTRUMENT_TEST_SOURCES) -o $(INSTRUMENT_TEST_TARGET)
+
+test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET)
 	./$(TEST_TARGET)
 	./$(ENTRY_TEST_TARGET) < tests/input/valid_buy.txt
 	./$(BOOK_TEST_TARGET)
 	./$(MATCH_TEST_TARGET)
 	./$(TRADE_TEST_TARGET)
+	./$(INSTRUMENT_TEST_TARGET)
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET)

@@ -7,6 +7,7 @@
 
 InputResult add_order(
     OrderSide side,
+    int instrument_id,
     Order orders[],
     int capacity,
     int *order_count,
@@ -16,6 +17,12 @@ InputResult add_order(
     int *trade_count,
     int *next_trade_id
 ) {
+
+    // Reject unsupported instruments before changing storage or reading input.
+    if (!is_valid_instrument(instrument_id)) {
+        printf("Invalid instrument. Order was not added.\n");
+        return INPUT_INVALID;
+    }
 
     // Reclaim filled and cancelled slots before checking storage capacity.
     // Preserve active orders' arrival order and original IDs.
@@ -32,7 +39,7 @@ InputResult add_order(
     new_order.side = side;
 
     // Keep the current CLI on one instrument for now.
-    new_order.instrument_id = DEFAULT_INSTRUMENT_ID;
+    new_order.instrument_id = instrument_id;
 
     // Accept a positive price that fits in an int.
     InputResult price_result = read_int(

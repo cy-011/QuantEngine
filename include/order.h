@@ -3,6 +3,7 @@
 
 #include "input.h"
 #include "trade.h"
+#include "instrument.h"
 
 typedef enum {
     BUY, 
@@ -10,7 +11,7 @@ typedef enum {
 } OrderSide;
 
 // Use one instrument until multi-instrument CLI support is added.
-#define DEFAULT_INSTRUMENT_ID 1
+#define DEFAULT_INSTRUMENT_ID INSTRUMENT_APPL
 
 typedef struct {
     int id;             // Unique order ID within a program run.
@@ -26,6 +27,7 @@ typedef struct {
 // Update the order count and next order ID only after acceptance.
 InputResult add_order(
     OrderSide side,
+    int instrument_id,
     Order orders[],
     int capacity,
     int *order_count,

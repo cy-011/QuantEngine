@@ -21,7 +21,7 @@ static void test_full_storage() {
 
     // Adding another order must fail before requesting input.
     InputResult result = add_order(
-    SELL, full_orders, 1, &full_count, &full_next_id,
+    SELL, DEFAULT_INSTRUMENT_ID, full_orders, 1, &full_count, &full_next_id,
     trades, 10, &trade_count, &next_trade_id
     );
 
@@ -62,7 +62,7 @@ static void test_entry_preserves_capacity_stop_remainder() {
 
     // Scripted input supplies price 1000 and quantity 4.
     InputResult result = add_order(
-        BUY, orders, 3, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 3, &order_count, &next_order_id,
         trades, 1, &trade_count, &next_trade_id
     );
 
@@ -118,7 +118,7 @@ static void test_entry_reuses_inactive_slot() {
     // Scripted input supplies price 800 and quantity 2.
     // Another buy avoids matching with the existing buy.
     InputResult result = add_order(
-        BUY, orders, 2, &order_count, &next_order_id,
+        BUY, INSTRUMENT_MSFT, orders, 2, &order_count, &next_order_id,
         trades, 2, &trade_count, &next_trade_id
     );
 
@@ -137,7 +137,7 @@ static void test_entry_reuses_inactive_slot() {
     // The new order uses the freed slot and the next unused ID.
     assert(orders[1].id == 3);
     assert(orders[1].side == BUY);
-    assert(orders[1].instrument_id == DEFAULT_INSTRUMENT_ID);
+    assert(orders[1].instrument_id == INSTRUMENT_MSFT);
     assert(orders[1].price_cents == 800);
     assert(orders[1].quantity == 2);
 
@@ -166,7 +166,7 @@ static void test_repeated_entry_and_reclaim() {
 
         // Add a buy using scripted price 1000 and quantity 2.
         InputResult result = add_order(
-            BUY, orders, 2, &order_count, &next_order_id,
+            BUY, DEFAULT_INSTRUMENT_ID, orders, 2, &order_count, &next_order_id,
             trades, 2, &trade_count, &next_trade_id
         );
 
@@ -182,7 +182,7 @@ static void test_repeated_entry_and_reclaim() {
 
         // Add a sell using scripted price 1000 and quantity 2.
         result = add_order(
-            SELL, orders, 2, &order_count, &next_order_id,
+            SELL, DEFAULT_INSTRUMENT_ID, orders, 2, &order_count, &next_order_id,
             trades, 2, &trade_count, &next_trade_id
         );
 
@@ -196,7 +196,7 @@ static void test_repeated_entry_and_reclaim() {
 
         // Add a compatible buy that completely fills both orders.
         result = add_order(
-            BUY, orders, 2, &order_count, &next_order_id,
+            BUY, DEFAULT_INSTRUMENT_ID, orders, 2, &order_count, &next_order_id,
             trades, 2, &trade_count, &next_trade_id
         );
 
@@ -229,6 +229,45 @@ static void test_repeated_entry_and_reclaim() {
     assert(trade_count == 2);
 }
 
+static void test_invalid_instrument_preserves_state() {
+    // An inactive record lets us check that rejection happens
+    // before compaction changes the logical storage.
+    Order orders[1] = {
+        {.id = 7, .side = BUY,
+         .instrument_id = INSTRUMENT_APPL,
+         .price_cents = 1000, .quantity = 0}
+    };
+
+    int order_count = 1;
+    int next_order_id = 8;
+
+    Trade trades[1] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    // ID 99 is unsupported. This call must not consume input.
+    InputResult result = add_order(
+        BUY, 99, orders, 1, &order_count, &next_order_id,
+        trades, 1, &trade_count, &next_trade_id
+    );
+
+    assert(result == INPUT_INVALID);
+
+    // Rejection must preserve the order and its logical count.
+    assert(order_count == 1);
+    assert(next_order_id == 8);
+    assert(orders[0].id == 7);
+    assert(orders[0].side == BUY);
+    assert(orders[0].instrument_id == INSTRUMENT_APPL);
+    assert(orders[0].price_cents == 1000);
+    assert(orders[0].quantity == 0);
+
+    // No execution or trade ID should be created.
+    assert(trade_count == 0);
+    assert(next_trade_id == 1);
+    assert(trades[0].id == 0);
+}
+
 static void test_order_entry_scenario() {
 
     // Begin with empty sotrage and the first available ID.
@@ -244,7 +283,7 @@ static void test_order_entry_scenario() {
     // Read price and quantity from standard input.
     // The terminal command will supply these from out text file
     InputResult result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );  
 
@@ -262,7 +301,7 @@ static void test_order_entry_scenario() {
 
     // Add another buy so no matching occuers between the orders.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -287,7 +326,7 @@ static void test_order_entry_scenario() {
 
     // The sell price exceeds both buy prices, so no trade should occur.
     result = add_order(
-        SELL, orders, 100, &order_count, &next_order_id,
+        SELL, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -308,7 +347,7 @@ static void test_order_entry_scenario() {
 
     // Reject a zero price without changing storage or the next ID.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -327,7 +366,7 @@ static void test_order_entry_scenario() {
 
     // Accept the price, then reject a zero quantity.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -347,7 +386,7 @@ static void test_order_entry_scenario() {
 
     // Reject a negative price without consuming an ID or storage.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -362,7 +401,7 @@ static void test_order_entry_scenario() {
 
     // Reject a negative quantity after reading a valid price.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -382,7 +421,7 @@ static void test_order_entry_scenario() {
     // Each call consumes one invalid line from the input file.
     for (int i = 0; i < 4; i++) {
         result = add_order(
-            BUY, orders, 100, &order_count, &next_order_id,
+            BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
             trades, 10, &trade_count, &next_trade_id
         );
 
@@ -402,7 +441,7 @@ static void test_order_entry_scenario() {
 
     // A valid order after rejected input must receive the next unused ID.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -428,7 +467,7 @@ static void test_order_entry_scenario() {
 
     // The smallest valid price and quantity are both 1.
     result = add_order(
-        BUY, boundary_orders, 2, &boundary_count, &boundary_next_id,
+        BUY, DEFAULT_INSTRUMENT_ID, boundary_orders, 2, &boundary_count, &boundary_next_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -444,7 +483,7 @@ static void test_order_entry_scenario() {
     // The largest valid price and quantity are both INT_MAX.
     // Another buy avoids matching with the first order.
     result = add_order(
-        BUY, boundary_orders, 2, &boundary_count, &boundary_next_id,
+        BUY, DEFAULT_INSTRUMENT_ID, boundary_orders, 2, &boundary_count, &boundary_next_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -467,7 +506,7 @@ static void test_order_entry_scenario() {
 
     // A valid price remains, but input ends before quantity is read.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -491,7 +530,7 @@ static void test_order_entry_scenario() {
 
     // Input is now exhausted, so this call ends at the price prompt.
     result = add_order(
-        BUY, orders, 100, &order_count, &next_order_id,
+        BUY, DEFAULT_INSTRUMENT_ID, orders, 100, &order_count, &next_order_id,
         trades, 10, &trade_count, &next_trade_id
     );
 
@@ -510,7 +549,8 @@ static void test_order_entry_scenario() {
 }
 
 int main() {
-    // Preserve the scripted input sequence across the scenario.
+    
+    test_invalid_instrument_preserves_state();
     test_order_entry_scenario();
 
     printf("Order-entry tests passed.\n");

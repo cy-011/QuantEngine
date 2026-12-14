@@ -1209,3 +1209,74 @@ and a later order receives a new ID with the correct book summary.
 
 Automated integration tests also verify repeated add, cancel,
 fill and reclaim cycles while preserving order IDs and trade history.
+
+## 18. Multiple Instrument Selection and Isolation
+
+### Objective 
+
+Support a fixed list of instruments while keeping their orders,
+matching and market summaries separate
+
+### Suported Instruments
+
+| ID | Symbol | Name |
+|---|---|---|
+| 1 | APPL | Apple |
+| 2 | MSFT | Microsoft |
+| 3 | GOOGL | Alphabet |
+
+App prices represented simulated USD values stored as integer cents.
+Existing default-instrument order use ID 1: APPL.
+
+### Inputs
+
+- Selected instrument ID.
+- Order side, price, and quantity.
+- Existing orders and trade history.
+
+### Outputs
+
+- Orders and trades containing the selected instrument ID.
+- An order book and market summary for the selected instrument.
+- Instrument symbols displayed in order books and trade history.
+
+### Selection and Validation
+
+1. Show the supported instruments when adding an order or viewing a book.
+2. Read the selection using the existing integer-input function.
+3. Accept only supported instrument IDs.
+4. Reject invalid input without creating an order or consuming an ID.
+5. If input ends at the instrument prompt, exits cleanly.
+6. Pass a valid selection to the relevant order or display function.
+
+### Matching and Display Rules
+
+- Match orders only when their instrument ID are equal.
+- Apple best-price and arrival priority within each instrument.
+- Collect and sort only the selected instrument's active orders.
+- Calculate best bid, best ask and spread for that instrument only.
+- Report unavailable prices when that instrument has no relevant orders.
+- Keep trade history in execution order across all instruments.
+
+### IDs and Storage
+
+- Use one order-ID counter across all instruments.
+- Use one trade-ID counter across all instruments.
+- Cancel orders using their globally unique order ID.
+- Share the existing order and trade storage capacities.
+- Preserve instrument IDs during storage compaction.
+
+### Test Cases
+
+- Every supported ID maps to the correct symbol and name.
+- Unsupported IDs are rejected.
+- Compatible prices on different instruments never match.
+- Each instrument has an independent book and market summary.
+- Order and trade IDs remain unique across instruments.
+- Invalid selections and end-of-input preserve relevant state.
+- Existing single-instrument tests continue to pass.
+
+### Implementation Status
+
+Planned. Implement and test the instrument definitions before
+integrating selection into the CLI.
