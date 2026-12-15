@@ -68,15 +68,14 @@ Invalid input rejects the current acrtion. End of input exits cleanly.
 
 ## Project Status
 
-Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
+Phases 1–3 are complete and tagged v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 3 — Trade Matching Engine is undergoing final release review.
+Phase 3 includes recorded trades, reusable order storage,
+multiple instruments and immediate market orders.
 
-Implemented features include recorded executions, unique trade IDs,
-inactive-slot reclamation, multiple instruments and market orders.
+All seven automated suites and manual integration checks passed.
 
-All seven automated suites and the manual integration checks passed.
-Documentation review and the v0.3.0 release remain.
+Next: Phase 4 planning — market simulation and selective C++ integration.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -470,8 +469,8 @@ Target milestones:
 - August 2027: Internship-ready quantitative research platform.
 - May 2028: Final flagship portfolio release.
 
-v0.1.0 and v0.2.0 are existing release tags.
-v0.3.0 is the current development target.
+Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
+Phase 4 is the next planned development phase.
 
 ## Documentation
 

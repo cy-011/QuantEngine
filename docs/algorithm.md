@@ -3,7 +3,7 @@
 ## Implementation Status
 
 Phase 3 implementation and integration checks are complete.
-Documentation and release review are in progress.
+Phase 3 is released as v0.3.0.
 
 This document retains earlier algorithm designs to show development
 progress. Later sections extend or replace earlier descriptions:

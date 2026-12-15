@@ -21,16 +21,14 @@ real-money trades or connect to brokerage accounts.
 
 ## Current Status
 
-Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
+Phases 1–3 are complete and tagged v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 3 Milestones 1–6 are complete. The engine supports trade
-recording, inactive-slot reclamation, multiple instruments,
-limit orders and immediate market orders.
+Phase 3 includes recorded trades, reusable order storage,
+multiple instruments and immediate market orders.
 
 All seven automated suites and manual integration checks passed.
 
-Milestone 7 is in progress: finish documentation review,
-commit the release checkpoint and create the v0.3.0 tag.
+Next: Phase 4 planning — market simulation and selective C++ integration.
 
 ## Phase 1 — CLI and Order Management
 
@@ -530,20 +528,10 @@ Dates are flexible around university commitments.
 
 ## Next Steps
 
-Phase 3 implementation and integration verification are complete.
-The v0.3.0 release review is in progress.
+Phase 3 is complete and released as v0.3.0.
 
-Remaining steps:
-
-1. Finish checking documentation against the implementation.
-2. Review every Phase 3 requirement.
-3. Run the final clean build and all seven test suites.
-4. Commit and push the release checkpoint.
-5. Create and push the annotated v0.3.0 tag.
-6. Confirm the tag points to the reviewed commit.
-
-After release, begin Phase 4 planning: market simulation and
-selective C++ integration.
+Next, define the requirements and algorithms for Phase 4:
+market simulation and selective C++ integration.
 
 ## Development Workflow
 
