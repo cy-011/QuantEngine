@@ -28,15 +28,24 @@ MatchResult match_order(
                 continue;
             }
 
-            if (incoming->side == BUY) {
-                // A buyer cannot pay above their limit price.
-                if (orders[i].price_cents > incoming->price_cents) {
-                    continue;
-                }           
-            } else {
-                // A seller cannot accept below their limit price.
-                if (orders[i].price_cents < incoming->price_cents) {
-                    continue;
+            // Only limit orders may provide resting liquidity.
+            if (orders[i].order_type != ORDER_LIMIT) {
+                continue;
+            }
+
+            // Only limit orders impose an incoming price restriction.
+            // Market orders use the best avaiable resting limit prices.
+            if (incoming->order_type == ORDER_LIMIT) {
+                if (incoming->side == BUY) {
+                    // A buyrder cannot pay above their limit price.
+                    if (orders[i].price_cents > incoming->price_cents) {
+                        continue;
+                    }
+                } else {
+                    // A seller cannot accept below their limit price.
+                    if (orders[i].price_cents < incoming->price_cents) {
+                        continue;
+                    }
                 }
             }
 

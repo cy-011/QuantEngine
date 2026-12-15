@@ -1292,3 +1292,118 @@ Existing matching tests verify cross-instrument orders do not trade.
 Manual CLI checks confirmed separate books and market summaries,
 trade-history symbols, unique IDs across instruments, invalid
 selection handling and clean exit at the order-entry instrument prompt.
+
+## 19. Market Order
+
+### Objective
+
+Execute an incoming market order against the best available
+limit orders for the selected instrument.
+
+Cancel any unfilled remainder instead of storing it in the book.
+
+### Order Types
+
+- LIMIT: match only at prices compatible with the limit price.
+- MARKET: match without a limit-price restriction.
+- Existing restting orders remain limit orders.
+- Market orders never become resting orders.
+
+### Inputs
+
+- Buy or sell side.
+- Supported instrument ID.
+- Positive quantity.
+- Existing orders, trade storage and ID counters.
+- No price is requested for a market order.
+
+### Outputs
+
+- Recorded executions at existing orders' prices.
+- Updated remaining quantites on matched limit orders.
+- A report of filled quantity and cancelled remainder.
+- A capacity-stop message if trade storage blocks an execution,
+- A unique order ID for each accepted market order.
+
+### Matching Rules
+
+- Match only active orders for the same instrument and opposite side.
+- Incoming market buys select the lowest available sell price.
+- Incoming market sells select the highest avaiable buy price.
+- Equal prices use arrival priority.
+- Trade quantity is the smaller remaining quantity.
+- Execution price is the existing limit order's price.
+- Record each trade before changing either order's quantity.
+
+### Entry Algorithm
+
+1. Validate the order side and instrument.
+2. Read a positive quantity using existing integer-input function.
+3. If input is invalid or ends, return without consuming an order ID.
+4. Assign the next unused order ID.
+5. Set the incoming order type to MARKET.
+6. Set its unused price field to zero.
+7. Match against compatible resting limit orders.
+8. Calculate filled quantity from the requested and remaining quantities.
+9. Report any trade-capacity stop.
+10. Report filled quantity and cancel any remaining quantity.
+11. Advance the order-ID counter once for the accepted order.
+12. Do not append the market order to order storage.
+
+### Capacity Rules
+
+- A market order does not requir a free resting-order slot.
+- It can execute even when all order-storage slots are occupied.
+- Trade capacity must be checked before every execution.
+- If trade storage fills, preserve completed executions.
+- Cancel the remaining market quantity when matching stops.
+- If no liquidity exists, accept the order and cancel its full quantity.
+- If trade storage blocks all execution, accept the order and
+  cancel its full quantity.
+
+### Preservation Rules
+
+- Keep order IDs unique across order types and instruments.
+- Keep trade IDs unique across all executions.
+- Preserve unrelated instruments and same-side orders.
+- Keep existing limit-order matching and remainder behaviour unchanged.
+- Never use a market order's zero price as an execution price.
+- Filled resting records remain reclaimable through existing compaction.
+
+### Test Cases
+
+- Empty book and no opposite-side liquidity.
+- Full fill and partial fill.
+- Matching across multiple price levels.
+- Equal-price arrival priority.
+- Instrument isolation.
+- Full order storage with available matching liquidity.
+- Zero trade capacity and capacity reached during matching.
+- Existing trade records preserved.
+- Invalid quantity and end-of-input.
+- Accepted market orders consume one order ID.
+- Rejected input consumes no order ID.
+- Market orders never appear in the resting book.
+- Existing limit-order tests continue to pass.
+
+### Implementation Status
+
+Implemented ORDER_LIMT and ORDER_MARKET types, market-order
+matching, separate market-order entry and CLI options.
+
+Market orders match immediately at resting limit prices.
+They never enter order storage; unfilled quantities are reported
+and cancelled. Accepted market orders consume one order ID.
+
+Automated tests cover market buys and sells, multiple price levels,
+partial fillsm no eligible liquidity, instrument isolation,
+equal-price priority and trade-capacity stops.
+
+Entry tests verify execution with full order storage, cancelled
+remainders, invalid quantities and end-of-input handling.
+
+Manual CLI checks confirm full and partial fills, trade history,
+instrument isolation, unavailable market summaries, invalid input
+and clean exit at the market quantity prompt.
+
+Existing limit-order tests continue to pass.

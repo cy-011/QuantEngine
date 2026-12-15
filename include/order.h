@@ -10,15 +10,21 @@ typedef enum {
     SELL
 } OrderSide;
 
+typedef enum {
+    ORDER_LIMIT = 0,
+    ORDER_MARKET = 1
+} OrderType;
+
 // Use one instrument until multi-instrument CLI support is added.
 #define DEFAULT_INSTRUMENT_ID INSTRUMENT_AAPL
 
 typedef struct {
-    int id;             // Unique order ID within a program run.
-    OrderSide side;     // BUY or SELL.
-    int instrument_id;  // Instrument this order belongs to.
-    int price_cents;    // Limit price in whole cents.
-    int quantity;       // Remaining quantity available to trade.
+    int id;                // Unique order ID within a program run.
+    OrderSide side;        // BUY or SELL.
+    OrderType order_type;  // LIMIT or MARKET.
+    int instrument_id;     // Instrument this order belongs to.
+    int price_cents;       // Limit price in whole cents.
+    int quantity;          // Remaining quantity available to trade.
 } Order;
 
 // Read, match and store a buy or sell limit order.
@@ -31,6 +37,22 @@ InputResult add_order(
     Order orders[],
     int capacity,
     int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+);
+
+// Read quantity and execute a market order immediately.
+// Accepted market orders consume one order ID but never enter storage.
+// Report filled quantity and cancel any unfilled remainder.
+// Existing order count is unchanged; matched quantites may decrease
+InputResult add_market_order(
+    OrderSide side,
+    int instrument_id,
+    Order orders[],
+    int order_count,
     int *next_order_id,
     Trade trades[],
     int trade_capacity,

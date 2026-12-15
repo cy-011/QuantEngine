@@ -63,3 +63,4 @@ dkms.conf
 /test_matching
 /test_trade
 /test_instrument
+/test_market_order_entry

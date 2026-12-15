@@ -96,6 +96,16 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
   and out-of-range input
 - Positive prices and quantities required
 
+### Market Orders
+
+- Market buy and sell entry with instrument and quantity selection
+- Immediate execution at the best avaiable resting limit prices
+- Matching across multiple price levels
+- Unfilled quantities reported and cancelled
+- Market orders never stored in the resting order book
+- Accpeted market orders receive orderIDs
+- Safe matching stops when trade storage is full
+
 ### Trade Matching
 
 - Automatic matching of compatible limit orders
@@ -190,7 +200,9 @@ The menu currently provides:
 3. View order book
 4. Cancel order
 5. View trade history
-6. Exit
+6. Add market buy order
+7. Add market sell order
+8. Exit
 
 Enter prices as whole cents:
 
@@ -384,7 +396,8 @@ History text price formatting are checked visually.
   reclaimed before each new order's capacity check.
 - New limit orders are rejected if all 100 slots remain active.
 - Filled and cancelled orders are not distinguished by an explicit status.
-- Only limit orders are supported.
+- Only limit and market orders are supported.
+- Market orders cancel any quantity that cannot execute immediately.
 - Instruments are limited to a fixed list: AAPL, MSFT and GOOGL.
 - All instrument prices use simulated USD values.
 - No performance benchmarks have been measured.

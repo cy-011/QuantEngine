@@ -697,3 +697,37 @@ order books and market summaries separate.
 ### Next Steps
 
 Begin Phase 3 Milestone 5: market orders.
+
+## 15 December 2026 - Market Orders
+
+### Objective
+
+Execute market orders immediately against available limit orders
+without storing unfilled remainders.
+
+### Changes
+
+- added limit and market order types.
+- Updated matching to ignore incoming market-order price restrictions.
+- Preserve instrument isolation and price-time priority.
+- Added market-order entry quantity validation.
+- Reported requestedm filled and cancelled quantites.
+- Added CLI market buy and sell options; exit is now option 8,
+- Addex a seventh automated suite for market-order entry.
+
+### Verification
+
+- All seven automated suites passed through make test.
+- Tested market buys and sells across multiple prices.
+- Tested partial fills, no liquidity and instrument isolation.
+- Tested equal-price priority and trade-capacity stops.
+- Verified market entry with full resting-order storage.
+- Verified invalid quantities and end-of-input handling.
+- Manually checks fills, cancelled remainders and trade history.
+- Confirmed mrket orders never appear in the resting book.
+- Existing limit-order tests continued to pass.
+
+### Next Steps
+
+Complete Phase 3 Milesonte 6: integration and verification.
+Then review documentation and preapre the v0.3.0 release.

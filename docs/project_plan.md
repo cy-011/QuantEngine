@@ -425,19 +425,19 @@ Create new files only when their milestone begins.
 
 ### Milestone 5 — Support Market Orders
 
-- [ ] Define order types and market-order matching rules.
-- [ ] Add CLI market buy and market sell entry.
-- [ ] Assign IDs to accepted market orders.
-- [ ] Match without a limit-price restriction.
-- [ ] Apply instrument isolation and price-time priority.
-- [ ] Record every market-order execution.
-- [ ] Cancel unfilled remainders rather than storing them.
-- [ ] Report fills, unfilled quantity and capacity stops clearly.
-- [ ] Test empty liquidity and one-sided books.
-- [ ] Test full fills, partial fills and multiple price levels.
-- [ ] Test trade storage filling during a market order.
-- [ ] Confirm market orders never appear as resting orders.
-- [ ] Keep limit-order behaviour unchanged.
+- [x] Define order types and market-order matching rules.
+- [x] Add CLI market buy and market sell entry.
+- [x] Assign IDs to accepted market orders.
+- [x] Match without a limit-price restriction.
+- [x] Apply instrument isolation and price-time priority.
+- [x] Record every market-order execution.
+- [x] Cancel unfilled remainders rather than storing them.
+- [x] Report fills, unfilled quantity and capacity stops clearly.
+- [x] Test empty liquidity and one-sided books.
+- [x] Test full fills, partial fills and multiple price levels.
+- [x] Test trade storage filling during a market order.
+- [x] Confirm market orders never appear as resting orders.
+- [x] Keep limit-order behaviour unchanged.
 
 ### Milestone 6 — Integration and Verification
 

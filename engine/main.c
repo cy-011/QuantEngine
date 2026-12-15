@@ -27,7 +27,7 @@ int main() {
 
     int choice = 0;
 
-    while (choice != 6) {
+    while (choice != 8) {
 
         printf("\n=== QuantEngine ===\n");
         printf("1. Add buy order\n");
@@ -35,10 +35,12 @@ int main() {
         printf("3. View order book\n");
         printf("4. Cancel order\n");
         printf("5. View trade history\n");
-        printf("6. Exit\n");
+        printf("6. Add market buy order\n");
+        printf("7. Add market sell order\n");
+        printf("8. Exit\n");
 
-        // Read a whole-number menu choice from 1 to 5.
-        InputResult result = read_int("Select a choice: ", 1, 6, &choice);
+        // Read a whole-number menu choice from 1 to 8.
+        InputResult result = read_int("Select a choice: ", 1, 8, &choice);
 
         // Exit the menu loop if input ends.
         if (result == INPUT_END) {
@@ -47,7 +49,7 @@ int main() {
 
         // Show an error and repeat the menu if input is invalid.
         if (result == INPUT_INVALID) {
-            printf("Please enter a whole number from 1 to 6.\n");
+            printf("Please enter a whole number from 1 to 8.\n");
             continue;
         }
 
@@ -137,11 +139,42 @@ int main() {
             }
             
             case 6:
+            case 7: {
+                int instrument_id;
+
+                // Market orders still belong to one selected instrument.
+                InputResult result = select_instrument(&instrument_id);
+
+                if (result == INPUT_END) {
+                    return 0;
+                }
+
+                if (result == INPUT_INVALID) {
+                    break;
+                }
+
+                // Choice 6 buys; choice 7 sells.
+                OrderSide side = choice == 6 ? BUY : SELL;
+
+                result = add_market_order(
+                    side, instrument_id,
+                    orders, order_count, &next_order_id,
+                    trades, MAX_TRADES, &trade_count, &next_trade_id
+                );
+
+                if (result == INPUT_END) {
+                    return 0;
+                }
+
+                break;
+            }
+
+            case 8:
                 printf("Exiting QuantEngine.\n");
                 break;
 
             default:
-                printf("Please choose 1, 2, 3, 4, 5, or 6.\n");
+                printf("Please choose 1 - 8.\n");
         }
     }
 

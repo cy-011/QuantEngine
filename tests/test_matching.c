@@ -97,7 +97,7 @@ static void test_same_side_orders_do_not_match() {
     }
 }
 
-static void test_inactive_orders_do_not_match(void) {
+static void test_inactive_orders_do_not_match() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -143,7 +143,7 @@ static void test_inactive_orders_do_not_match(void) {
     }
 }
 
-static void test_incompatible_prices_do_not_match(void) {
+static void test_incompatible_prices_do_not_match() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -193,7 +193,7 @@ static void test_incompatible_prices_do_not_match(void) {
     }
 }
 
-static void test_exact_price_full_and_partial_fills(void) {
+static void test_exact_price_full_and_partial_fills() {
     // Cases: equal quantities, smaller incoming, larger incoming.
     const int incoming_quantities[] = {3, 2, 5};
     const int resting_quantities[] = {3, 5, 2};
@@ -269,7 +269,7 @@ static void test_exact_price_full_and_partial_fills(void) {
     }
 }
 
-static void test_best_price_priority(void) {
+static void test_best_price_priority() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -343,7 +343,7 @@ static void test_best_price_priority(void) {
     }
 }
 
-static void test_equal_price_arrival_priority(void) {
+static void test_equal_price_arrival_priority() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -413,7 +413,7 @@ static void test_equal_price_arrival_priority(void) {
     }
 }
 
-static void test_multiple_matches_and_unrelated_orders(void) {
+static void test_multiple_matches_and_unrelated_orders() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -527,7 +527,7 @@ static void test_multiple_matches_and_unrelated_orders(void) {
     }
 }
 
-static void test_zero_trade_capacity_prevents_execution(void) {
+static void test_zero_trade_capacity_prevents_execution() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -581,7 +581,7 @@ static void test_zero_trade_capacity_prevents_execution(void) {
     }
 }
 
-static void test_trade_capacity_reached_mid_match(void) {
+static void test_trade_capacity_reached_mid_match() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -635,7 +635,7 @@ static void test_trade_capacity_reached_mid_match(void) {
     }
 }
 
-static void test_final_trade_slot_completes_order(void) {
+static void test_final_trade_slot_completes_order() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -676,7 +676,7 @@ static void test_final_trade_slot_completes_order(void) {
     }
 }
 
-static void test_full_trade_storage_without_match(void) {
+static void test_full_trade_storage_without_match() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -726,7 +726,7 @@ static void test_full_trade_storage_without_match(void) {
     }
 }
 
-static void test_different_instruments_do_not_match(void) {
+static void test_different_instruments_do_not_match() {
     for (int side = BUY; side <= SELL; side++) {
         OrderSide opposite = side == BUY ? SELL : BUY;
 
@@ -778,6 +778,305 @@ static void test_different_instruments_do_not_match(void) {
     }
 }
 
+static void test_market_buy_multiple_prices() {
+    // Store the more expensive sell first to check best-price priority.
+    Order orders[] = {
+        {.id = 1, .side = SELL, .order_type = ORDER_LIMIT,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1050, .quantity = 4},
+
+        {.id = 2, .side = SELL, .order_type = ORDER_LIMIT,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1000, .quantity = 2}
+    };
+
+    Order incoming = {
+        .id = 3,
+        .side = BUY,
+        .order_type = ORDER_MARKET,
+        .instrument_id = INSTRUMENT_AAPL,
+        .price_cents = 0,  // Unused for a market order.
+        .quantity = 5
+    };
+
+    Trade trades[2] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    MatchResult result = match_order(
+        &incoming, orders, 2,
+        trades, 2, &trade_count, &next_trade_id
+    );
+
+    // Buy all 5 units through two executions.
+    assert(result == MATCH_COMPLETE);
+    assert(incoming.quantity == 0);
+    assert(incoming.price_cents == 0);
+    assert(incoming.order_type == ORDER_MARKET);
+    assert(trade_count == 2);
+    assert(next_trade_id == 3);
+
+    // The cheaper sell fills first, despite appearing later in storage.
+    assert(trades[0].id == 1);
+    assert(trades[0].buy_order_id == 3);
+    assert(trades[0].sell_order_id == 2);
+    assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[0].price_cents == 1000);
+    assert(trades[0].quantity == 2);
+
+    // The remaining 3 units execute at the next sell price.
+    assert(trades[1].id == 2);
+    assert(trades[1].buy_order_id == 3);
+    assert(trades[1].sell_order_id == 1);
+    assert(trades[1].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[1].price_cents == 1050);
+    assert(trades[1].quantity == 3);
+
+    assert(orders[0].quantity == 1);
+    assert(orders[1].quantity == 0);
+}
+
+static void test_market_order_insufficient_liquidity() {
+    // Check both market buys and market sells.
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order orders[] = {
+            {.id = 1, .side = opposite,
+             .order_type = ORDER_LIMIT,
+             .instrument_id = INSTRUMENT_AAPL,
+             .price_cents = 1000, .quantity = 2}
+        };
+
+        Order incoming = {
+            .id = 2,
+            .side = (OrderSide)side,
+            .order_type = ORDER_MARKET,
+            .instrument_id = INSTRUMENT_AAPL,
+            .price_cents = 0,
+            .quantity = 5
+        };
+
+        Trade trades[1] = {0};
+        int trade_count = 0;
+        int next_trade_id = 1;
+
+        MatchResult result = match_order(
+            &incoming, orders, 1,
+            trades, 1, &trade_count, &next_trade_id
+        );
+
+        // Liquidity ran out normally; storage did not block a trade.
+        assert(result == MATCH_COMPLETE);
+
+        // Only 2 of the requested 5 units could execute.
+        assert(incoming.quantity == 3);
+        assert(orders[0].quantity == 0);
+        assert(trade_count == 1);
+        assert(next_trade_id == 2);
+
+        assert(trades[0].id == 1);
+        assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+        assert(trades[0].price_cents == 1000);
+        assert(trades[0].quantity == 2);
+
+        if (side == BUY) {
+            assert(trades[0].buy_order_id == 2);
+            assert(trades[0].sell_order_id == 1);
+        } else {
+            assert(trades[0].buy_order_id == 1);
+            assert(trades[0].sell_order_id == 2);
+        }
+    }
+}
+
+static void test_market_sell_multiple_prices() {
+    // Store the lower bid first to check best-price priority.
+    Order orders[] = {
+        {.id = 1, .side = BUY, .order_type = ORDER_LIMIT,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1000, .quantity = 4},
+
+        {.id = 2, .side = BUY, .order_type = ORDER_LIMIT,
+         .instrument_id = INSTRUMENT_AAPL,
+         .price_cents = 1100, .quantity = 2}
+    };
+
+    Order incoming = {
+        .id = 3,
+        .side = SELL,
+        .order_type = ORDER_MARKET,
+        .instrument_id = INSTRUMENT_AAPL,
+        .price_cents = 0,
+        .quantity = 5
+    };
+
+    Trade trades[2] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    MatchResult result = match_order(
+        &incoming, orders, 2,
+        trades, 2, &trade_count, &next_trade_id
+    );
+
+    assert(result == MATCH_COMPLETE);
+    assert(incoming.quantity == 0);
+    assert(incoming.price_cents == 0);
+    assert(incoming.order_type == ORDER_MARKET);
+    assert(trade_count == 2);
+    assert(next_trade_id == 3);
+
+    // Sell to the highest bid first.
+    assert(trades[0].id == 1);
+    assert(trades[0].buy_order_id == 2);
+    assert(trades[0].sell_order_id == 3);
+    assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[0].price_cents == 1100);
+    assert(trades[0].quantity == 2);
+
+    // Sell the remaining 3 units to the next bid.
+    assert(trades[1].id == 2);
+    assert(trades[1].buy_order_id == 1);
+    assert(trades[1].sell_order_id == 3);
+    assert(trades[1].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[1].price_cents == 1000);
+    assert(trades[1].quantity == 3);
+
+    assert(orders[0].quantity == 1);
+    assert(orders[1].quantity == 0);
+}
+
+static void test_market_order_without_liquidity() {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        Order orders[] = {
+            // Same-side orders cannot provide liquidity.
+            {.id = 1, .side = (OrderSide)side,
+             .order_type = ORDER_LIMIT,
+             .instrument_id = INSTRUMENT_AAPL,
+             .price_cents = 1000, .quantity = 2},
+
+            // Another instrument must not provide liquidity.
+            {.id = 2, .side = opposite,
+             .order_type = ORDER_LIMIT,
+             .instrument_id = INSTRUMENT_MSFT,
+             .price_cents = 1000, .quantity = 3},
+
+            // Filled orders cannot provide liquidity.
+            {.id = 3, .side = opposite,
+             .order_type = ORDER_LIMIT,
+             .instrument_id = INSTRUMENT_AAPL,
+             .price_cents = 1000, .quantity = 0}
+        };
+
+        // Check both an empty book and a book with no eligible orders.
+        for (int count = 0; count <= 3; count += 3) {
+            Order incoming = {
+                .id = 4,
+                .side = (OrderSide)side,
+                .order_type = ORDER_MARKET,
+                .instrument_id = INSTRUMENT_AAPL,
+                .price_cents = 0,
+                .quantity = 5
+            };
+
+            Trade trades[1] = {0};
+            int trade_count = 0;
+            int next_trade_id = 1;
+
+            MatchResult result = match_order(
+                &incoming, orders, count,
+                trades, 1, &trade_count, &next_trade_id
+            );
+
+            // No execution means the full quantity remains unfilled.
+            assert(result == MATCH_COMPLETE);
+            assert(incoming.quantity == 5);
+            assert(trade_count == 0);
+            assert(next_trade_id == 1);
+            assert(trades[0].id == 0);
+
+            // Unrelated and inactive orders remain unchanged.
+            assert(orders[0].quantity == 2);
+            assert(orders[1].quantity == 3);
+            assert(orders[2].quantity == 0);
+        }
+    }
+}
+
+static void test_market_order_trade_capacity() {
+    for (int side = BUY; side <= SELL; side++) {
+        OrderSide opposite = side == BUY ? SELL : BUY;
+
+        // Test no free trade slots, then one free slot.
+        for (int capacity = 0; capacity <= 1; capacity++) {
+            Order orders[] = {
+                {.id = 1, .side = opposite,
+                 .order_type = ORDER_LIMIT,
+                 .instrument_id = INSTRUMENT_AAPL,
+                 .price_cents = 1000, .quantity = 2},
+
+                {.id = 2, .side = opposite,
+                 .order_type = ORDER_LIMIT,
+                 .instrument_id = INSTRUMENT_AAPL,
+                 .price_cents = 1000, .quantity = 3}
+            };
+
+            Order incoming = {
+                .id = 3,
+                .side = (OrderSide)side,
+                .order_type = ORDER_MARKET,
+                .instrument_id = INSTRUMENT_AAPL,
+                .price_cents = 0,
+                .quantity = 5
+            };
+
+            Trade trades[1] = {0};
+            int trade_count = 0;
+            int next_trade_id = 1;
+
+            MatchResult result = match_order(
+                &incoming, orders, 2,
+                trades, capacity, &trade_count, &next_trade_id
+            );
+
+            assert(result == MATCH_TRADE_CAPACITY);
+
+            if (capacity == 0) {
+                // A blocked execution must not change quantities or IDs.
+                assert(incoming.quantity == 5);
+                assert(orders[0].quantity == 2);
+                assert(orders[1].quantity == 3);
+                assert(trade_count == 0);
+                assert(next_trade_id == 1);
+                assert(trades[0].id == 0);
+            } else {
+                // Preserve the first execution; block the second.
+                assert(incoming.quantity == 3);
+                assert(orders[0].quantity == 0);
+                assert(orders[1].quantity == 3);
+                assert(trade_count == 1);
+                assert(next_trade_id == 2);
+
+                assert(trades[0].id == 1);
+                assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+                assert(trades[0].price_cents == 1000);
+                assert(trades[0].quantity == 2);
+
+                if (side == BUY) {
+                    assert(trades[0].buy_order_id == 3);
+                    assert(trades[0].sell_order_id == 1);
+                } else {
+                    assert(trades[0].buy_order_id == 1);
+                    assert(trades[0].sell_order_id == 3);
+                }
+            }
+        }
+    }
+}
+
 int main() {
 
     test_empty_book();
@@ -793,6 +1092,12 @@ int main() {
     test_final_trade_slot_completes_order();
     test_full_trade_storage_without_match();
     test_different_instruments_do_not_match();
+
+    test_market_buy_multiple_prices();
+    test_market_sell_multiple_prices();
+    test_market_order_insufficient_liquidity();
+    test_market_order_without_liquidity();
+    test_market_order_trade_capacity();
 
     printf("Matching tests passed.\n");
     return 0;
