@@ -15,10 +15,13 @@ one part of the program:
 
 | Module | Role |
 |---|---|
-| `input.c` | Validate user input |
-| `order.c` | Add and cancel orders |
-| `matching_engine.c` | Match compatible buys and sells |
-| `order_book.c` | Organise and display active orders and market prices |
+| `main.c` | Run the CLI and hold order storage, trade history and ID counters |
+| `input.c` | Validate whole-number input |
+| `instrument.c` | Validate instrument IDs, provide names and read selections |
+| `order.c` | Handle limit and market entry, cancellation and compaction |
+| `matching_engine.c` | Match orders using instrument isolation and price-time priority |
+| `trade.c` | Record executions and display trade history |
+| `order_book.c` | Build sorted instrument views and display market summaries |
 
 Orders stay in arrival order. The order-book display sorts
 separate index lists without moving the original orders.
@@ -28,47 +31,52 @@ separate index lists without moving the original orders.
 
 ```mermaid
 flowchart TD
-    Menu["main.c: Menu and order storage"] --> Input["input.c: Validate input"]
-    Input --> Choice{"Selected operation"}
-    Choice -->|"Add order"| Add["order.c: Read order"]
-    Add --> Match["matching_engine.c: Match trades"]
-    Match --> Store["order.c: Store remainder"]
+    Menu["CLI menu"] --> Choice{"Selected operation"}
+    Choice -->|"Add order"| Select["Select instrument and read input"]
+    Select --> Match["Match and record executions"]
+    Match --> Type{"Order type"}
+    Type -->|"Limit"| Store["Store remaining quantity"]
+    Type -->|"Market"| Cancel["Cancel unfilled quantity"]
     Store --> Menu
-    Choice -->|"Cancel order"| Cancel["order.c: Cancel remaining quantity"]
     Cancel --> Menu
-    Choice -->|"View book"| Book["order_book.c: Sort views and display summary"]
+
+    Choice -->|"Cancel order"| Remove["Set remaining quantity to zero"]
+    Remove --> Menu
+    Choice -->|"View book"| Book["Select instrument and display book"]
     Book --> Menu
-    Choice -->|"Exit"| Exit["End program"]
+    Choice -->|"Trade history"| History["Display recorded executions"]
+    History --> Menu
+    Choice -->|"Exit"| End["End program"]
 ```
 
 </details>
 
 ### Order State
 
-- A positive quantity means the order is active.
-- Matching reduces the remaining quantity.
-- Cancellation sets the remaining quantity to zero.
+- A positive remaining quantity means a stored limit order is active.
+- Matching reduces remaining quantities.
+- Cancellation sets a stored order's quantity to zero.
 - Matching and display skip zero-quantity orders.
-- Filled and cancelled orders remain in the array.
-- Orders are lost when the program exits.
+- Compaction reclaims inactive records before limit-entry capacity checks.
+- Market orders execute immediately and never enter resting storage.
+- Unfilled market quantites are cancelled.
+- Completed trades remain in history when order slots are reclaimed.
+- Completed trades remain history when order slots are reclaimed.
+- Orders and trade history are lost when the program exits.
 
-Invalid input rejects the current action. End of input exits cleanly.
+Invalid input rejects the current acrtion. End of input exits cleanly.
 
 ## Project Status
 
-Phase 1 — CLI and Order Management is complete.
-Phase 2 — Order Book is complete.
+Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
 
-The CLI supports order entry, cancellation and organised
-price-time display, with best bid, best ask and spread.
-Automated tests and the final Phase 2 review passed.
+Phase 3 — Trade Matching Engine is undergoing final release review.
 
-Phase 3 — Trade Matching Engine is in progress.
-Matching regression tests, recorded executions, trade IDs
-and CLI trade history are implemented.
+Implemented features include recorded executions, unique trade IDs,
+inactive-slot reclamation, multiple instruments and market orders.
 
-Next: reclaim inactive order storage while preserving
-arrival priority.
+All seven automated suites and the manual integration checks passed.
+Documentation review and the v0.3.0 release remain.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -99,11 +107,11 @@ See [Project Plan](docs/project_plan.md) for progress and next steps.
 ### Market Orders
 
 - Market buy and sell entry with instrument and quantity selection
-- Immediate execution at the best avaiable resting limit prices
+- Immediate execution at the best available resting limit prices
 - Matching across multiple price levels
 - Unfilled quantities reported and cancelled
 - Market orders never stored in the resting order book
-- Accpeted market orders receive orderIDs
+- Accepted market orders receive unique order IDs
 - Safe matching stops when trade storage is full
 
 ### Trade Matching
@@ -188,8 +196,13 @@ make clean
 make test
 ```
 
-Runs automated cancellation, order-entry and order-book tests.
-Tests use C assertions, with scripted input for order entry.
+Runs seven automated suites covering cancellation and compaction,
+limit-order entry, order books, matching, trade recording,
+instrument definations and market-order entry.
+
+Tests use C assertions, with scripted input for order-entry tests.
+Display text and formatting are checked manually.
+
 
 ## Usage
 
@@ -215,32 +228,47 @@ Orders remain in memory until the program exits.
 
 ## Matching Rules
 
-Orders can trade when the buy limit price is at least
-the sell limit price.
+Orders match only within the same instrument and against the
+opposite side.
 
-- Incoming buys select the lowest compatible sell price.
-- Incoming sells select the highest compatible buy price.
+- Limit buys accept sell prices at or below their limit.
+- Limit sells accept buy prices at or above their limit.
+- Market orders have no incoming limit-price restriction.
+- Incoming buys select the lowest eligible sell price.
+- Incoming sells select the highest eligible buy price.
 - Equal prices use arrival priority.
-- Trades execute at the existing order's price.
+- Trades execute at the resting limit order's price.
 - Trade quantity is the smaller remaining quantity.
-- Unfilled quantities remain available for future trades.
-- Filled orders are hidden from the active order display.
+- Each execution is recorded before quantities change.
+- Unfilled limit quantities remain available for future trades.
+- Unfilled market quantities are cancelled.
+- Trade-capacity stops preserve completed executions.
 
-Original orders remain in arrival order for matching.
+Active resting orders retain their relative arrival order.
 The display sorts separate index lists: buys highest first
 and sells lowest first, preserving equal-price arrival priority.
 
 ## Example
 
-1. Add a sell order: price 1000, quantity 6.
-2. Add a buy order: price 1050, quantity 10.
-3. View the order book.
+Start a fresh program run.
+
+1. Choose option 2: add an AAPL limit sell at 1000 cents,
+   quantity 2.
+2. Choose option 2: add another AAPL limit sell at 1050 cents,
+   quantity 4.
+3. Choose option 6: place an AAPL market buy for quantity 5.
+   No price is requested.
+4. Choose option 3 and select AAPL to view its book.
+5. Choose option 5 to view trade history.
 
 Expected result:
 
-- A trade executes for 6 units at $10.00.
-- The sell order is filled.
-- The buy order remains with quantity 4 at its $10.50 limit.
+- Order ID 3 buys 2 units from order ID 1 at $10.00.
+- It buys another 3 units from order ID 2 at $10.50.
+- Both executions appear in trade history with unique trade IDs.
+- Sell order ID 2 remains active with quantity 1 at $10.50.
+- The market buy never appears in the resting order book.
+- Best ask is $10.50; best bid and spread are unavailable.
 
 ## Current Project Files
 
@@ -251,7 +279,7 @@ Expected result:
 | `engine/main.c` | CLI menu, operation dispatch and display workspaces |
 | `engine/order.c` | Order entry, cancellation and storage updates |
 | `engine/input.c` | Whole-number input validation |
-| `engine/matching_engine.c` | Limit-order matching and trade output |
+| `engine/matching_engine.c` | Limit and market matching with recorded executions |
 | `engine/order_book.c` | Collection, sorting, best-price queries, spread and organised display |
 | `engine/trade.c` | Trade recording and execution-history display |
 | `engine/instrument.c` | Instrument validation, symbol/name lookups and CLI selection |
@@ -260,7 +288,7 @@ Expected result:
 
 | File | Responsibility |
 |---|---|
-| `include/order.h` | Order structure, side enum and order-management declarations |
+| `include/order.h` | Order structure, side/type enums and order-management declarations |
 | `include/input.h` | Input result enum and validation declaration |
 | `include/matching_engine.h` | Matching function declaration |
 | `include/order_book.h` | Order-book function declarations |
@@ -271,13 +299,15 @@ Expected result:
 
 | File | Responsibility |
 |---|---|
-| `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 | `tests/test_order.c` | Cancellation tests |
 | `tests/test_order_entry.c` | Order-entry and validation tests |
 | `tests/test_order_book.c` | Collection, sorting, price-query and display-preservation assertions, plus visual display checks |
-| `tests/test_matching.c` | Limit-order matching and quantity-conservation tests |
+| `tests/test_matching.c` | Limit and market matching, execution records, priority and capacity tests |
 | `tests/test_trade.c` | Recorder capacity checks and history-preservation assertions |
 | `tests/test_instrument.c` | Instrument validation and symbol/name mapping tests |
+| `tests/test_market_order_entry.c` | Market entry, full order storage, capacity stops and rejected-input tests |
+| `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
+| `tests/input/market_orders.txt` | Scripted input for market-order entry tests |
 
 ### Documentation
 
@@ -340,8 +370,24 @@ Expected result:
 - Best-price and equal-price arrival priority
 - Quantity conservation and preserved order fields
 
-Execution prices and multi-trade sequence are currently
-checked visually; trade-record assertions are planned.
+Trade-record assertions verify execution prices, quantities,
+order IDs and execution sequence. Tests cover both limit and
+market orders, instrument isolation and trade-capacity stops.
+
+#### Instruments — tests/test_instrument.c
+
+- Accept all supported instrument IDs
+- Map IDs to the correct symbols and names
+- Reject unsupported IDs and return documented fallback text
+
+#### Market Order Entry — tests/test_market_order_entry.c
+
+- Execute with full resting-order storage
+- Consume one order ID per accepted market order
+- Keep market orders and cancelled remainders out of resting storage
+- Preserve completed executions when trade capacity stops matching
+- Reject zero and negative quantities without consuming IDs
+- Handle end-of-input without changing orders or trade counters
 
 #### Trade Recording - tests/test_trade.c
 
@@ -380,13 +426,12 @@ History text price formatting are checked visually.
 #### Build Verification
 
 - Clean rebuild of the CLI and test executables
-- Execution of all four automated test suites
+- Execution of all seven automated test suites
 - Launch and exit of the CLI
 
 ### Remaining Coverage
 
 - Comprehensive standalone input-validation tests
-- Automated execution-price and trade-sequence assertions using trade records
 - Automated assertions for display text and formatting
 
 ## Current Limitations

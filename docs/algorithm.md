@@ -2,77 +2,78 @@
 
 ## Implementation Status
 
-This document describes the current implementation.
+Phase 3 implementation and integration checks are complete.
+Documentation and release review are in progress.
 
-Basic CLI and order management belong to Phase 1.
-Order book organisation belongs to Phase 2.
-Trade matching belongs to Phase 3 and was implemented early.
+This document retains earlier algorithm designs to show development
+progress. Later sections extend or replace earlier descriptions:
+
+- Section 12 replaces the basic order display in Section 4.
+- Section 15 extends matching with trade recording and capacity checks.
+- Section 17 adds inactive-slot reclamation before limit entry.
+- Section 18 adds instrument selection and isolation to entry,
+  matching, collection, price queries and display.
+- Section 19 adds market orders and their remainder handling.
+
+Read the earlier designs together with these updates.
+Where descriptions differ, the later section defines current behaviour.
 
 Strict whole-line integer validation is implemented in read_int().
-Menu choices, prices and quantities use this shared function.
-Manual validation checks passed. Automated order-entry tests cover
-selected input-validation cases; standalone input tests remain planned.
-
+Standalone input-validation tests remain pending.
+Display text and formatting are checked manually.
 
 ## 1. Command-Line Menu
 
 ### Objective
 
-Allow users to choose an operation repeatedly until they exit
-or the input stream ends.
+Repeat the menu until the user exits or input ends.
 
 ### Input
 
 An integer menu choice:
 
-1. Add buy order
-2. Add sell order
+1. Add limit buy order
+2. Add limit sell order
 3. View order book
 4. Cancel order
 5. View trade history
-6. Exit
+6. Add market buy order
+7. Add market sell order
+8. Exit
 
 ### Output
 
-- The selected operation runs.
-- Invalid choices produce an error message.
-- Choice 5 ends the program.
-- End of input exits cleanly.
+- Run the selected operation.
+- Report invalid choices and return to the menu.
+- Exit cleanly on choice 8 or end-of-input.
 
 ### Algorithm
 
-1. Initialise the menu choice to zero.
-2. Repeat while the choice is not 6:
+1. Initialise order storage, trade history and ID counters.
+2. Repeat while the choice is not 8:
    a. Display the menu.
-   b. Call read_int with the allowed range 1 to 6.
-   c. If INPUT_END is returned, leave the loop.
-   d. If INPUT_INVALID is returned, display an error and repeat.
-   e. Otherwise, run the selected operation:
-      - 1: Call add_order with BUY.
-      - 2: Call add_order with SELL.
-      - 3: Display active orders.
-      - 4: Read a positive order ID and call cancel_order.
-      - 5: Call display_trade_history
-      - 6: Display the exit message.
-   f. If input ends during order entry or cancellation,
-      exit cleanly.
+   b. Read a whole-number choice from 1 to 8.
+   c. Exit if input ends.
+   d. Report invalid input and repeat.
+   e. Run the selected operation:
+      - 1 or 2: Select an instrument and call add_order.
+      - 3: Select an instrument and display its order book.
+      - 4: Read an order ID and call cancel_order.
+      - 5: Display trade history.
+      - 6 or 7: Select an instrument and call add_market_order.
+      - 8: Exit.
+   f. Exit cleanly if input ends at any operation's input prompt.
 3. Return success from main.
 
 ### Test Cases
 
-- Choices 1, 2 and 3 select their corresponding operations.
-- Choice 4 requests an order ID for cancellation.
-- Choice 5 displays trade history and returns to the menu.
-- Choice 6 exits.
-- Choices 0 and 9 produce an invalid-choice message.
-- Alphabetic input produces an error and returns to the menu.
-- End of input exits cleanly.
-- Reject mixed input such as 1abc.
-- Reject decimal input such as 1.5.
-- Reject blank lines and out-of-range choices.
-- Reject extremely large numbers.
-- Accept surrounding whitespace.
-
+- All eight choices select the expected operation.
+- Choices 0 and 9 are rejected.
+- Invalid integer input returns to the menu.
+- Invalid instrument selections reject the current action.
+- Market entry requests quantity without requesting a price.
+- Choice 8 exits.
+- End-of-input exits cleanly at menu and operation prompts.
 
 ## 2. Add a Buy or Sell Limit Order
 

@@ -731,3 +731,25 @@ without storing unfilled remainders.
 
 Complete Phase 3 Milesonte 6: integration and verification.
 Then review documentation and preapre the v0.3.0 release.
+
+## 15 December 2026 — Phase 3 Integration Verification
+
+### Automated Checks
+
+- Clean build and all seven test suites passed.
+- Capacity tests verified limit rejection, slot reclamation,
+  market entry with full order storage and safe trade-capacity stops.
+- Assertions checked quantities, IDs, trade records and state preservation.
+
+### Manual CLI Checks
+
+- Combined limit entry, market execution, cancellation and compaction.
+- Checked instrument-specific books and market summaries.
+- Confirmed trade history survived cancellation and compaction.
+- Confirmed rejected market quantity did not consume an order ID.
+- Checked clean exits at market instrument and quantity prompts.
+- Reviewed displayed messages and formatting visually.
+
+### Next Steps
+
+Complete the Phase 3 documentation and release review.

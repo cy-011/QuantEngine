@@ -21,13 +21,16 @@ real-money trades or connect to brokerage accounts.
 
 ## Current Status
 
-Phases 1 and 2 are complete, with release tags v0.1.0 and v0.2.0.
+Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
 
-The engine supports order entry, cancellation, price-time matching,
-organised order-book display, best bid, best ask and spread.
+Phase 3 Milestones 1–6 are complete. The engine supports trade
+recording, inactive-slot reclamation, multiple instruments,
+limit orders and immediate market orders.
 
-Phase 3 — Trade Matching Engine is next. Basic matching is already
-implemented; the remaining Phase 3 requirements are listed below.
+All seven automated suites and manual integration checks passed.
+
+Milestone 7 is in progress: finish documentation review,
+commit the release checkpoint and create the v0.3.0 tag.
 
 ## Phase 1 — CLI and Order Management
 
@@ -441,24 +444,24 @@ Create new files only when their milestone begins.
 
 ### Milestone 6 — Integration and Verification
 
-- [ ] Run all automated suites through make test.
-- [ ] Check order entry, cancellation and organised display.
-- [ ] Check per-instrument best bid, ask and spread.
-- [ ] Check trade history after fills, cancellation and compaction.
-- [ ] Verify limit and market order capacity behaviour.
-- [ ] Verify rejected input preserves relevant state.
-- [ ] Check clean exits at all new input prompts.
-- [ ] Run make clean, make and make test.
-- [ ] Complete manual CLI scenarios.
-- [ ] Record which checks are automated and which are visual.
+- [x] Run all automated suites through make test.
+- [x] Check order entry, cancellation and organised display.
+- [x] Check per-instrument best bid, ask and spread.
+- [x] Check trade history after fills, cancellation and compaction.
+- [x] Verify limit and market order capacity behaviour.
+- [x] Verify rejected input preserves relevant state.
+- [x] Check clean exits at all new input prompts.
+- [x] Run make clean, make and make test.
+- [x] Complete manual CLI scenarios.
+- [x] Record which checks are automated and which are visual.
 
 ### Milestone 7 — Documentation and Release
 
-- [ ] Update README features, commands, examples and file descriptions.
-- [ ] Update the simplified architecture overview.
-- [ ] Update algorithm documentation.
-- [ ] Update the development log and current limitations.
-- [ ] Review every Phase 3 requirement.
+- [x] Update README features, commands, examples and file descriptions.
+- [x] Update the simplified architecture overview.
+- [x] Update algorithm documentation.
+- [x] Update the development log and current limitations.
+- [x] Review every Phase 3 requirement.
 - [ ] Commit and push the completed implementation.
 - [ ] Create and push annotated tag v0.3.0 after checks pass.
 - [ ] Record completion of the release tag.
@@ -516,30 +519,31 @@ Dates are flexible around university commitments.
 - Filled and cancelled orders have no separate explicit status.
 - Trade history is stored in memory and lost when the program exits.
 - Trade storage is limited to 1000 executions per run.
-- Only limit orders are supported.
+- Only limit and market orders are supported.
+- Market orders cancel any quantity that cannot execute immediately.
 - Instruments are limited to a fixed list: AAPL, MSFT and GOOGL.
 - All instrument prices use simulated USD values.
 - Exhausted trade storage prevents further executions.
 - Standalone input-validation tests remain pending.
 - Display text and formatting are checked visually.
-- No performance benchmarks have been measu
+- No performance benchmarks have been measured.
 
 ## Next Steps
 
-Phases 1 and 2 are complete and tagged v0.1.0 and v0.2.0.
+Phase 3 implementation and integration verification are complete.
+The v0.3.0 release review is in progress.
 
-Proceed through Phase 3 in this order:
+Remaining steps:
 
-1. Document and automate tests for existing limit-order matching.
-2. Add trade records, trade IDs and capacity handling.
-3. Reclaim inactive order slots while preserving arrival priority.
-4. Support multiple instruments with isolated matching and queries.
-5. Add market orders and explicit unfilled-remainder handling.
-6. Complete integration checks and update documentation.
-7. Review Phase 3 and create v0.3.0 after required checks pass.
+1. Finish checking documentation against the implementation.
+2. Review every Phase 3 requirement.
+3. Run the final clean build and all seven test suites.
+4. Commit and push the release checkpoint.
+5. Create and push the annotated v0.3.0 tag.
+6. Confirm the tag points to the reviewed commit.
 
-Follow the detailed Phase 3 milestones above.
-Update progress only after implementation and verification.
+After release, begin Phase 4 planning: market simulation and
+selective C++ integration.
 
 ## Development Workflow
 
