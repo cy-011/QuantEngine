@@ -1,10 +1,14 @@
 import unittest
 import random
+import csv
+import tempfile
+from pathlib import Path
 
 from simulator.market_simulator import (
     MAX_INT,
     generate_events,
     validate_config,
+    write_events_csv
 )
 
 
@@ -129,7 +133,60 @@ class TestEventGeneration(unittest.TestCase):
 
         # Our dedicated generator must leave global state unchanged.
         self.assertEqual(random.getstate(), original_state)
-     
+
+
+class TestCsvExport(unittest.TestCase):
+    def test_csv_contents(self):
+        events = generate_events(event_count = 5)
+
+        # TempporaryDirectory creates a folder and cleans it up afterwards.
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "events.csv"
+
+            write_events_csv(events, output_path)
+
+            with open(
+                output_path, "r", newline="", encoding="utf-8"
+            ) as csv_file:
+                reader = csv.DictReader(csv_file)
+
+                self.assertEqual(
+                    reader.fieldnames,
+                    [
+                        "event_id",
+                        "instrument_id",
+                        "side",
+                        "order_type",
+                        "price_cents",
+                        "quantity"
+                    ]
+                )
+
+                rows = list(reader)
+
+            # CSV values are read as strings.
+            expected_rows = [
+                {key: str(value) for key, value in event.items()}
+                for event in events
+            ]
+
+            self.assertEqual(rows, expected_rows)
+
+    def test_existing_file_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "events.csv"
+            output_path.write_text("Keep this content.\n", encoding="utf-8")
+
+            events = generate_events(event_count = 5)
+
+            # Exclusive creation must reject an existing file.
+            with self.assertRaises(FileExistsError):
+                write_events_csv(events, output_path)
+
+            self.assertEqual(
+                output_path.read_text(encoding="utf-8"),
+                "Keep this content.\n"
+            )
 
 if __name__ == "__main__":
     unittest.main()
