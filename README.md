@@ -189,19 +189,84 @@ Remove the compiled CLI and test executables:
 make clean
 ```
 
-## Run Tests
+## Python Market Event Simulator
+
+Requires Python 3.9 or newer. Uses only the Python standard library.
+
+Generate synthetic order events:
+
+```sh
+python3 simulator/market_simulator.py \
+    --event-count 100 \
+    --seed 42 \
+    --output events.csv
+```
+
+The output path must not already exist. Relative paths are resolved
+from the directory where the command is run.
+
+View all options:
+
+```sh
+python3 simulator/market_simulator.py --help
+```
+
+### Configuration
+
+| Option | Default | Meaning |
+|---|---:|---|
+| `--event-count` | 100 | Number of events, from 1 to 10000 |
+| `--seed` | 42 | Seed used for repeatable generation |
+| `--min-price` | 900 | Minimum limit price in cents |
+| `--max-price` | 1100 | Maximum limit price in cents |
+| `--min-quantity` | 1 | Minimum order quantity |
+| `--max-quantity` | 10 | Maximum order quantity |
+| `--output` | Required | New CSV output path |
+
+Price and quantity ranges include both endpoints.
+Market events use zero for their unused price field.
+
+The generator selects AAPL, MSFT or GOOGL, and BUY or SELL.
+Each event has an 80% chance of being LIMIT and a 20% chance
+of being MARKET. Small samples may not contain every type.
+
+### CSV Format
+
+```text
+event_id,instrument_id,side,order_type,price_cents,quantity
+```
+
+Instrument IDs are 1 for AAPL, 2 for MSFT and 3 for GOOGL.
+Event IDs describe file order; the C engine assigns order and trade IDs.
+
+The same configuration and seed reproduce the event sequence within
+the supported Python version. These events are synthetic test inputs.
+
+Phase 4A exports events only. Replaying them through the C engine
+is planned for Phase 4B.
+
+Run all C and Python tests:
 
 ```sh
 make test
 ```
 
-Runs seven automated suites covering cancellation and compaction,
-limit-order entry, order books, matching, trade recording,
-instrument definations and market-order entry.
+This runs seven C test suites and 18 Python simulator tests.
 
-Tests use C assertions, with scripted input for order-entry tests.
-Display text and formatting are checked manually.
+Run only the Python simulator tests:
 
+```sh
+make test-python
+```
+
+The C tests cover order management, matching, trade recording,
+instruments, order books and market-order entry.
+
+The Python tests cover configuration validation, event generation,
+repeatability, CSV contents, overwrite protection and CLI behaviour.
+
+Tests use assertions and temporary files where appropriate.
+Display text and formatting are also checked manually.
 
 ## Usage
 
@@ -271,6 +336,12 @@ Expected result:
 
 ## Current Project Files
 
+### Simulator
+
+| File | Responsibility |
+|---|---|
+| `simulator/market_simulator.py` | Generate repeatable synthetic order events and export CSV |
+
 ### Engine
 
 | File | Responsibility |
@@ -307,6 +378,7 @@ Expected result:
 | `tests/test_market_order_entry.c` | Market entry, full order storage, capacity stops and rejected-input tests |
 | `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 | `tests/input/market_orders.txt` | Scripted input for market-order entry tests |
+| `tests/test_market_simulator.py` | Python configuration, generation, CSV export and CLI tests |
 
 ### Documentation
 

@@ -783,3 +783,32 @@ The annotated v0.3.0 tag and remote verification remain pending.
 - Confirmed the remote tag and clean working tree.
 - Phase 3 is complete.
 - Next: Phase 4 requirements and design.
+
+## Session 1 — Python Market Event Simulator
+
+### Objective
+
+Generate repeatable synthetic order events for later replay
+through the C matching engine.
+
+### Changes
+
+- Added configuration validation and seeded event generation.
+- Supported AAPL, MSFT and GOOGL, with limit and market events.
+- Added CSV export that refuses to overwrite existing files.
+- Added command-line options and readable error messages.
+- Connected Python tests to the Makefile.
+- Documented simulator usage and the CSV format.
+
+### Verification
+
+- All 18 Python tests passed.
+- Existing seven C suites passed through make test.
+- Checked CLI generation, invalid settings, missing output
+  and overwrite protection manually.
+- Confirmed repeated generation with the same seed.
+- CSV contents and existing-file preservation are tested automatically.
+
+### Next Steps
+
+Define Phase 4B: replay generated events through the C engine.

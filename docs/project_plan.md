@@ -460,9 +460,9 @@ Create new files only when their milestone begins.
 - [x] Update algorithm documentation.
 - [x] Update the development log and current limitations.
 - [x] Review every Phase 3 requirement.
-- [ ] Commit and push the completed implementation.
-- [ ] Create and push annotated tag v0.3.0 after checks pass.
-- [ ] Record completion of the release tag.
+- [x] Commit and push the completed implementation.
+- [x] Create and push annotated tag v0.3.0 after checks pass.
+- [x] Record completion of the release tag.
 
 ### Completion Criteria
 
@@ -573,10 +573,10 @@ event_id,instrument_id,side,order_type,price_cents,quantity
 ### Milestones
 
 - [x] Define configuration defaults and validation rules.
-- [ ] Document the event-generation algorithm.
-- [ ] Implement generation and CSV export.
-- [ ] Test event validity, repeatability and invalid configuration.
-- [ ] Add a small example and usage instructions.
+- [x] Document the event-generation algorithm.
+- [x] Implement generation and CSV export.
+- [x] Test event validity, repeatability and invalid configuration.
+- [x] Add a small example and usage instructions.
 - [ ] Review, commit and push the simulator checkpoint.
 
 ### Completion Criteria

@@ -1469,5 +1469,12 @@ event_id,instruent_id,side,order_type,price_cents,quantity
 
 ### Implementation Status
 
-Planned. Implement validation and generation before CSV export
-and command-line integration.
+Implemented configuration validation, seeded event generation,
+CSV export and command-line options.
+
+All 18 Python tests pass, covering valid and invalid settings,
+event values, repeatability, global random-state preservation,
+CSV contents, overwrite protection and CLI behaviour.
+
+make test runs the seven C suites and the Python simulator tests.
+CSV replay through the C engine remains Phase 4B work.

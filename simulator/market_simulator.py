@@ -1,6 +1,8 @@
 """Generate simulated order events for QuantEngine."""
 import random
 import csv
+import argparse
+import sys
 
 MAX_INT = 2147483647
 
@@ -89,6 +91,7 @@ def generate_events(
 
     return events
 
+
 def write_events_csv(events, output_path):
     """Write generated events to a new CSV file without overwriting."""
     fieldnames = [
@@ -107,8 +110,99 @@ def write_events_csv(events, output_path):
         writer.writeheader()
         writer.writerows(events)  
 
+
+def build_argument_parser():
+    """Define the simulator's command-line options."""
+    parser = argparse.ArgumentParser(
+        description = "Generate repeatable simulated orders for QuantEngine."
+    )
+
+    parser.add_argument(
+        "--event-count",
+        type = int,
+        default = 100,
+        help = "Number of events, from 1 to 10000 (default: 100)."
+    )
+
+    parser.add_argument(
+            "--seed",
+            type = int,
+            default = 42,
+            help = "Random seed, from 0 to 2147483647 (default: 42)."
+    )
+
+    parser.add_argument(
+            "--min-price",
+            type = int,
+            default = 900,
+            help = "Minimum limit price in cents (default: 900)."
+    )
+
+    parser.add_argument(
+            "--max-price",
+            type = int,
+            default = 1100,
+            help = "Maximum limit price in cents (default: 1100)."
+    )
+
+    parser.add_argument(
+            "--min-quantity",
+            type = int,
+            default = 1,
+            help = "Minimum quantity (default: 1)."
+    )
+
+    parser.add_argument(
+            "--max-quantity",
+            type = int,
+            default = 10,
+            help = "Maximum quantity (default: 10)."
+    )
+
+    parser.add_argument(
+        "--output",
+        required = True,
+        help = "New output CSV path; existing file are not overwritten."
+    )
+
+    return parser
+
+
+def main():
+    """Read options, generate events and export them."""
+    parser = build_argument_parser()
+    args = parser.parse_args()
+
+    try:
+        # Generation validates every setting before any file is opened.
+        events = generate_events(
+            event_count = args.event_count,
+            seed = args.seed,
+            min_price = args.min_price,
+            max_price = args.max_price,
+            min_quantity = args.min_quantity,
+            max_quantity = args.max_quantity,
+        )
+
+        write_events_csv(events, args.output)
+
+    except ValueError as error:
+        print(f"Invalid configuration: {error}", file = sys.stderr)
+        return 1
+
+    except FileExistsError:
+        print(
+            f"Output already exists: {args.output}. Choose a new path.",
+            file = sys.stderr
+        )
+        return 1
+
+    except OSError as error:
+        print(f"Could not write output: {error}", file = sys.stderr)
+        return 1
+
+    print(f"Wrote {len(events)} events to {args.output}")
+    return 0
+
 if __name__ == "__main__":
-    # Temporary export check before adding command-line options.
-    events = generate_events(event_count=5)
-    write_events_csv(events, "sample_events.csv")
-    print(f"Wrote {len(events)} events to sample_events.csv")
+    sys.exit(main())

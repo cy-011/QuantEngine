@@ -3,6 +3,8 @@ import random
 import csv
 import tempfile
 from pathlib import Path
+import subprocess
+import sys
 
 from simulator.market_simulator import (
     MAX_INT,
@@ -25,7 +27,7 @@ class TestConfiguration(unittest.TestCase):
             min_price = 1,
             max_price = 1,
             min_quantity = 1,
-            max_quantity = 1 
+            max_quantity = 1
         )
 
         validate_config(
@@ -187,6 +189,78 @@ class TestCsvExport(unittest.TestCase):
                 output_path.read_text(encoding="utf-8"),
                 "Keep this content.\n"
             )
+
+
+class TestCommandLine(unittest.TestCase):
+    def run_simulator(self, *arguments):
+        # Use the same Python interpreter that is running these tests.
+        script = (
+            Path(__file__).resolve().parents[1]
+            / "simulator"
+            / "market_simulator.py"
+        )
+
+        return subprocess.run(
+            [sys.executable, str(script), *arguments],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_cli_creates_csv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "events.csv"
+
+            result = self.run_simulator(
+                "--event-count", "5",
+                "--seed", "42",
+                "--output", str(output_path),
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            with open(
+                output_path, "r", newline="", encoding="utf-8"
+            ) as csv_file:
+                rows = list(csv.DictReader(csv_file))
+
+            self.assertEqual(len(rows), 5)
+            self.assertIn("Wrote 5 events", result.stdout)
+
+    def test_cli_rejects_invalid_configuration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "invalid.csv"
+
+            result = self.run_simulator(
+                "--event-count", "0",
+                "--output", str(output_path),
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Invalid configuration:", result.stderr)
+            self.assertFalse(output_path.exists())
+
+    def test_cli_preserves_existing_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "existing.csv"
+            output_path.write_text("Keep this.\n", encoding="utf-8")
+
+            result = self.run_simulator(
+                "--output", str(output_path),
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Output already exists:", result.stderr)
+            self.assertEqual(
+                output_path.read_text(encoding="utf-8"),
+                "Keep this.\n",
+            )
+
+    def test_cli_requires_output(self):
+        result = self.run_simulator("--event-count", "5")
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--output", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
