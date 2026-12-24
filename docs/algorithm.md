@@ -1408,3 +1408,66 @@ instrument isolation, unavailable market summaries, invalid input
 and clean exit at the market quantity prompt.
 
 Existing limit-order tests continue to pass.
+
+## 20. Generate Simulated Market Events
+
+### Objective
+
+Generate a repeatable sequence of valid simulated order events
+and export them to CSV.
+
+### Inputs
+
+- Event count and random seed.
+- Minimum and maximum prices in integer cents.
+- Minimum and maximum quantities.
+- Output CSV path.
+
+### Outputs
+
+A CSV file with these column:
+
+event_id,instruent_id,side,order_type,price_cents,quantity
+
+### Algorithm
+
+1. Validate all configuration values before writing a file.
+2. Create a dedicated random-number generator using the seed.
+3. Create an empty event list.
+4. For each event ID from 1 through the event count:
+   a. Select a supported instrument.
+   b. Select BUY or SELL.
+   c. Select LIMIT with 80% probability, otherwise MARKET
+   d. For LIMIT, generate a price within the inclusive price bounds.
+   e. For MARKET, set the unused price field to zero.
+   f. Generate quantity within the inclusive quantity bounds.
+   g. Add the complete event to the list.
+5. Open the output path for exclusion creation.
+6. Write the CSV header and events in generation order.
+7. Close the file and report the number of events written.
+8. Report validation or file-writing errors clearly.
+
+### Preservation Rules
+
+- Do not overwrite an existing output file.
+- Invalid configuration must not create an output file.
+- Do not modify the global random-number generator,
+- Preserve generated event order during export.
+- DO not assign engine order IDs or trade IDs.
+
+### Test Cases
+
+- Correct event count and sequential event IDs.
+- Supported instruments, sides and order types.
+- Limit prices and quantities within inclusive bounds.
+- Market price fields equal zero.
+- Same configuration and seed produce identical events.
+- Equal minimum and maximum bounds work.
+- Invalid configuration is rejected.
+- CSV headers and values match the generated events.
+- Existing output files remain unchanged.
+
+### Implementation Status
+
+Planned. Implement validation and generation before CSV export
+and command-line integration.

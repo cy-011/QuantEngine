@@ -486,6 +486,112 @@ strategy execution and backtesting remain later-phase work.
 
 Performance optimisation will follow measured needs.
 
+## Phase 4A - Python Market Event Generation
+
+### Objective
+
+Generate repeatable simulated order events in python for later
+replay through the C matching engine.
+
+### Scope
+
+- Use Python's standard library.
+- Support AAPL, MSFT and GOOGL.
+- Generate limit buys, limit sells, market buys and market sells.
+- Configure event count and random seed.
+- Keep prices and quantities within documented positive bounds.
+- Store prcies as integer cents.
+- Use zero as the unused price field for market events.
+- Export events to CSV in generation order.
+- Generate the same event from the same configuration and seed
+  within the supported Python version.
+- Keep event generation seperate from matching.
+
+### Configuration
+
+| Setting | Default | Allowed values |
+|---|---:|---|
+| Event count | 100 | Integer from 1 to 10000 |
+| Random seed | 42 | Integer from 0 to 2147483647 |
+| Minimum limit price | 900 | Integer from 1 to 2147483647 |
+| Maximum limit price | 1100 | At least the minimum price; at most 2147483647 |
+| Minimum quantity | 1 | Integer from 1 to 2147483647 |
+| Maximum quantity | 10 | At least the minimum quantity; at most 2147483647 |
+
+Prices use integer cents. These initial price bounds apply to
+all instruments and represent synthetic test values.
+
+The output CSV path must be supplied explicitly.
+
+### Generation Rules
+
+- Use a dedicated random-number generator initialized with the seed.
+- Select each supported instrument with equal probability.
+- Select BUY or SELL with equal probability.
+- Generate LIMIT events with 80% probability and MARKET events
+  with 20% probability.
+- Select limit prices and quantities from inclusive integer ranges.
+- Assign zero to market-event price fields.
+- Number events sequentially from 1.
+- Generate events without consulting the order book.
+
+The configured event count does not guarantee that every instrument
+or order type appears, or that any trades will occur.
+
+### Validation Rules
+
+- Validate all configuration before creating or changing an output file.
+- Reject values outside the documented ranges.
+- Reject minimum values greater than their corresponding maximum.
+- Reject an output path that already exists to prevent accidental replacement.
+- Report file-writing failures clearly.
+- Generated events must fit the C engine's existing signed 32-bit
+  integer input range.
+
+### Capacity Expectations
+
+The simulator may generate more events than the engine can accept.
+
+The current engine has 100 resting-order slots and 1000 trade slots.
+Phase 4B must report capacity rejections and stops explicitly.
+Phase 4A does not increase these capacities.
+
+### Event Format
+
+CSV column:
+
+event_id,instrument_id,side,order_type,price_cents,quantity
+
+- event_id starts at 1 and increases in file order.
+- Event IDs identify simulator events, not engine orders or trades.
+- instrument_id uses the engine's existing instrument IDs.
+- side is BUY or SELL.
+- order_type is LIMIT or MARKET.
+- LIMIT prices and all quantities must be positive.
+- MARKET price_cents must be zero.
+
+### Milestones
+
+- [x] Define configuration defaults and validation rules.
+- [ ] Document the event-generation algorithm.
+- [ ] Implement generation and CSV export.
+- [ ] Test event validity, repeatability and invalid configuration.
+- [ ] Add a small example and usage instructions.
+- [ ] Review, commit and push the simulator checkpoint.
+
+### Completion Criteria
+
+A documented Python command produces a valid, repeatable CSV
+event file, with automated tests passing.
+
+### Next Stage
+
+Phase 4B will add a machine-readable replay interface to the C
+engine and connect the generated events to it.
+
+Cancellation events, realistic market modelling and selective
+C++ integration will be scoped separately.
+
 ## Remaining Roadmap
 
 The finalised master roadmap defines the detailed requirements

@@ -1,62 +1,10 @@
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
-
-# Compiled program
+# macOS generated files
 .DS_Store
+
+# QuantEngine executable
 /quantengine
+
+# Compiled test executables
 /test_order
 /test_order_entry
 /test_order_book
@@ -64,3 +12,31 @@ dkms.conf
 /test_trade
 /test_instrument
 /test_market_order_entry
+
+# C/C++ build files
+/build/
+*.o
+*.obj
+*.d
+*.gch
+*.pch
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Debug information
+*.dSYM/
+*.dwo
+*.pdb
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Python virtual environments
+.venv/
+venv/
