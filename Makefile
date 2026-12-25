@@ -32,6 +32,9 @@ INSTRUMENT_TEST_HEADERS = include/instrument.h include/input.h
 MARKET_ENTRY_TEST_TARGET = test_market_order_entry
 MARKET_ENTRY_TEST_SOURCES = tests/test_market_order_entry.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
 
+SUBMIT_TEST_TARGET = test_submit_order
+SUBMIT_TEST_SOURCES = tests/test_submit_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
+
 .PHONY: all run clean test test-python
 
 all: $(TARGET)
@@ -63,7 +66,10 @@ $(INSTRUMENT_TEST_TARGET): $(INSTRUMENT_TEST_SOURCES) $(INSTRUMENT_TEST_HEADERS)
 $(MARKET_ENTRY_TEST_TARGET): $(MARKET_ENTRY_TEST_SOURCES) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(MARKET_ENTRY_TEST_SOURCES) -o $(MARKET_ENTRY_TEST_TARGET)
 
-test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) $(MAKE) test-python
+$(SUBMIT_TEST_TARGET): $(SUBMIT_TEST_SOURCES) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SUBMIT_TEST_SOURCES) -o $(SUBMIT_TEST_TARGET)
+
+test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) $(MAKE) test-python $(SUBMIT_TEST_TARGET)
 	./$(TEST_TARGET)
 	./$(ENTRY_TEST_TARGET) < tests/input/valid_buy.txt
 	./$(BOOK_TEST_TARGET)
@@ -71,9 +77,10 @@ test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGE
 	./$(TRADE_TEST_TARGET)
 	./$(INSTRUMENT_TEST_TARGET)
 	./$(MARKET_ENTRY_TEST_TARGET) < tests/input/market_orders.txt
+	./$(SUBMIT_TEST_TARGET)
 
 test-python:
 	$(PYTHON) -m unittest discover -s tests -p "test_market_simulator.py" -v
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) $(SUBMIT_TEST_TARGET)

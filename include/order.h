@@ -27,6 +27,45 @@ typedef struct {
     int quantity;          // Remaining quantity available to trade.
 } Order;
 
+// Overall outcome of submitting an order.
+typedef enum{
+    SUBMIT_ACCEPTED,
+    SUBMIT_INVALID,
+    SUBMIT_ORDER_CAPACITY
+} SubmitStatus;
+
+// Describe the outcome without requiring the caller to inspect storage.
+typedef struct {
+    SubmitStatus status;
+
+    int order_id;            // Assigned ID; zero when rejected
+    int requested_quantity;  // Valid requested quantity; zero if invalid.
+    int filled_quantity;     // Quantity executed successfully.
+    int resting_quantity;    // Unfilled limit quantity stored in the book.
+    int cancelled_quantity;  // Unfilled market quantity discarded.
+
+    int trade_capacity_stop; // 1 if trade storage blocked an execution.
+} SubmitResult;
+
+// Submit supplied values without reading keyboard input.
+// Return acceptance, quantities and capacity-stop information.
+// Invalid values must nto change engine state.
+SubmitResult submit_order(
+    OrderSide side,
+    OrderType order_type,
+    int instrument_id,
+    int price_cents,
+    int quantity,
+    Order orders[],
+    int capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+);
+
 // Read, match and store a buy or sell limit order.
 // Record each execution before changing order quantities.
 // Preserve any unfilled remainder if trade storage becomes full.

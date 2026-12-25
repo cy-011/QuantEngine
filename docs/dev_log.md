@@ -812,3 +812,22 @@ through the C matching engine.
 ### Next Steps
 
 Define Phase 4B: replay generated events through the C engine.
+
+## Session 2 - Shared Order Submission
+
+### Changes
+
+- Added structured order-submission results.
+- Implemented submission without keyboard input.
+- Connected limit and market CLI entry to share submisison.
+- Added submission tests to make test.
+
+### Verification
+
+- All eight C suites and 18 Python tests passed.
+- Git whitespace checks passed.
+- Manual CLI matching, remainder and history checks passed.
+
+### Next Steps
+
+Design and implement CSV parsing and complete-file validation.

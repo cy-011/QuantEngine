@@ -12,6 +12,7 @@
 /test_trade
 /test_instrument
 /test_market_order_entry
+/test_submit_order
 
 # C/C++ build files
 /build/

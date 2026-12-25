@@ -577,7 +577,7 @@ event_id,instrument_id,side,order_type,price_cents,quantity
 - [x] Implement generation and CSV export.
 - [x] Test event validity, repeatability and invalid configuration.
 - [x] Add a small example and usage instructions.
-- [ ] Review, commit and push the simulator checkpoint.
+- [x] Review, commit and push the simulator checkpoint.
 
 ### Completion Criteria
 
@@ -591,6 +591,107 @@ engine and connect the generated events to it.
 
 Cancellation events, realistic market modelling and selective
 C++ integration will be scoped separately.
+
+## Phase 4B - Replay Events Through the C Engine
+
+### Objective
+
+Read generated CSV events and submit them to the C matching engine
+without interactive input.
+
+### Interface
+
+- Keep the existing interactive CLI.
+- Add a replay mode: .quantengine --replay events.csv
+- Start each replay with empty order storage and trade history.
+- Process validated events in file order.
+- Use the existing matching rules, instruments and capacities.
+
+### Input Format
+
+Require this exact header:
+
+event_id,instrument_id,side,order_type,price_cents,quantity
+
+- Accept files containing 1 to 10000 events.
+- Require event IDs to start at 1 and increase consecutively.
+- Accept instrument IDs 1, 2 and 3.
+- Accept uppercase BUY or SELL.
+- Accept uppercase LIMIT or MARKET.
+- Require positive limit prices and quantities within the
+  supported signed 32-bit integer range.
+- Require market price fields to be zero.
+- Accept LF and CRLF line endings.
+- Accept a final row without a newline.
+- Reject blank rows, missing or extra fields and invalid values.
+
+This initial reader supports the generator's simple CSV format.
+Quotes fields, embeded commas and ebedded newlines are unsupported
+and must be rejected clearly.
+
+### Validation and Failure Behaviour
+- Read and validate the complete file before executing any events.
+- Reject an invalid file without submitting any orders.
+- Report the line number and reason for invalid input.
+- Reject files exceeding the event limit.
+- Report file-access and read failures clearly.
+
+### Shared Order Submission
+
+- Seperate order submission from interactive input.
+- Accept validated side, type, instrument, price and quantity.
+- Use the same submission logic for CLI and replay orders.
+- Return structured results for acceptance and capacity outcomes.
+- Preserve existing limit-order and market-order behaviour.
+- Keep the existing automated suites passing.
+
+### IDs and Capacity
+
+- Event IDs identify input rows.
+- The engine assigns order IDs only to accepted orders.
+- Trade IDs identify recorded executions.
+- Reclaim inactive slots before limit-order capacity checks.
+- Reject limit orders before matching if active storage is full.
+- Allow market orders without a free resting-order slot.
+- Preserve completed trades when trade storage fills.
+- Retain limit remainders and cancel market remainders.
+- Continue to later valid events after capacity rejection or stops.
+- Do not silently discard events or increase storage capacities.
+
+### Results
+
+- Report each event ID and its acceptance or rejection.
+- Report assigned order IDs for accepted events.
+- Report filled, resting and cancelled quantities as applicable.
+- Identify capacity rejections and matching stops.
+- Print totals for processed, accepted and rejected events,
+  recorded trades and capacity stops.
+
+Exit codes:
+
+- 0: Replay completed without capacity rejections or stops.
+- 1: Input, file-access or validation failure.
+- 2: Replay completed with capacity rejections or stops.
+
+### Milestones
+
+- [x] Document shared submission inputs, outputs and algorithms.
+- [x] Implement and test submission without interactive input.
+- [x] Adapt the existing CLI to shared submission.
+- [ ] Implement and test CSV parsing and complete-file validation.
+- [ ] Add replay mode and result reporting.
+- [ ] Test known scenarios with exact expected trades.
+- [ ] Test invalid files cause no executions.
+- [ ] Test capacities, IDs, instrument isolation and repeatability.
+- [ ] Replay a Python-generated file through the C engine.
+- [ ] Update documentation and record verification results.
+- [ ] Review, commit and push the integration checkpoint.
+
+### Completion Criteria
+
+A generated CSV can be replayed through the C engine with
+repeatable results, clear failures and tested capacity behaviour.
+The interactive CLI and existing tests continue to work.
 
 ## Remaining Roadmap
 

@@ -1478,3 +1478,81 @@ CSV contents, overwrite protection and CLI behaviour.
 
 make test runs the seven C suites and the Python simulator tests.
 CSV replay through the C engine remains Phase 4B work.
+
+## 21. Submit an Order Without Interactive Input
+
+### Objective
+
+Submit an order using supplied values so the CLI and CSV replay
+can share validation, matchingand storage logic.
+
+### Inputs
+
+- Order side, type and instrument ID.
+- Price in integer cents and requested quantity.
+- Order storage, capacity, count and next order ID.
+- Trade storage, capacity, count and next trade ID.
+
+### Output
+
+A SubmitResult containing:
+
+- Acceptance or rejection status.
+- Assigned order ID, or zero when rejected,.
+- Requested, filled, resting and cancelled quantites.
+- Whether trade capacity blocked an execution.
+
+### Algorithm
+
+1. Initialise the result fields to zero and status to SUBMIT_INVALID.
+2. Validate side, type, instrument, quantity and price:
+   - Side must be BUY or SELL.
+   - Type must be ORDER_LIMIT or ORDER_MARKET.
+   - Instrument must be supported.
+   - Quantity msut be positive.
+   - LIMIT price must be positive.
+   - MARKET price must be zero.
+3. If validation fails, return without changing engine state.
+4. Store the valid requested quantity in the result.
+5. For a limit order:
+   a. Compact inactive order records.
+   b. If order storage is full, return SUBMIT_ORDER_CAPACITY.
+      Do not match or consume an order ID.
+6. Construct the incoming order using the next available order ID.
+7. Call the existing matcher.
+8. Calculate filled quantity from requested minus remaining quantity.
+9. Record whether matching stopped because trade storage was full.
+10. For a limit order, append the order with its remaining quantity
+    and update the storage order count.
+11. For a market order, report the remaining quantity as cancelled
+    do not append the order.
+12. Advance the order-ID counter once.
+13. Return SUBMIT_ACCEPTED and the assigned order ID.
+
+### Preservation Rules
+
+- Invalid input changes no orders, trades or counters.
+- Full active order storage rejects limit orders before matching.
+- Compaction may remove inactive records during a capacity check.
+- Market submission does not require a free order-storage slot.
+- Record executions before changing quantities.
+- Preserve completed trades after a capacity stop.
+- Accepted quantities satisfy:
+  requested = filled + resting + cancelled.
+- Rejected orders have assigned order ID zero.
+- The function does not read keyboard input.
+- Existing matcher trade messages remain for now; callers handle
+  acceptance, rejection and quantity-summary messages.
+
+### Implementation Status
+
+Implemented submit_order() and structured submission results.
+Both interactive entry functions now use shared submission.
+
+Tests cover resting limit orders, partial fills, market remainder
+cancellation, invalid-state preservation, slot reclamation and
+trade-capacity stops.
+
+All eight C suites and 18 Python tests pass.
+A manual CLI check confirmed matching, market cancellation,
+empty-book display, trade history and clean exit.

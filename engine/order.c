@@ -4,6 +4,85 @@
 #include "order.h"
 #include "matching_engine.h"
 
+SubmitResult submit_order(
+    OrderSide side,
+    OrderType order_type,
+    int instrument_id,
+    int price_cents,
+    int quantity,
+    Order orders[],
+    int capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+) {
+    // Start with no assigned ID, executions or remaining quantites.
+    SubmitResult result = {0};
+    result.status = SUBMIT_INVALID;
+
+    // Reject invalid order values before changing engine state.
+    if ((side != BUY && side != SELL) ||
+        (order_type != ORDER_LIMIT && order_type != ORDER_MARKET) ||
+        !is_valid_instrument(instrument_id) ||
+        quantity <= 0) {
+        return result;
+    }
+
+    if ((order_type == ORDER_LIMIT && price_cents <= 0) ||
+        (order_type == ORDER_MARKET && price_cents != 0)) {
+        return result;
+    }
+
+    result.requested_quantity = quantity;
+
+    // Limit orders need a slot for their possible remainder.
+    if (order_type == ORDER_LIMIT) {
+        *order_count = compact_orders(orders, *order_count);
+
+        if (*order_count >= capacity) {
+            result.status = SUBMIT_ORDER_CAPACITY;
+            return result;
+        }
+    }
+
+    Order incoming = {
+        .id = *next_order_id,
+        .side = side,
+        .order_type = order_type,
+        .instrument_id = instrument_id,
+        .price_cents = price_cents,
+        .quantity = quantity
+    };
+
+    MatchResult match_result = match_order(
+        &incoming, orders, *order_count,
+        trades, trade_capacity, trade_count, next_trade_id
+    );
+
+    result.filled_quantity = quantity - incoming.quantity;
+    result.trade_capacity_stop =
+        match_result == MATCH_TRADE_CAPACITY;
+
+    if (order_type == ORDER_LIMIT) {
+        // Keep existing storage behaviour, inclkuding fully filled records.
+        orders[*order_count] = incoming;
+        (*order_count)++;
+        result.resting_quantity = incoming.quantity;
+    } else {
+        // Market reminders never enter resting storage.
+        result.cancelled_quantity = incoming.quantity;
+    }
+
+    // Every accepted order consumes exactly one ID.
+    result.status = SUBMIT_ACCEPTED;
+    result.order_id = incoming.id;
+    (*next_order_id)++;
+
+    return result;
+}
 
 InputResult add_order(
     OrderSide side,
@@ -71,31 +150,33 @@ InputResult add_order(
         return INPUT_INVALID;
     }
 
-    // Read the next ID through its pointer.
-    new_order.id = *next_order_id;
-
-    // Match first, recording each execution before quantities change.
-    MatchResult match_result = match_order(
-        &new_order, orders, *order_count,
+    // Submit the values collected from keyboard input.
+    SubmitResult submitted = submit_order(
+        side, ORDER_LIMIT, instrument_id,
+        new_order.price_cents, new_order.quantity,
+        orders, capacity, order_count, next_order_id,
         trades, trade_capacity, trade_count, next_trade_id
     );
 
-    // Keep the accepted limit order's remainder if recording capacity is reached.
-    if (match_result == MATCH_TRADE_CAPACITY) {
+    if (submitted.status == SUBMIT_INVALID) {
+        printf("Invalid order. Order was not added.\n");
+        return INPUT_INVALID;
+    }
+
+    if (submitted.status == SUBMIT_ORDER_CAPACITY) {
+        printf("Order storage is full.\n");
+        return INPUT_INVALID;
+    }
+
+    // Report a matching stop while preserving the accepted remainder.
+    if (submitted.trade_capacity_stop) {
         printf("Trade storage is full. Unfilled quantity remains active.\n");
     }
 
-    // Store the incoming order with its remaining quantity.
-    orders[*order_count] = new_order;
-
-    // Update the original variables belonging to main.
-    (*order_count)++;
-    (*next_order_id)++;
-
     if (side == BUY) {
-        printf("Buy order added. ID: %d\n", new_order.id);
+        printf("Buy order added. ID: %d\n", submitted.order_id);
     } else {
-        printf("Sell order added. ID: %d\n", new_order.id);
+        printf("Sell order added. ID: %d\n", submitted.order_id);
     }
 
     return INPUT_OK;
@@ -144,37 +225,35 @@ InputResult add_market_order(
         return INPUT_INVALID;
     }
 
-    // Only valid input receives an order ID.
-    incoming.id = *next_order_id;
-    int requested_quantity = incoming.quantity;
-
-    MatchResult match_result = match_order(
-        &incoming, orders, order_count,
+    // Market orders do not need a resting-storage slot.
+    // Capacity is unsud for MARKET submissions, so pass zero.
+    SubmitResult submitted = submit_order(
+        side, ORDER_MARKET, instrument_id,
+        0, incoming.quantity,
+        orders, 0, &order_count, next_order_id,
         trades, trade_capacity, trade_count, next_trade_id
     );
 
-    int filled_quantity = requested_quantity - incoming.quantity;
+    if (submitted.status != SUBMIT_ACCEPTED) {
+        printf("Invalid market order. Order was not added.\n");
+        return INPUT_INVALID;
+    }
 
-    // Earlier executions remain valid if trade capacity stops matching.
-    if (match_result == MATCH_TRADE_CAPACITY) {
+    if (submitted.trade_capacity_stop) {
         printf("Trade storage is full. Market matching stopped.\n");
     }
 
     printf(
-        "Market %s ORDER ID: %d | Instrument: %s "
+        "Market %s order ID: %d | Instrument: %s"
         " | Requested: %d | Filled: %d | Cancelled: %d\n",
-        side == BUY ? "buy" : "sell",
-        incoming.id,
+        side == BUY ? "Buy" : "Sell",
+        submitted.order_id,
         get_instrument_symbol(instrument_id),
-        requested_quantity,
-        filled_quantity,
-        incoming.quantity
+        submitted.requested_quantity,
+        submitted.filled_quantity,
+        submitted.cancelled_quantity
     );
 
-    // Accept the order oncem even if no quantity could execute.
-    (*next_order_id)++;
-
-    // Discard the local remainder; never append to it to order storage.
     return INPUT_OK;
 }
 
