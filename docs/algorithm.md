@@ -1556,3 +1556,61 @@ trade-capacity stops.
 All eight C suites and 18 Python tests pass.
 A manual CLI check confirmed matching, market cancellation,
 empty-book display, trade history and clean exit.
+
+## 22. Parse One Replay Event
+
+### Objective
+
+Convert one CSV data row into a validated event without
+submitting an order or changing engine state.
+
+### Inputs
+
+- A null-terminated CSV data row with its line ending removed.
+- The expected sequential event ID.
+- An output event structure.
+- An error-message buffer and its capacity.
+
+### Outputs
+
+- Return success and write the validated event.
+- On failure, provide a descriptive error and preserve the output event.
+
+### Validation Rules
+
+- Require exactly six non-empty fields:
+  event_id,instrument_id,side,order_type,price_cents,quantity
+- Accept decimal digits only in numeric fields.
+- Reject signs, whitespace, quotes and embedded newlines.
+- Require numeric values within 0 to 2147483647.
+- Require the expected event ID and a supported instrument.
+- Accept only uppercase BUY or SELL and LIMIT or MARKET.
+- Require positive quantity.
+- Require positive LIMIT price and zero MARKET price.
+- Limit row content to 255 characters, excluding the line ending.
+- The file reader validates the header separately.
+
+### Algorithm
+
+1. Reject an empty or oversized row.
+2. Copy the row into a bounded working buffer.
+3. Split into exactly six fields, preserving empty fields.
+4. Validate numeric syntax, ranges and order values.
+5. Build a temporary event.
+6. Copy it to the output only after all checks pass.
+7. Return success or a descriptive failure.
+
+### Preservation Rules
+
+- Do not read keyboard input or submit orders.
+- Do not assign engine order IDs or trade IDs.
+- Invalid rows must not partially update the output event.
+
+### Implementation Status
+
+Implemented the replay event structure, numeric validation,
+field splitting and single-row parser.
+
+Compiler syntax checks passed.
+Behaviour tests and complete-file loading remain pending.
+The parser is not yet connected to replay execution.
