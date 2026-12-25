@@ -1608,9 +1608,10 @@ submitting an order or changing engine state.
 
 ### Implementation Status
 
-Implemented the replay event structure, numeric validation,
-field splitting and single-row parser.
+Implemented and tested single-row parsing.
 
-Compiler syntax checks passed.
-Behaviour tests and complete-file loading remain pending.
-The parser is not yet connected to replay execution.
+Tests cover valid limit and market events, invalid fields,
+output preservation, numeric boundaries and the row-length limit.
+
+The parser tests are included in make test.
+Complete-file loading and replay execution remain pending.

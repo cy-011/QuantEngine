@@ -13,6 +13,7 @@
 /test_instrument
 /test_market_order_entry
 /test_submit_order
+/test_replay
 
 # C/C++ build files
 /build/

@@ -35,6 +35,10 @@ MARKET_ENTRY_TEST_SOURCES = tests/test_market_order_entry.c engine/order.c engin
 SUBMIT_TEST_TARGET = test_submit_order
 SUBMIT_TEST_SOURCES = tests/test_submit_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
 
+REPLAY_TEST_TARGET = test_replay
+REPLAY_TEST_SOURCES = tests/test_replay.c engine/replay.c engine/instrument.c engine/input.c
+REPLAY_TEST_HEADERS = include/replay.h $(HEADERS)
+
 .PHONY: all run clean test test-python
 
 all: $(TARGET)
@@ -69,7 +73,13 @@ $(MARKET_ENTRY_TEST_TARGET): $(MARKET_ENTRY_TEST_SOURCES) $(HEADERS)
 $(SUBMIT_TEST_TARGET): $(SUBMIT_TEST_SOURCES) $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SUBMIT_TEST_SOURCES) -o $(SUBMIT_TEST_TARGET)
 
-test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) $(MAKE) test-python $(SUBMIT_TEST_TARGET)
+$(REPLAY_TEST_TARGET): $(REPLAY_TEST_SOURCES) $(REPLAY_TEST_HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(REPLAY_TEST_SOURCES) -o $(REPLAY_TEST_TARGET)
+
+test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) \
+      $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) \
+      $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) \
+      $(SUBMIT_TEST_TARGET) $(REPLAY_TEST_TARGET)
 	./$(TEST_TARGET)
 	./$(ENTRY_TEST_TARGET) < tests/input/valid_buy.txt
 	./$(BOOK_TEST_TARGET)
@@ -78,9 +88,14 @@ test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGE
 	./$(INSTRUMENT_TEST_TARGET)
 	./$(MARKET_ENTRY_TEST_TARGET) < tests/input/market_orders.txt
 	./$(SUBMIT_TEST_TARGET)
+	./$(REPLAY_TEST_TARGET)
+	$(MAKE) test-python
 
 test-python:
 	$(PYTHON) -m unittest discover -s tests -p "test_market_simulator.py" -v
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) $(SUBMIT_TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) \
+	    $(BOOK_TEST_TARGET) $(MATCH_TEST_TARGET) $(TRADE_TEST_TARGET) \
+	    $(INSTRUMENT_TEST_TARGET) $(MARKET_ENTRY_TEST_TARGET) \
+	    $(SUBMIT_TEST_TARGET) $(REPLAY_TEST_TARGET)

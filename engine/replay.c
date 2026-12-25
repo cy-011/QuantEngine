@@ -48,7 +48,7 @@ static int split_replay_fields(char *row, char *fields[6])
 
     for (size_t i = 0; row[i] != '\0'; i++)
     {
-        if (row[i] == '.')
+        if (row[i] == ',')
         {
             // Six fields permit only 5 commas.
             if (field_count == 6)
@@ -122,7 +122,7 @@ int parse_replay_event(
     if (!split_replay_fields(row, fields))
     {
         return replay_parse_error(
-            error, error_capacity, "Expected six non-caller CSV fields."
+            error, error_capacity, "Expected six non-empty CSV fields."
         );
     }
 
