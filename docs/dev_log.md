@@ -831,3 +831,24 @@ Define Phase 4B: replay generated events through the C engine.
 ### Next Steps
 
 Design and implement CSV parsing and complete-file validation.
+
+## Session 3 — Replay Row Parser Verification
+
+### Changes
+
+- Added valid and invalid CSV-row tests.
+- Tested output preservation and numeric boundaries.
+- Tested acceptance of 255-character rows and rejection of longer rows.
+- Connected replay tests to make test and make clean.
+- Corrected the CSV delimiter check.
+- Split long Makefile rules across multiple lines.
+
+### Verification
+
+- Replay parser tests passed without compiler warnings.
+- All nine C suites and 18 Python tests passed through make test.
+- Git whitespace checks passed.
+
+### Next Steps
+
+Design complete-file loading and validation before order execution.

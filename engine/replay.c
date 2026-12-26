@@ -1,6 +1,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "replay.h"
 
@@ -202,4 +203,14 @@ int parse_replay_event(
     }
 
     return 1;
+}
+
+void free_replay_events(ReplayEventList *list) {
+    // Release the allocated event array.
+    // free(NULL) is safe for an empty list.
+    free(list->events);
+
+    // Reset ownership so the list can safely be reused.
+    list->events = NULL;
+    list->count = 0;
 }

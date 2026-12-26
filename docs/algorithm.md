@@ -1615,3 +1615,63 @@ output preservation, numeric boundaries and the row-length limit.
 
 The parser tests are included in make test.
 Complete-file loading and replay execution remain pending.
+
+## 23. Load and Validate a Complete Replay File
+
+### Objective
+
+Load all CSV events into memory and validate the complete file
+before allowing order execution.
+
+### Inputs
+
+- Input CSV path.
+- Output event collection.
+- Error-message buffer and its capacity.
+
+### Outputs
+
+- Success with an allocated array of validated events and its count.
+- Failure with a descriptive error, including the line number
+  when applicable.
+- Preserve the caller's output collection on failure.
+
+### Validation Rules
+
+- Require the exact documented CSV header.
+- Require between 1 and 10000 events.
+- Accept LF and CRLF line endings.
+- Accept a final row without a newline.
+- Reject standalone carriage returns and oversized lines.
+- Validate each data row using parse_replay_event().
+- Require consecutive event IDs starting at 1.
+- Reject blank data rows.
+- Detect file-open and read failures.
+
+### Algorithm
+
+1. Open the input file.
+2. Read and validate the header.
+3. Allocate temporary storage for up to 10000 events.
+4. Read each data row:
+   a. Check the line length and remove its line ending.
+   b. Reject additional rows after the event limit.
+   c. Parse using the next expected event ID.
+   d. Store the validated event in temporary storage.
+5. Check for read failures.
+6. Reject a file containing no events.
+7. Close the file.
+8. On success, publish the event array and count.
+9. On failure, close the file and free temporary storage.
+
+### Ownership and Preservation
+
+- Loading must not submit orders or modify engine state.
+- Publish the output collection only after complete validation.
+- The caller must free a successfully loaded event array.
+- Failed loading must not leak allocated memory.
+- Error messages must fit the supplied buffer.
+
+### Implementation Status
+
+Planned. Define the event collection and loader interface next.
