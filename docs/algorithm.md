@@ -1674,4 +1674,15 @@ before allowing order execution.
 
 ### Implementation Status
 
-Planned. Define the event collection and loader interface next.
+Implemented complete-file loading with temporary event storage.
+Events are published only after the whole file passes validation.
+
+Tests cover valid files, invalid later rows, header errors,
+empty files, line endings, null bytes, oversized rows,
+the 10000-event limit, ownership protection and missing files.
+
+All nine C suites and 18 Python tests pass.
+Replay tests also passed with AddressSanitizer and
+UndefinedBehaviorSanitizer enabled, with no reported errors.
+
+Replay execution remains pending.

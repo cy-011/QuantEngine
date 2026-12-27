@@ -852,3 +852,23 @@ Design and implement CSV parsing and complete-file validation.
 ### Next Steps
 
 Design complete-file loading and validation before order execution.
+
+## Session 4 — Complete Replay File Loading
+
+### Changes
+
+- Implemented bounded line reading and complete-file validation.
+- Published event storage only after successful validation.
+- Added file fixtures and loader boundary tests.
+- Tested cleanup and preservation of existing allocations.
+
+### Verification
+
+- All nine C suites and 18 Python tests passed.
+- Replay tests passed with address and undefined-behaviour sanitizers.
+- Tested LF, CRLF, missing final newline and malformed files.
+- Verified the 10000-event limit and missing-file handling.
+
+### Next Steps
+
+Implement replay execution and result reporting using submit_order().

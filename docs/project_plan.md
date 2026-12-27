@@ -678,7 +678,7 @@ Exit codes:
 - [x] Document shared submission inputs, outputs and algorithms.
 - [x] Implement and test submission without interactive input.
 - [x] Adapt the existing CLI to shared submission.
-- [ ] Implement and test CSV parsing and complete-file validation.
+- [x] Implement and test CSV parsing and complete-file validation.
 - [ ] Add replay mode and result reporting.
 - [ ] Test known scenarios with exact expected trades.
 - [ ] Test invalid files cause no executions.
