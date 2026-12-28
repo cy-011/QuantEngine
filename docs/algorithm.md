@@ -1686,3 +1686,47 @@ Replay tests also passed with AddressSanitizer and
 UndefinedBehaviorSanitizer enabled, with no reported errors.
 
 Replay execution remains pending.
+
+## 24. Execute Validated Replay Events
+
+### Objective
+
+Submit a fully validated event list in file order and report
+individual outcomes and replay totals.
+
+### Inputs
+
+- Validated event list.
+- Order and trade storage, capacities, counts and ID counters.
+
+### Output
+
+A ReplaySummary containing processed, accepted and rejected events,
+recorded trades and trade-capacity stops.
+
+### Algorithm
+
+1. Initialise all summary counters to zero.
+2. Remember the starting trade count.
+3. For each event in file order:
+   a. Call submit_order() with the event's values.
+   b. Increment processed_events.
+   c. Count the event as accepted or rejected.
+   d. Count trade_capacity_stop when reported.
+   e. Report the event ID, assigned order ID and quantity outcome.
+   f. Continue after capacity rejection or matching stops.
+4. Set recorded_trades to final trade count minus starting trade count.
+5. Return the summary.
+
+### Rules
+
+- Only execute lists that passed complete-file validation.
+- Preserve event order.
+- Keep event IDs separate from order and trade IDs.
+- Do not modify or free the input event list.
+- Use existing submission behaviour for storage and matching.
+- processed_events equals accepted_events plus rejected_events.
+
+### Implementation Status
+
+Summary structure defined. Replay execution is not implemented yet.

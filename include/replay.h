@@ -21,6 +21,15 @@ typedef struct {
     int quantity;
 } ReplayEvent;
 
+// Totals accumulated while submitting validated replay events.
+typedef struct {
+    int processed_events; // Events submitted to the engine
+    int accepted_events;  // Events assigned an engine order ID.
+    int rejected_events;  // Events rejected by submission.
+    int recorded_trades;  // Executions created during this replay.
+    int capacity_stops;   // Accepted orders stopped by trade capacity.
+} ReplaySummary;
+
 // Owns the dynamic allocated events from one validated file.
 typedef struct {
     ReplayEvent *events;
@@ -51,4 +60,19 @@ int load_replay_file(
 
 // Release loaded events and reset the list to its empty state.
 void free_replay_events(ReplayEventList *list);
+
+// Submit validated events in file order and report each outcome.
+// Return totals without modifiying or freeing the input event list.
+ReplaySummary execute_replay(
+    const ReplayEventList *list,
+    Order orders[],
+    int order_capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+);
+
 #endif
