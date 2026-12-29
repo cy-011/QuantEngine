@@ -873,24 +873,27 @@ Design complete-file loading and validation before order execution.
 
 Implement replay execution and result reporting using submit_order().
 
-## Session 5 — Replay Execution and Command-Line Mode
+## Session 5 — Replay Execution and Integration Tests
 
 ### Changes
 
-- Implemented ordered event submission and replay summaries.
-- Added --replay mode with fresh engine state.
-- Preserved the interactive CLI.
-- Added execution and capacity-continuation tests.
+- Implemented ordered replay execution and summary reporting.
+- Added --replay mode while preserving the interactive CLI.
+- Added C tests for execution and capacity continuation.
+- Added six Python replay CLI tests.
+- Connected replay CLI tests to make test.
+- Updated README usage and project-file descriptions.
 
 ### Verification
 
-- Existing automated tests passed.
-- Verified the expected trade and summary through replay mode.
-- Invalid-file replay produced no executions and returned exit code 1.
-- Successful replay returned exit code 0.
+- All nine C suites and 24 Python tests passed.
+- Verified exact trades, invalid-file rejection and exit codes.
+- Tested order-storage rejection and trade-capacity stops.
+- Confirmed repeatability and Python-generated CSV replay.
 - Interactive startup and exit remained working.
+- Git whitespace checks passed.
 
 ### Next Steps
 
-Add automated replay CLI tests, capacity exit-code checks
-and repeatability verification.
+Add the explicit multi-instrument replay test.
+Finish the remaining documentation and Phase 4B review.

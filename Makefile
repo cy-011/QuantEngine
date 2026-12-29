@@ -91,8 +91,8 @@ test: $(TEST_TARGET) $(ENTRY_TEST_TARGET) $(BOOK_TEST_TARGET) \
 	./$(REPLAY_TEST_TARGET)
 	$(MAKE) test-python
 
-test-python:
-	$(PYTHON) -m unittest discover -s tests -p "test_market_simulator.py" -v
+test-python: $(TARGET)
+	$(PYTHON) -m unittest discover -s tests -p "test_*.py" -v
 
 clean:
 	rm -f $(TARGET) $(TEST_TARGET) $(ENTRY_TEST_TARGET) \

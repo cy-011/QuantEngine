@@ -679,11 +679,11 @@ Exit codes:
 - [x] Implement and test submission without interactive input.
 - [x] Adapt the existing CLI to shared submission.
 - [x] Implement and test CSV parsing and complete-file validation.
-- [ ] Add replay mode and result reporting.
-- [ ] Test known scenarios with exact expected trades.
-- [ ] Test invalid files cause no executions.
+- [x] Add replay mode and result reporting.
+- [x] Test known scenarios with exact expected trades.
+- [x] Test invalid files cause no executions.
 - [ ] Test capacities, IDs, instrument isolation and repeatability.
-- [ ] Replay a Python-generated file through the C engine.
+- [x] Replay a Python-generated file through the C engine.
 - [ ] Update documentation and record verification results.
 - [ ] Review, commit and push the integration checkpoint.
 

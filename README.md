@@ -242,8 +242,43 @@ Event IDs describe file order; the C engine assigns order and trade IDs.
 The same configuration and seed reproduce the event sequence within
 the supported Python version. These events are synthetic test inputs.
 
-Phase 4A exports events only. Replaying them through the C engine
-is planned for Phase 4B.
+## CSV Replay
+
+Build the engine:
+
+```sh
+make
+```
+
+Replay a generated file:
+
+```sh
+./quantengine --replay events.csv
+```
+
+The complete file is validated before any event executes.
+Each run starts with empty engine storage and fresh ID counters.
+
+Replay reports individual event outcomes, trades and summary totals.
+Capacity rejections or matching stops do not prevent later events
+from being processed.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Replay completed without capacity rejections or stops |
+| 1 | Invalid arguments, invalid input file or file-access failure |
+| 2 | Replay completed with capacity rejections or matching stops |
+
+Run without arguments to open the interactive menu:
+
+```sh
+./quantengine
+```
+
+Replay accepts the documented six-column CSV format.
+Quoted fields and embedded commas or newlines are unsupported.
+
+## Run Tests
 
 Run all C and Python tests:
 
@@ -251,22 +286,25 @@ Run all C and Python tests:
 make test
 ```
 
-This runs seven C test suites and 18 Python simulator tests.
+This runs nine C suites and 24 Python tests.
 
-Run only the Python simulator tests:
+Run the Python tests separately:
 
 ```sh
 make test-python
 ```
 
-The C tests cover order management, matching, trade recording,
-instruments, order books and market-order entry.
+This also builds the C executable required by the replay CLI tests.
 
-The Python tests cover configuration validation, event generation,
-repeatability, CSV contents, overwrite protection and CLI behaviour.
+Tests cover engine behaviour, submission, CSV parsing and loading,
+simulator generation, replay execution, capacity outcomes and
+repeatability.
 
-Tests use assertions and temporary files where appropriate.
-Display text and formatting are also checked manually.
+An integration test generates a CSV using the Python simulator
+and replays it through the actual C executable.
+
+Tests use temporary files where appropriate.
+Interactive display formatting is also checked manually.
 
 ## Usage
 
@@ -353,6 +391,7 @@ Expected result:
 | `engine/order_book.c` | Collection, sorting, best-price queries, spread and organised display |
 | `engine/trade.c` | Trade recording and execution-history display |
 | `engine/instrument.c` | Instrument validation, symbol/name lookups and CLI selection |
+| `engine/replay.c` | Validate CSV files, execute events and calculate replay totals |
 
 ### Headers
 
@@ -364,6 +403,7 @@ Expected result:
 | `include/order_book.h` | Order-book function declarations |
 | `include/trade.h` | Trade structure and recording/display declarations |
 | `include/instrument.h` | Instrument IDs and function declarations |
+| `include/replay.h` | Replay event structures, summaries and function declarations |
 
 ### Tests
 
@@ -379,6 +419,10 @@ Expected result:
 | `tests/input/valid_buy.txt` | Scripted input for order-entry tests |
 | `tests/input/market_orders.txt` | Scripted input for market-order entry tests |
 | `tests/test_market_simulator.py` | Python configuration, generation, CSV export and CLI tests |
+| `tests/test_submit_order.c` | Shared submission, state preservation and capacity tests |
+| `tests/test_replay.c` | CSV parsing, file loading, replay execution and boundary tests |
+| `tests/test_replay_cli.py` | Executable replay tests, exit codes and Python-to-C integration |
+| `tests/input/replay_*.csv` | Valid and deliberately malformed replay fixtures |
 
 ### Documentation
 
