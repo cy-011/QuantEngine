@@ -439,6 +439,188 @@ static void test_load_missing_file(void) {
     assert(list.count == 0);
 }
 
+static void test_execute_valid_replay(void) {
+    ReplayEventList list = {0};
+    char error[128] = {0};
+
+    assert(load_replay_file(
+        "tests/input/replay_valid.csv",
+        &list, error, sizeof(error)
+    ) == 1);
+
+    Order orders[2] = {0};
+    int order_count = 0;
+    int next_order_id = 1;
+
+    Trade trades[2] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    ReplaySummary summary = execute_replay(
+        &list,
+        orders, 2, &order_count, &next_order_id,
+        trades, 2, &trade_count, &next_trade_id
+    );
+
+    // Both events are accepted; together they produce one execution.
+    assert(summary.processed_events == 2);
+    assert(summary.accepted_events == 2);
+    assert(summary.rejected_events == 0);
+    assert(summary.recorded_trades == 1);
+    assert(summary.capacity_stops == 0);
+
+    assert(next_order_id == 3);
+    assert(trade_count == 1);
+    assert(next_trade_id == 2);
+
+    // The market buy takes the available 2 units at the resting sell price.
+    assert(trades[0].id == 1);
+    assert(trades[0].buy_order_id == 2);
+    assert(trades[0].sell_order_id == 1);
+    assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[0].price_cents == 1000);
+    assert(trades[0].quantity == 2);
+
+    // Only the filled limit-order record occupies storage.
+    assert(order_count == 1);
+    assert(orders[0].id == 1);
+    assert(orders[0].order_type == ORDER_LIMIT);
+    assert(orders[0].quantity == 0);
+
+    // Executing events must not change their original requested quantities.
+    assert(list.count == 2);
+    assert(list.events[0].quantity == 2);
+    assert(list.events[1].quantity == 5);
+    assert(list.events[1].price_cents == 0);
+
+    free_replay_events(&list);
+}
+
+static void test_replay_continues_after_capacity_rejection(void) {
+    // Validated event values; only one resting-order slot is available.
+    ReplayEvent events[] = {
+        { .event_id = 1, .instrument_id = INSTRUMENT_AAPL,
+          .side = SELL, .order_type = ORDER_LIMIT,
+          .price_cents = 1000, .quantity = 2 },
+
+        { .event_id = 2, .instrument_id = INSTRUMENT_AAPL,
+          .side = BUY, .order_type = ORDER_LIMIT,
+          .price_cents = 1000, .quantity = 2 },
+
+        { .event_id = 3, .instrument_id = INSTRUMENT_AAPL,
+          .side = BUY, .order_type = ORDER_MARKET,
+          .price_cents = 0, .quantity = 2 },
+
+        { .event_id = 4, .instrument_id = INSTRUMENT_AAPL,
+          .side = BUY, .order_type = ORDER_LIMIT,
+          .price_cents = 900, .quantity = 3 }
+    };
+
+    // This list borrows the local array; do not free it.
+    ReplayEventList list = { .events = events, .count = 4 };
+
+    Order orders[1] = {0};
+    int order_count = 0;
+    int next_order_id = 1;
+
+    Trade trades[2] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    ReplaySummary summary = execute_replay(
+        &list,
+        orders, 1, &order_count, &next_order_id,
+        trades, 2, &trade_count, &next_trade_id
+    );
+
+    assert(summary.processed_events == 4);
+    assert(summary.accepted_events == 3);
+    assert(summary.rejected_events == 1);
+    assert(summary.recorded_trades == 1);
+    assert(summary.capacity_stops == 0);
+
+    // Event 2 was rejected, so event 3 receives order ID 2.
+    assert(trade_count == 1);
+    assert(trades[0].buy_order_id == 2);
+    assert(trades[0].sell_order_id == 1);
+    assert(trades[0].price_cents == 1000);
+    assert(trades[0].quantity == 2);
+
+    // Event 4 reclaims the filled slot and receives order ID 3.
+    assert(order_count == 1);
+    assert(next_order_id == 4);
+    assert(orders[0].id == 3);
+    assert(orders[0].side == BUY);
+    assert(orders[0].order_type == ORDER_LIMIT);
+    assert(orders[0].price_cents == 900);
+    assert(orders[0].quantity == 3);
+}
+
+static void test_replay_trade_capacity_stops(void) {
+    ReplayEvent events[] = {
+        { .event_id = 1, .instrument_id = INSTRUMENT_AAPL,
+          .side = SELL, .order_type = ORDER_LIMIT,
+          .price_cents = 1000, .quantity = 2 },
+
+        { .event_id = 2, .instrument_id = INSTRUMENT_AAPL,
+          .side = SELL, .order_type = ORDER_LIMIT,
+          .price_cents = 1000, .quantity = 3 },
+
+        { .event_id = 3, .instrument_id = INSTRUMENT_AAPL,
+          .side = BUY, .order_type = ORDER_MARKET,
+          .price_cents = 0, .quantity = 5 },
+
+        { .event_id = 4, .instrument_id = INSTRUMENT_AAPL,
+          .side = BUY, .order_type = ORDER_LIMIT,
+          .price_cents = 1000, .quantity = 1 }
+    };
+
+    // Borrow the local event array; no free_replay_events() call is needed.
+    ReplayEventList list = { .events = events, .count = 4 };
+
+    Order orders[3] = {0};
+    int order_count = 0;
+    int next_order_id = 1;
+
+    // Only one execution can be recorded.
+    Trade trades[1] = {0};
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    ReplaySummary summary = execute_replay(
+        &list,
+        orders, 3, &order_count, &next_order_id,
+        trades, 1, &trade_count, &next_trade_id
+    );
+
+    assert(summary.processed_events == 4);
+    assert(summary.accepted_events == 4);
+    assert(summary.rejected_events == 0);
+    assert(summary.recorded_trades == 1);
+    assert(summary.capacity_stops == 2);
+
+    // Event 3 records its first execution before storage fills.
+    assert(trade_count == 1);
+    assert(next_trade_id == 2);
+    assert(trades[0].id == 1);
+    assert(trades[0].buy_order_id == 3);
+    assert(trades[0].sell_order_id == 1);
+    assert(trades[0].instrument_id == INSTRUMENT_AAPL);
+    assert(trades[0].price_cents == 1000);
+    assert(trades[0].quantity == 2);
+
+    // Event 4 still runs, reclaims the filled record and stores its remainder.
+    assert(order_count == 2);
+    assert(next_order_id == 5);
+    assert(orders[0].id == 2);
+    assert(orders[0].side == SELL);
+    assert(orders[0].quantity == 3);
+    assert(orders[1].id == 4);
+    assert(orders[1].side == BUY);
+    assert(orders[1].order_type == ORDER_LIMIT);
+    assert(orders[1].quantity == 1);
+}
+
 int main(void) {
     test_parse_limit_event();
     test_parse_market_event();
@@ -452,6 +634,9 @@ int main(void) {
     test_file_event_limit();
     test_load_preserves_existing_list();
     test_load_missing_file();
+    test_execute_valid_replay();
+    test_replay_continues_after_capacity_rejection();
+    test_replay_trade_capacity_stops();
 
     printf("Replay parser tests passed.\n");
     return 0;

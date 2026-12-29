@@ -4,8 +4,8 @@ CFLAGS = -Wall -Wextra -std=c11
 CPPFLAGS = -Iinclude
 
 TARGET = quantengine
-SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c engine/trade.c engine/instrument.c
-HEADERS = include/order.h include/matching_engine.h include/input.h include/order_book.h include/trade.h include/instrument.h
+SOURCES = engine/main.c engine/order.c engine/matching_engine.c engine/input.c engine/order_book.c engine/trade.c engine/instrument.c engine/replay.c
+HEADERS = include/order.h include/matching_engine.h include/input.h include/order_book.h include/trade.h include/instrument.h include/replay.h
 
 TEST_TARGET = test_order
 TEST_SOURCES = tests/test_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
@@ -36,7 +36,7 @@ SUBMIT_TEST_TARGET = test_submit_order
 SUBMIT_TEST_SOURCES = tests/test_submit_order.c engine/order.c engine/matching_engine.c engine/input.c engine/trade.c engine/instrument.c
 
 REPLAY_TEST_TARGET = test_replay
-REPLAY_TEST_SOURCES = tests/test_replay.c engine/replay.c engine/instrument.c engine/input.c
+REPLAY_TEST_SOURCES = tests/test_replay.c engine/replay.c engine/order.c engine/matching_engine.c engine/trade.c engine/instrument.c engine/input.c
 REPLAY_TEST_HEADERS = include/replay.h $(HEADERS)
 
 .PHONY: all run clean test test-python

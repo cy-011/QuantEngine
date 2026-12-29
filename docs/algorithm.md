@@ -1729,4 +1729,14 @@ recorded trades and trade-capacity stops.
 
 ### Implementation Status
 
-Summary structure defined. Replay execution is not implemented yet.
+Implemented replay execution, per-event reporting and summary totals.
+Added the --replay command-line mode while preserving interactive mode.
+
+C tests cover successful execution, continued processing after
+order-storage rejection and trade-capacity stops.
+
+Manual CLI checks confirmed successful replay with exit code 0,
+invalid-file rejection with no executions and exit code 1,
+and normal interactive startup.
+
+Python replay CLI tests and further integration checks remain pending.

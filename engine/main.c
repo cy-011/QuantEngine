@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <limits.h>
+#include <string.h>
 
 #include "order.h"
 #include "input.h"
 #include "trade.h"
+#include "replay.h"
 #include "order_book.h"
 #include "matching_engine.h"
 #include "instrument.h"
@@ -11,7 +13,70 @@
 #define MAX_ORDERS 100
 #define MAX_TRADES 1000
 
-int main() {
+static int run_replay_file(const char *path) {
+    ReplayEventList list = {0};
+    char error[256] = {0};
+
+    // Validate the complete file before creating any engine orders.
+    if (!load_replay_file(path, &list, error, sizeof(error))) {
+        fprintf(stderr, "Replay failed: %s\n", error);
+        return 1;
+    }
+
+    // Each replay starts with fresh storage and ID counters.
+    Order orders[MAX_ORDERS] = {0};
+    Trade trades[MAX_TRADES] = {0};
+
+    int order_count = 0;
+    int next_order_id = 1;
+    int trade_count = 0;
+    int next_trade_id = 1;
+
+    ReplaySummary summary = execute_replay(
+        &list,
+        orders, MAX_ORDERS, &order_count, &next_order_id,
+        trades, MAX_TRADES, &trade_count, &next_trade_id
+    );
+
+    printf(
+        "\n=== Replay Summary ===\n"
+        "Processed events: %d\n"
+        "Accepted events: %d\n"
+        "Rejected events: %d\n"
+        "Recorded trades: %d\n"
+        "Trade capacity stops: %d\n",
+        summary.processed_events,
+        summary.accepted_events,
+        summary.rejected_events,
+        summary.recorded_trades,
+        summary.capacity_stops
+    );
+
+    free_replay_events(&list);
+
+    // Capacity problems are reported separately from invalid input files.
+    if (summary.rejected_events > 0 || summary.capacity_stops > 0) {
+        return 2;
+    }
+
+    return 0;
+}
+
+int main(int argc, char *argv[]) {
+
+    // No arguments means normal interactive mode.
+    if (argc != 1) {
+        if (argc == 3 && strcmp(argv[1], "--replay") == 0) {
+            return run_replay_file(argv[2]);
+        }
+
+        fprintf(
+            stderr,
+            "Usage: %s [--replay events.csv]\n",
+            argv[0]
+        );
+        return 1;
+    }
 
     Order orders[MAX_ORDERS];
     // Workspce for organised views; original orders stay in arrival order.

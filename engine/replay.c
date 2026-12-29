@@ -436,3 +436,72 @@ cleanup:
     free(events);
     return 0;
 }
+
+ReplaySummary execute_replay(
+    const ReplayEventList *list,
+    Order orders[],
+    int order_capacity,
+    int *order_count,
+    int *next_order_id,
+    Trade trades[],
+    int trade_capacity,
+    int *trade_count,
+    int *next_trade_id
+) {
+    ReplaySummary summary = {0};
+    int starting_trade_count = *trade_count;
+
+    for (int i = 0; i < list->count; i++) {
+        const ReplayEvent *event = &list->events[i];
+
+        SubmitResult result = submit_order(
+            event->side,
+            event->order_type,
+            event->instrument_id,
+            event->price_cents,
+            event->quantity,
+            orders, order_capacity, order_count, next_order_id,
+            trades, trade_capacity, trade_count, next_trade_id
+        );
+
+        summary.processed_events++;
+
+        if (result.status != SUBMIT_ACCEPTED) {
+            summary.rejected_events++;
+
+            printf(
+                "Event %d rejected: %s\n",
+                event->event_id,
+                result.status == SUBMIT_ORDER_CAPACITY
+                    ? "order storage is full."
+                    : "invalid order values."
+            );
+
+            // A rejected event must not prevent later events from running.
+            continue;
+        }
+
+        summary.accepted_events++;
+
+        if (result.trade_capacity_stop) {
+            summary.capacity_stops++;
+        }
+
+        printf(
+            "Event %d accepted | Order ID: %d"
+            " | Filled: %d | Resting: %d | cancelled: %d"
+            " | Trade capacity stop: %s\n",
+            event->event_id,
+            result.order_id,
+            result.filled_quantity,
+            result.resting_quantity,
+            result.cancelled_quantity,
+            result.trade_capacity_stop ? "yes" : "no"
+        );
+    }
+
+    // Count only executions created by this call.
+    summary.recorded_trades = *trade_count - starting_trade_count;
+
+    return summary;
+}

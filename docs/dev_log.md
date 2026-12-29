@@ -872,3 +872,25 @@ Design complete-file loading and validation before order execution.
 ### Next Steps
 
 Implement replay execution and result reporting using submit_order().
+
+## Session 5 — Replay Execution and Command-Line Mode
+
+### Changes
+
+- Implemented ordered event submission and replay summaries.
+- Added --replay mode with fresh engine state.
+- Preserved the interactive CLI.
+- Added execution and capacity-continuation tests.
+
+### Verification
+
+- Existing automated tests passed.
+- Verified the expected trade and summary through replay mode.
+- Invalid-file replay produced no executions and returned exit code 1.
+- Successful replay returned exit code 0.
+- Interactive startup and exit remained working.
+
+### Next Steps
+
+Add automated replay CLI tests, capacity exit-code checks
+and repeatability verification.
