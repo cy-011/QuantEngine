@@ -21,14 +21,18 @@ real-money trades or connect to brokerage accounts.
 
 ## Current Status
 
-Phases 1–3 are complete and tagged v0.1.0, v0.2.0 and v0.3.0.
+Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 3 includes recorded trades, reusable order storage,
-multiple instruments and immediate market orders.
+Phase 4A provides repeatable Python event generation and CSV export.
+Phase 4B connects validated CSV files to the C matching engine.
 
-All seven automated suites and manual integration checks passed.
+The integration passes nine C suites and 25 Python tests.
+Final documentation and checkpoint review are in progress.
 
-Next: Phase 4 planning — market simulation and selective C++ integration.
+Phase 4 remains unreleased. Selective C++ integration has not
+been scoped.
+
+See [Project Plan](docs/project_plan.md) for progress and next steps.
 
 ## Phase 1 — CLI and Order Management
 
@@ -682,9 +686,9 @@ Exit codes:
 - [x] Add replay mode and result reporting.
 - [x] Test known scenarios with exact expected trades.
 - [x] Test invalid files cause no executions.
-- [ ] Test capacities, IDs, instrument isolation and repeatability.
+- [x] Test capacities, IDs, instrument isolation and repeatability.
 - [x] Replay a Python-generated file through the C engine.
-- [ ] Update documentation and record verification results.
+- [x] Update documentation and record verification results.
 - [ ] Review, commit and push the integration checkpoint.
 
 ### Completion Criteria
@@ -735,10 +739,13 @@ Dates are flexible around university commitments.
 
 ## Next Steps
 
-Phase 3 is complete and released as v0.3.0.
+Phase 4A event generation and Phase 4B replay integration are implemented.
 
-Next, define the requirements and algorithms for Phase 4:
-market simulation and selective C++ integration.
+Complete the final documentation and integration checkpoint.
+Then review the remaining Phase 4 scope and release criteria.
+
+Selective C++ integration remains unscoped.
+Do not create v0.4.0 until the Phase 4 release scope is agreed.
 
 ## Development Workflow
 

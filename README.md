@@ -61,21 +61,22 @@ flowchart TD
 - Market orders execute immediately and never enter resting storage.
 - Unfilled market quantites are cancelled.
 - Completed trades remain in history when order slots are reclaimed.
-- Completed trades remain history when order slots are reclaimed.
 - Orders and trade history are lost when the program exits.
 
 Invalid input rejects the current acrtion. End of input exits cleanly.
 
 ## Project Status
 
-Phases 1–3 are complete and tagged v0.1.0, v0.2.0 and v0.3.0.
+Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 3 includes recorded trades, reusable order storage,
-multiple instruments and immediate market orders.
+Phase 4A provides repeatable Python event generation and CSV export.
+Phase 4B connects validated CSV files to the C matching engine.
 
-All seven automated suites and manual integration checks passed.
+The integration passes nine C suites and 25 Python tests.
+Final documentation and checkpoint review are in progress.
 
-Next: Phase 4 planning — market simulation and selective C++ integration.
+Phase 4 remains unreleased. Selective C++ integration has not
+been scoped.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -179,7 +180,7 @@ Alternatively, compile and run directly:
 clang -Wall -Wextra -std=c11 -Iinclude \
     engine/main.c engine/order.c engine/matching_engine.c \
     engine/input.c engine/order_book.c engine/trade.c \
-    engine/instrument.c -o quantengine
+    engine/instrument.c engine/replay.c -o quantengine
 ./quantengine
 ```
 
@@ -286,7 +287,7 @@ Run all C and Python tests:
 make test
 ```
 
-This runs nine C suites and 24 Python tests.
+This runs nine C suites and 25 Python tests.
 
 Run the Python tests separately:
 
@@ -541,7 +542,7 @@ History text price formatting are checked visually.
 #### Build Verification
 
 - Clean rebuild of the CLI and test executables
-- Execution of all seven automated test suites
+- Execution of all nine C suites and 25 Python tests
 - Launch and exit of the CLI
 
 ### Remaining Coverage

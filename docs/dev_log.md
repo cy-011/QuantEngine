@@ -897,3 +897,23 @@ Implement replay execution and result reporting using submit_order().
 
 Add the explicit multi-instrument replay test.
 Finish the remaining documentation and Phase 4B review.
+
+## Session 6 — Replay Instrument Isolation and Final Review
+
+### Changes
+
+- Added an explicit multi-instrument replay CLI test.
+- Updated test counts, project status and build instructions.
+- Reviewed Phase 4B completion evidence.
+
+### Verification
+
+- All nine C suites and 25 Python tests passed.
+- MSFT market orders could not execute against AAPL liquidity.
+- AAPL orders ignored cheaper MSFT liquidity.
+- Existing replay and simulator checks continued to pass.
+
+### Next Steps
+
+Commit and push the Phase 4B integration checkpoint.
+Review the remaining Phase 4 scope before planning its release.

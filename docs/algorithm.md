@@ -1739,4 +1739,8 @@ Manual CLI checks confirmed successful replay with exit code 0,
 invalid-file rejection with no executions and exit code 1,
 and normal interactive startup.
 
-Python replay CLI tests and further integration checks remain pending.
+Seven automated replay CLI tests now verify successful execution,
+invalid-file rejection, both capacity exit-code paths,
+repeatability, Python-generated input and instrument isolation.
+
+The complete test command runs nine C suites and 25 Python tests.

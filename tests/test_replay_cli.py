@@ -189,6 +189,60 @@ class TestReplayCli(unittest.TestCase):
                 result.stdout,
             )
 
+    def test_replay_keeps_instruments_separate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "instruments.csv"
+
+            with open(
+                path, "w", newline="", encoding="utf-8"
+            ) as csv_file:
+                writer = csv.writer(csv_file)
+                writer.writerow([
+                    "event_id",
+                    "instrument_id",
+                    "side",
+                    "order_type",
+                    "price_cents",
+                    "quantity",
+                ])
+
+                writer.writerows([
+                    [1, 1, "SELL", "LIMIT", 1000, 2],
+                    [2, 2, "BUY", "MARKET", 0, 2],
+                    [3, 2, "SELL", "LIMIT", 900, 3],
+                    [4, 1, "BUY", "MARKET", 0, 2],
+                ])
+
+            result = self.run_replay(str(path))
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+
+            # MSFT cannot buy from the existing AAPL sell.
+            event_two = next(
+                line for line in result.stdout.splitlines()
+                if line.startswith("Event 2 accepted")
+            )
+            self.assertIn("Filled: 0", event_two)
+            self.assertIn("cancelled: 2", event_two.lower())
+
+            # AAPL must ignore the cheaper MSFT sell.
+            self.assertIn(
+                "Trade: incoming ID 4 with existing ID 1"
+                " | Price: $10.00 | Quantity: 2",
+                result.stdout,
+            )
+            self.assertEqual(
+                result.stdout.count("Trade: incoming"),
+                1,
+            )
+
+            self.assertIn("Processed events: 4\n", result.stdout)
+            self.assertIn("Accepted events: 4\n", result.stdout)
+            self.assertIn("Rejected events: 0\n", result.stdout)
+            self.assertIn("Recorded trades: 1\n", result.stdout)
+            self.assertIn("Trade capacity stops: 0\n", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
