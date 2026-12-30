@@ -689,7 +689,7 @@ Exit codes:
 - [x] Test capacities, IDs, instrument isolation and repeatability.
 - [x] Replay a Python-generated file through the C engine.
 - [x] Update documentation and record verification results.
-- [ ] Review, commit and push the integration checkpoint.
+- [x] Review, commit and push the integration checkpoint.
 
 ### Completion Criteria
 
