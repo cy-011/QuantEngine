@@ -23,14 +23,14 @@ real-money trades or connect to brokerage accounts.
 
 Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 4A provides repeatable Python event generation and CSV export.
-Phase 4B connects validated CSV files to the C matching engine.
+Phase 4 implementation and verification are complete.
+The v0.4.0 release includes Python event generation,
+CSV validation and replay through the C matching engine.
 
-The integration passes nine C suites and 25 Python tests.
-Final documentation and checkpoint review are in progress.
+All nine C suites and 25 Python tests pass.
+The reviewed release checkpoint is ready for tagging.
 
-Phase 4 remains unreleased. Selective C++ integration has not
-been scoped.
+Selective C++ integration is deferred to a separately scoped milestone.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -697,6 +697,32 @@ A generated CSV can be replayed through the C engine with
 repeatable results, clear failures and tested capacity behaviour.
 The interactive CLI and existing tests continue to work.
 
+## Phase 4 — v0.4.0 Release Scope
+
+### Included
+
+- Phase 4A: seeded Python event generation, configuration validation,
+  CSV export and command-line options.
+- Phase 4B: complete-file CSV validation, shared order submission,
+  replay execution, per-event reports and summary totals.
+- Explicit exit codes for success, invalid input and capacity outcomes.
+- Automated Python-to-C integration and regression tests.
+- Existing interactive CLI preserved.
+
+### Deferred
+
+Selective C++ integration will be designed as a separate future
+milestone when a specific component benefits from it.
+It is not required for v0.4.0.
+
+### Release Checks
+
+- [ ] Complete the final clean build and all tests.
+- [ ] Update release status and documentation.
+- [ ] Commit and push the reviewed release checkpoint.
+- [ ] Create and push the annotated v0.4.0 tag.
+- [ ] Verify the remote tag points to the reviewed commit.
+
 ## Remaining Roadmap
 
 The finalised master roadmap defines the detailed requirements
@@ -704,7 +730,7 @@ for these later phases.
 
 | Phase | Target | Main deliverable | Status |
 |---|---|---|---|
-| 4 | v0.4.0 | Market simulation and selective C++ integration | Planned |
+| 4 | v0.4.0 | Market simulation and Python–C integration | Release preparation |
 | 5 | v0.5.0 | Database integration | Planned |
 | 6 | v1.0.0 | Strategies, backtesting and functional simulator | Planned |
 | 7 | v2.0.0 | Quantitative analytics, ML and basic dashboard | Planned |

@@ -917,3 +917,21 @@ Finish the remaining documentation and Phase 4B review.
 
 Commit and push the Phase 4B integration checkpoint.
 Review the remaining Phase 4 scope before planning its release.
+
+## Session 7 — v0.4.0 Release Preparation
+
+### Scope
+
+- Release market simulation and Python–C replay integration as v0.4.0.
+- Defer selective C++ integration to a separately scoped milestone.
+
+### Verification
+
+- Final clean build passed.
+- All nine C suites and 25 Python tests passed.
+- Git whitespace checks passed.
+
+### Release Status
+
+Implementation, verification and scope review are complete.
+The release commit and annotated tag are next.

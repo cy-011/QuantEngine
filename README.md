@@ -69,14 +69,14 @@ Invalid input rejects the current acrtion. End of input exits cleanly.
 
 Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
 
-Phase 4A provides repeatable Python event generation and CSV export.
-Phase 4B connects validated CSV files to the C matching engine.
+Phase 4 implementation and verification are complete.
+The v0.4.0 release includes Python event generation,
+CSV validation and replay through the C matching engine.
 
-The integration passes nine C suites and 25 Python tests.
-Final documentation and checkpoint review are in progress.
+All nine C suites and 25 Python tests pass.
+The reviewed release checkpoint is ready for tagging.
 
-Phase 4 remains unreleased. Selective C++ integration has not
-been scoped.
+Selective C++ integration is deferred to a separately scoped milestone.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -573,7 +573,7 @@ History text price formatting are checked visually.
 | 1 | v0.1.0 | CLI and order management |
 | 2 | v0.2.0 | Organised order book |
 | 3 | v0.3.0 | Expanded matching and trade records |
-| 4 | v0.4.0 | Market simulation and selective C++ integration |
+| 4 | v0.4.0 | Market simulation and Python–C integration |
 | 5 | v0.5.0 | Database integration |
 | 6 | v1.0.0 | Strategies, backtesting and functional simulator |
 | 7 | v2.0.0 | Quantitative analytics, ML and basic dashboard |
