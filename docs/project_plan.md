@@ -717,11 +717,11 @@ It is not required for v0.4.0.
 
 ### Release Checks
 
-- [ ] Complete the final clean build and all tests.
-- [ ] Update release status and documentation.
-- [ ] Commit and push the reviewed release checkpoint.
-- [ ] Create and push the annotated v0.4.0 tag.
-- [ ] Verify the remote tag points to the reviewed commit.
+- [x] Complete the final clean build and all tests.
+- [x] Update release status and documentation.
+- [x] Commit and push the reviewed release checkpoint.
+- [x] Create and push the annotated v0.4.0 tag.
+- [x] Verify the remote tag points to the reviewed commit.
 
 ## Remaining Roadmap
 
@@ -730,7 +730,7 @@ for these later phases.
 
 | Phase | Target | Main deliverable | Status |
 |---|---|---|---|
-| 4 | v0.4.0 | Market simulation and Python–C integration | Release preparation |
+| 4 | v0.4.0 | Market simulation and Python–C integration | Released |
 | 5 | v0.5.0 | Database integration | Planned |
 | 6 | v1.0.0 | Strategies, backtesting and functional simulator | Planned |
 | 7 | v2.0.0 | Quantitative analytics, ML and basic dashboard | Planned |
@@ -765,13 +765,10 @@ Dates are flexible around university commitments.
 
 ## Next Steps
 
-Phase 4A event generation and Phase 4B replay integration are implemented.
+Phase 4 is complete and released as v0.4.0.
 
-Complete the final documentation and integration checkpoint.
-Then review the remaining Phase 4 scope and release criteria.
-
-Selective C++ integration remains unscoped.
-Do not create v0.4.0 until the Phase 4 release scope is agreed.
+Next, define Phase 5 requirements for database integration.
+Selective C++ integration remains deferred to a separate milestone.
 
 ## Development Workflow
 

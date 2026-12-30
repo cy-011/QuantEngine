@@ -933,5 +933,6 @@ Review the remaining Phase 4 scope before planning its release.
 
 ### Release Status
 
-Implementation, verification and scope review are complete.
-The release commit and annotated tag are next.
+Created and pushed annotated tag v0.4.0.
+Verified it points to reviewed release commit e18554f.
+Phase 4 is complete.

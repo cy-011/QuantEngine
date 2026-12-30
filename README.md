@@ -67,16 +67,15 @@ Invalid input rejects the current acrtion. End of input exits cleanly.
 
 ## Project Status
 
-Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
+Phases 1–4 are released through v0.4.0.
 
-Phase 4 implementation and verification are complete.
-The v0.4.0 release includes Python event generation,
-CSV validation and replay through the C matching engine.
+Phase 4 includes repeatable Python event generation, CSV validation
+and replay through the C matching engine.
 
 All nine C suites and 25 Python tests pass.
-The reviewed release checkpoint is ready for tagging.
 
-Selective C++ integration is deferred to a separately scoped milestone.
+Next: Phase 5 requirements and design for database integration.
+Selective C++ integration remains deferred to a separate milestone.
 
 See [Project Plan](docs/project_plan.md) for progress and next steps.
 
@@ -586,8 +585,8 @@ Target milestones:
 - August 2027: Internship-ready quantitative research platform.
 - May 2028: Final flagship portfolio release.
 
-Phases 1–3 are released as v0.1.0, v0.2.0 and v0.3.0.
-Phase 4 is the next planned development phase.
+Phases 1–4 are released as v0.1.0, v0.2.0, v0.3.0 and v0.4.0.
+Phase 5 is the next planned development phase.
 
 ## Documentation
 
